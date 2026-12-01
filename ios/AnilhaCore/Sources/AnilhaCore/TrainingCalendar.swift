@@ -119,7 +119,7 @@ public enum TrainingCalendar {
         }
     }
 
-    private static func isPlanRoutine(_ row: ReadRow) -> Bool {
+    static func isPlanRoutine(_ row: ReadRow) -> Bool {
         if let origin = row.string("origin") { return origin == "plano" }
         let reason = row.string("reason") ?? ""
         if row.id.hasPrefix("pronta-") || row.id.hasPrefix("recebida-") ||

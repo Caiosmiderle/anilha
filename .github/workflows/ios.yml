@@ -190,9 +190,16 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
           cp -R "$RUNNER_TEMP/Anilha.xcarchive/Products/Applications/Anilha.app" "$RUNNER_TEMP/ipa/Payload/"
+          # A extensão da Live Activity tem que estar dentro do app.
+          ls "$RUNNER_TEMP/ipa/Payload/Anilha.app/PlugIns"
+          test -d "$RUNNER_TEMP/ipa/Payload/Anilha.app/PlugIns/AnilhaWidgets.appex"
           (cd "$RUNNER_TEMP/ipa" && zip -qry "$GITHUB_WORKSPACE/Anilha.ipa" Payload)
-          ls -lh "$GITHUB_WORKSPACE/Anilha.ipa"
-          (cd "$GITHUB_WORKSPACE" && shasum -a 256 Anilha.ipa | tee Anilha.ipa.sha256)
+          # Variante sem a extensão, para quando a conta gratuita bater no limite de 3 apps
+          # (a extensão pode contar como mais um). O app funciona igual, só sem a Live Activity.
+          rm -rf "$RUNNER_TEMP/ipa/Payload/Anilha.app/PlugIns"
+          (cd "$RUNNER_TEMP/ipa" && zip -qry "$GITHUB_WORKSPACE/Anilha-sem-extensao.ipa" Payload)
+          ls -lh "$GITHUB_WORKSPACE/Anilha.ipa" "$GITHUB_WORKSPACE/Anilha-sem-extensao.ipa"
+          (cd "$GITHUB_WORKSPACE" && shasum -a 256 Anilha.ipa | tee Anilha.ipa.sha256 && shasum -a 256 Anilha-sem-extensao.ipa | tee Anilha-sem-extensao.ipa.sha256)
 
       - name: Guardar o .ipa como artefato
         uses: actions/upload-artifact@v6
@@ -201,6 +208,8 @@ jobs:
           path: |
             Anilha.ipa
             Anilha.ipa.sha256
+            Anilha-sem-extensao.ipa
+            Anilha-sem-extensao.ipa.sha256
           retention-days: 30
           if-no-files-found: error
 
@@ -211,10 +220,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="ios-build-${{ github.run_number }}"
-          gh release create "$TAG" Anilha.ipa Anilha.ipa.sha256 \
+          gh release create "$TAG" Anilha.ipa Anilha.ipa.sha256 Anilha-sem-extensao.ipa Anilha-sem-extensao.ipa.sha256 \
             --target "$GITHUB_SHA" \
             --title "Anilha iOS $TAG" \
-            --notes "Build ${{ github.run_number }} (commit ${GITHUB_SHA::7}). .ipa NÃO assinado: instale pelo Sideloadly com o mesmo Apple ID do CRUNNING." \
+            --notes "Build ${{ github.run_number }} (commit ${GITHUB_SHA::7}). .ipa NÃO assinado: instale pelo Sideloadly com o mesmo Apple ID do CRUNNING. Anilha-sem-extensao.ipa é o mesmo app sem a Live Activity, para quando a conta gratuita bater no limite de 3 apps." \
             --prerelease
 
   # Prints depois do .ipa, num Mac separado: o .ipa sai sem esperar o simulador.

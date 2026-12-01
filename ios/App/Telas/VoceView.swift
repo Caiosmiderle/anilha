@@ -45,12 +45,9 @@ struct VoceView: View {
                 } label: {
                     Label("Jogo do descanso", systemImage: "suit.spade")
                 }
-                if let ajustes = URL(string: UIApplication.openNotificationSettingsURLString) {
-                    Link(destination: ajustes) {
-                        Label("Aviso do fim do descanso", systemImage: "bell.badge")
-                    }
-                }
             }
+
+            LembretesSecao(conta: conta)
 
             Section("Seu treino") {
                 NavigationLink {

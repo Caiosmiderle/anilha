@@ -13,7 +13,7 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
-    MARKETING_VERSION: "0.22.0"
+    MARKETING_VERSION: "0.23.0"
     CURRENT_PROJECT_VERSION: "1"     # o CI troca pelo número do build
     GENERATE_INFOPLIST_FILE: "YES"
     CODE_SIGN_STYLE: Automatic
@@ -35,7 +35,9 @@ targets:
     platform: iOS
     sources:
       - App
+      - Compartilhado
     dependencies:
+      - target: AnilhaWidgets
       - package: Supabase
         product: Supabase
       - package: AnilhaCore
@@ -45,7 +47,6 @@ targets:
     settings:
       base:
         PRODUCT_NAME: Anilha
-        # Sem extensão nesta prova: cada extensão gasta um App ID a mais na conta gratuita.
         PRODUCT_BUNDLE_IDENTIFIER: io.github.caiosmiderle.anilha
         TARGETED_DEVICE_FAMILY: "1"   # só iPhone
         INFOPLIST_FILE: Suporte/App-Info.plist
@@ -56,6 +57,25 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+
+  # Extensão da Live Activity do treino (tela bloqueada e Dynamic Island), como a do CRUNNING.
+  # Gasta um App ID a mais na conta gratuita e pode contar como mais um app no limite de 3.
+  # Sem pacotes: só SwiftUI, WidgetKit e ActivityKit, para caber no limite de memória da extensão.
+  AnilhaWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widgets
+      - Compartilhado
+    settings:
+      base:
+        PRODUCT_NAME: AnilhaWidgets
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.caiosmiderle.anilha.widgets
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_FILE: Suporte/Widgets-Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Anilha
+        SKIP_INSTALL: "YES"
+        APPLICATION_EXTENSION_API_ONLY: "YES"
 
 schemes:
   Anilha:

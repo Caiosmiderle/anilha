@@ -174,6 +174,14 @@ struct ExecucaoTreino: View {
             }.buttonStyle(.plain).accessibilityLabel(foco ? "Recolher para a lista" : "Abrir modo foco")
             Menu {
                 if let item { acoesExercicio(item) }
+                let pulados = items.filter { $0.string("status") == "skipped" }
+                if !pulados.isEmpty {
+                    Menu("Voltar exercício pulado", systemImage: "arrow.uturn.backward") {
+                        ForEach(pulados) { row in
+                            Button(exercises[row.string("exercise_id") ?? ""]?.string("name") ?? "Exercício") { voltar(row) }
+                        }
+                    }
+                }
                 Button("Concluir treino") { confirmarFim = true }
                 Button("Minimizar treino") { conta.sessaoAberta = nil; dismiss() }
                 Button("Descartar treino", systemImage: "trash", role: .destructive) { confirmarDescarte = true }
@@ -230,6 +238,7 @@ struct ExecucaoTreino: View {
                         let atual = row.id == item?.id
                         let expandido = atual || expandidos.contains(row.id)
                         VStack(alignment: .leading, spacing: 12) {
+                            HStack(alignment: .top, spacing: 4) {
                             Button {
                                 if expandidos.contains(row.id) { expandidos.remove(row.id) }
                                 else { expandidos.insert(row.id) }
@@ -244,9 +253,22 @@ struct ExecucaoTreino: View {
                                     Image(systemName: expandido ? "chevron.up" : "chevron.down").accessibilityHidden(true)
                                 }
                             }.buttonStyle(.plain).disabled(atual)
+                                // Visible menu (the long press alone was hard to find, and skipped exercises had none).
+                                Menu { acoesExercicio(row) } label: {
+                                    Image(systemName: "ellipsis").frame(width: 44, height: 44)
+                                }
+                                .accessibilityLabel("Opções de \(ex?.string("name") ?? "exercício")")
+                            }
                             Text("\(Int(row.number("planned_sets") ?? 0))x \(Int(row.number("target_min") ?? 0)) a \(Int(row.number("target_max") ?? 0)) · descanso \(Int(row.number("rest_sec") ?? 90)) s")
                                 .font(.caption).foregroundStyle(Tema.tintaSuave)
-                            if row.string("status") == "skipped" { Text("Exercício pulado").font(.caption) }
+                            if row.string("status") == "skipped" {
+                                HStack {
+                                    Text("Exercício pulado").font(.caption)
+                                    Spacer(minLength: 0)
+                                    Button("Voltar exercício") { voltar(row) }
+                                        .font(.subheadline.bold()).frame(minHeight: 44)
+                                }
+                            }
                             if let original = row.string("original_exercise_id") {
                                 Text("No lugar de \(exercises[original]?.string("name") ?? "exercício original")").font(.caption)
                             }
@@ -255,9 +277,7 @@ struct ExecucaoTreino: View {
                                 ForEach(Workout.sets(conta.dados, row.id)) { set in linhaSerie(set) }
                             }
                         }.padding(16).frame(maxWidth: .infinity, alignment: .leading).cartao().id(row.id)
-                            .contextMenu {
-                                if row.string("status") != "skipped" { acoesExercicio(row) }
-                            }
+                            .contextMenu { acoesExercicio(row) }
                     }
                 }.padding(16)
             }
@@ -266,6 +286,22 @@ struct ExecucaoTreino: View {
     }
 
     @ViewBuilder private func acoesExercicio(_ item: ReadRow) -> some View {
+        if item.string("status") == "skipped" {
+            Button("Voltar exercício", systemImage: "arrow.uturn.backward") { voltar(item) }
+        } else {
+            acoesExercicioAtivo(item)
+        }
+    }
+
+    @ViewBuilder private func acoesExercicioAtivo(_ item: ReadRow) -> some View {
+        Button("Mais uma série", systemImage: "plus") {
+            _ = conta.gravar(Workout.addSet(conta.dados, item: item))
+        }
+        if Workout.sets(conta.dados, item.id).contains(where: { $0.number("completed_at") == nil }) {
+            Button("Uma série a menos", systemImage: "minus") {
+                if conta.gravar(Workout.removePendingSet(conta.dados, item: item)) { selecionada = nil }
+            }
+        }
         Button("Trocar exercício") {
             trocar = item
             busca = ""
@@ -418,6 +454,10 @@ struct ExecucaoTreino: View {
         })
     }
     /// Like discardSession on the site: the session, its items and sets become tombstones.
+    private func voltar(_ item: ReadRow) {
+        let changes = Workout.unskip(conta.dados, item: item, catalog: conta.catalogo, today: session.string("local_date") ?? LocalDay.today())
+        if !changes.isEmpty, conta.gravar(changes) { selecionada = nil }
+    }
     private func descartar() {
         let changes = Workout.deleteSession(conta.dados, session: session.id, catalog: conta.catalogo)
         guard !changes.isEmpty, conta.gravar(changes) else { return }

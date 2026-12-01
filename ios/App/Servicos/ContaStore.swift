@@ -32,6 +32,8 @@ final class ContaStore {
     private var analisesNaoGravadas: [String: ReadRow] = [:]
     var sessaoAberta: String?
     @ObservationIgnored private lazy var descanso = DescansoLocal()
+    @ObservationIgnored private lazy var atividade = AtividadeTreino()
+    @ObservationIgnored private lazy var lembretes = LembretesLocais()
     private var repetirSync = false
     private var monitor: NWPathMonitor?
     private var tinhaRede = false
@@ -306,6 +308,35 @@ final class ContaStore {
         if healthBefore && !saudePermitida { limparChat(); chatError = "A conversa foi limpa porque a permissão de saúde mudou." }
         pendentes = try cache.pendentes(dono); rejeitadas = try cache.rejeitadas(dono)
         descanso.atualizar(fim: avisosDescanso ? ativa.flatMap(Workout.restEnd) : nil)
+        // Live Activity e lembretes locais seguem os dados locais depois de cada gravação ou pull.
+        let dados = dados
+        atividade.sincronizar(LiveWorkout.snapshot(dados, catalog: catalogo)) { id in
+            dados.active("sessions").contains { $0.id == id && $0.string("status") == "done" }
+        }
+        lembretes.agendar(TrainingReminders.upcoming(dados, today: LocalDay.today(), minutesNow: Self.minutosAgora()))
+    }
+    private static func minutosAgora() -> Int {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: .now)
+        return (c.hour ?? 0) * 60 + (c.minute ?? 0)
+    }
+    /// Lembrete de treino: ligado no perfil (sincroniza com o site) e permissão do iPhone pedida no toque.
+    var lembreteTreino: ReadRow { dados.active("profiles").first?.object("reminders") ?? ReadRow(fields: [:]) }
+    func salvarLembretes(_ mudancas: [String: JSONValue]) async -> Bool {
+        guard let perfil = dados.active("profiles").first else {
+            erro = "Puxe para atualizar antes de mudar os lembretes."; return false
+        }
+        if mudancas["enabled"] == .bool(true) {
+            guard await descanso.permitir() else {
+                erro = "Permita as notificações do Anilha nos Ajustes do iPhone para receber o lembrete."; return false
+            }
+            lembretes.esquecer()
+        }
+        var atual = perfil.object("reminders")
+        for (chave, valor) in mudancas { atual.fields[chave] = valor }
+        atual.fields["offered"] = .bool(true)
+        let salvo = gravar([PushChange("profiles", perfil.changing(["reminders": .object(atual.fields)]))])
+        if salvo { Task { await atualizar() } }
+        return salvo
     }
     var ativa: ReadRow? { dados.active("sessions").first { $0.string("status") == "active" } }
     func gravar(_ changes: [PushChange], metadata: [String: ReadRow] = [:]) -> Bool {
@@ -690,6 +721,8 @@ final class ContaStore {
         geracao = UUID(); tarefaSync?.cancel(); tarefaSync = nil
         limparChat()
         descanso.atualizar(fim: nil)
+        atividade.encerrar()
+        lembretes.agendar(nil)
         dono = nil; dados = ReadData(); atualizadoEm = nil; sincronizando = false
         analises = [:]; consentimento = nil; analisando = []; analisesNaoGravadas = [:]; admin = false
         pendentes = 0; rejeitadas = 0; sessaoAberta = nil; repetirSync = false

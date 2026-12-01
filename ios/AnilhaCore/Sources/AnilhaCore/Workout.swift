@@ -104,7 +104,8 @@ public enum Workout {
             "rir": .null, "note": .null, "completed_at": .null])
     }
     public static func plannedSets(_ data: ReadData, exercise: ReadRow, plan: ReadRow, session: String, item: String,
-                                   today: String, simple: Bool, deload: Bool = false, newID: () -> String = id) -> [ReadRow] {
+                                   today: String, simple: Bool, deload: Bool = false, startAt: Int = 0,
+                                   newID: () -> String = id) -> [ReadRow] {
         let s = suggestion(data, exercise: exercise, plan: plan, today: today, exclude: session)
         let time = exercise.string("measure") == "time", weighted = exercise.string("measure") == "weight_reps"
         let step = exercise.number("increment_kg") ?? 2.5
@@ -120,14 +121,14 @@ public enum Workout {
         for i in 0..<max(0, count) {
             let prev = previous.isEmpty ? nil : previous[min(i, previous.count - 1)]
             let load = i < loads.count ? loads[i] : nil
-            result.append(blankSet(session, item, exercise.id, i, "warmup", newID: newID).changing([
+            result.append(blankSet(session, item, exercise.id, startAt + i, "warmup", newID: newID).changing([
                 "load_kg": jsonNumber(load ?? prev?.number("load_kg")),
                 "reps": weighted ? .number(simple ? 10 : 6) : prev?.fields["reps"] ?? .null,
                 "seconds": prev?.fields["seconds"] ?? .null]))
         }
         for i in 0..<max(0, Int(plan.number("sets") ?? plan.number("planned_sets") ?? 0)) {
             let pre = s.prefill(i)
-            result.append(blankSet(session, item, exercise.id, count + i, "work", newID: newID).changing([
+            result.append(blankSet(session, item, exercise.id, startAt + count + i, "work", newID: newID).changing([
                 "load_kg": jsonNumber(lighter(pre.number("load_kg"))), "reps": time ? .null : pre.fields["value"] ?? .null,
                 "seconds": time ? pre.fields["value"] ?? .null : .null]))
         }
@@ -228,6 +229,40 @@ public enum Workout {
     public static func skip(_ data: ReadData, item: ReadRow) -> [PushChange] {
         [PushChange("session_items", item.changing(["status": .string("skipped"), "skip_reason": .null]))] +
         sets(data, item.id).filter { $0.number("completed_at") == nil }.map { PushChange("sets", $0.changing(["deleted": .bool(true)])) }
+    }
+    /// ops.ts unskipItem: the exercise comes back with its planned work sets (no warm-up) after the
+    /// sets it already has, prefilled by today's suggestion.
+    public static func unskip(_ data: ReadData, item: ReadRow, catalog: [ReadRow], today: String,
+                              newID: () -> String = id) -> [PushChange] {
+        guard item.string("status") == "skipped",
+              data.active("sessions").contains(where: { $0.id == item.string("session_id") && $0.string("status") == "active" }),
+              let exercise = data.exercises(catalog: catalog)[item.string("exercise_id") ?? ""] else { return [] }
+        let planned = item.number("planned_sets").flatMap { $0 > 0 ? $0 : nil } ?? 3
+        let plan = item.changing(["sets": .number(planned), "warmup_sets": .number(0)])
+        let rows = plannedSets(data, exercise: exercise, plan: plan, session: item.string("session_id") ?? "", item: item.id,
+                               today: today, simple: false, startAt: sets(data, item.id).count, newID: newID)
+        return [PushChange("session_items", item.changing(["status": .string("pending"), "skip_reason": .null]))] +
+            rows.map { PushChange("sets", $0) }
+    }
+    /// ops.ts addSet: one more work set with the values of the last work set, at most 12 planned.
+    public static func addSet(_ data: ReadData, item: ReadRow, newID: () -> String = id) -> [PushChange] {
+        guard item.string("status") != "skipped",
+              data.active("sessions").contains(where: { $0.id == item.string("session_id") && $0.string("status") == "active" }) else { return [] }
+        let all = sets(data, item.id)
+        let last = all.last { $0.string("kind") == "work" } ?? all.last
+        let position = Int(all.last?.number("position") ?? -1) + 1
+        let row = blankSet(item.string("session_id") ?? "", item.id, item.string("exercise_id") ?? "", position, "work", newID: newID)
+            .changing(["load_kg": last?.fields["load_kg"] ?? .null, "reps": last?.fields["reps"] ?? .null,
+                       "seconds": last?.fields["seconds"] ?? .null])
+        return [PushChange("sets", row),
+                PushChange("session_items", item.changing(["planned_sets": .number(min(12, (item.number("planned_sets") ?? 0) + 1))]))]
+    }
+    /// ops.ts removePendingSet: the last set not done yet goes away.
+    public static func removePendingSet(_ data: ReadData, item: ReadRow) -> [PushChange] {
+        guard data.active("sessions").contains(where: { $0.id == item.string("session_id") && $0.string("status") == "active" }),
+              let last = sets(data, item.id).last(where: { $0.number("completed_at") == nil }) else { return [] }
+        return [PushChange("sets", last.changing(["deleted": .bool(true)])),
+                PushChange("session_items", item.changing(["planned_sets": .number(max(0, (item.number("planned_sets") ?? 0) - 1))]))]
     }
     public static func substitute(_ data: ReadData, item: ReadRow, exercise: ReadRow, catalog: [ReadRow], today: String,
                                   newID: () -> String = id) -> [PushChange] {

@@ -14,5 +14,8 @@
 			</array>
 		</dict>
 	</array>
+	<!-- Live Activity do treino em andamento, iniciada e atualizada pelo próprio app (sem push). -->
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 </dict>
 </plist>
