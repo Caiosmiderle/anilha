@@ -146,6 +146,117 @@ final class LiveWorkoutTests: XCTestCase {
         XCTAssertEqual(Workout.addSet(data, item: capped).last?.row.number("planned_sets"), 12)
     }
 
+    // MARK: Warm-up goes with the first exercise done
+
+    private func fresh() -> ReadData {
+        let session = ReadRow(fields: ["id": .string("s1"), "status": .string("active"), "title": .string("Ficha A"),
+                                       "local_date": .string("2026-11-30"), "started_at": .number(0)])
+        func item(_ id: String, _ exercise: String, _ position: Int, warm: Int) -> ReadRow {
+            ReadRow(fields: ["id": .string(id), "session_id": .string("s1"), "position": .number(Double(position)), "exercise_id": .string(exercise),
+                             "status": .string("pending"), "planned_sets": .number(2), "target_min": .number(8), "target_max": .number(12),
+                             "rest_sec": .number(90), "warmup_sets": .number(Double(warm))])
+        }
+        let sets = [
+            set("w1", item: "i1", exercise: "supino", position: 0, kind: "warmup", load: 20, reps: 6),
+            set("w2", item: "i1", exercise: "supino", position: 1, kind: "warmup", load: 30, reps: 6),
+            set("a1", item: "i1", exercise: "supino", position: 2, load: 40, reps: 10),
+            set("a2", item: "i1", exercise: "supino", position: 3, load: 40, reps: 10),
+            set("p1", item: "i2", exercise: "prancha", position: 0, seconds: 45),
+            set("r1", item: "i3", exercise: "remada", position: 0, load: 50, reps: 10),
+            set("r2", item: "i3", exercise: "remada", position: 1, load: 50, reps: 10),
+        ]
+        return ReadData(tables: ["sessions": [session], "sets": sets,
+                                 "session_items": [item("i1", "supino", 0, warm: 2), item("i2", "prancha", 1, warm: 0), item("i3", "remada", 2, warm: 0)],
+                                 "profiles": [ReadRow(fields: ["id": .string("u"), "unit": .string("kg")])]])
+    }
+    private var withRow: [ReadRow] {
+        catalog + [ReadRow(fields: ["id": .string("remada"), "name": .string("Remada baixa"), "measure": .string("weight_reps"), "increment_kg": .number(2.5)])]
+    }
+
+    func testWarmupMovesWithDoNow() throws {
+        var data = fresh()
+        let row = try XCTUnwrap(data.active("session_items").first { $0.id == "i3" })
+        var n = 0
+        let changes = Workout.withWarmup(data, Workout.move(data, item: row, end: false), catalog: withRow, today: "2026-11-30") { n += 1; return "wu\(n)" }
+        data = apply(changes, to: data)
+        XCTAssertEqual(Workout.items(data, "s1").first?.id, "i3")
+        let rowing = Workout.sets(data, "i3")
+        XCTAssertEqual(rowing.map { $0.string("kind") }, ["warmup", "warmup", "work", "work"], "two warm-ups, as the first exercise had")
+        XCTAssertEqual(rowing.map { Int($0.number("position") ?? -1) }, [0, 1, 2, 3])
+        XCTAssertEqual(data.active("session_items").first { $0.id == "i3" }?.number("warmup_sets"), 2)
+        XCTAssertTrue(Workout.sets(data, "i1").allSatisfy { $0.string("kind") == "work" }, "the bench gives up its warm-up")
+        XCTAssertEqual(data.active("session_items").first { $0.id == "i1" }?.number("warmup_sets"), 0)
+        let next = Workout.next(Workout.items(data, "s1"), sets: data.active("sets"))
+        XCTAssertEqual(next?.string("kind"), "warmup")
+        XCTAssertEqual(next?.string("item_id"), "i3")
+    }
+
+    func testWarmupMovesWhenTheFirstIsSkippedOrLeftForTheEnd() throws {
+        var data = fresh()
+        let bench = try XCTUnwrap(data.active("session_items").first { $0.id == "i1" })
+        data = apply(Workout.withWarmup(data, Workout.move(data, item: bench, end: true), catalog: withRow, today: "2026-11-30"), to: data)
+        // The plank (no load) is now first; the warm-up goes to the rowing, the first with load.
+        XCTAssertEqual(Workout.sets(data, "i3").filter { $0.string("kind") == "warmup" }.count, 2)
+        XCTAssertTrue(Workout.sets(data, "i2").allSatisfy { $0.string("kind") == "work" })
+        XCTAssertTrue(Workout.sets(data, "i1").allSatisfy { $0.string("kind") == "work" })
+
+        var other = fresh()
+        let first = try XCTUnwrap(other.active("session_items").first { $0.id == "i1" })
+        other = apply(Workout.withWarmup(other, Workout.skip(other, item: first), catalog: withRow, today: "2026-11-30"), to: other)
+        XCTAssertEqual(Workout.sets(other, "i3").filter { $0.string("kind") == "warmup" }.count, 2)
+    }
+
+    func testWarmupStaysOnceASetIsDone() throws {
+        var data = fresh()
+        let first = try XCTUnwrap(data.active("sets").first { $0.id == "w1" })
+        data = apply(Workout.complete(data, set: first, now: 1000), to: data)
+        let row = try XCTUnwrap(data.active("session_items").first { $0.id == "i3" })
+        let move = Workout.move(data, item: row, end: false)
+        XCTAssertEqual(Workout.withWarmup(data, move, catalog: withRow, today: "2026-11-30"), move)
+        // Nothing changes either when the first exercise stays first.
+        let start = fresh()
+        let bench = try XCTUnwrap(start.active("session_items").first { $0.id == "i1" })
+        let noop = Workout.move(start, item: bench, end: false)
+        XCTAssertEqual(Workout.withWarmup(start, noop, catalog: withRow, today: "2026-11-30"), noop)
+    }
+
+    // MARK: "Série feita" from the lock screen
+
+    func testCompleteFromLockScreenUsesTheShownValues() throws {
+        let data = workout(rest: true)
+        let snap = try XCTUnwrap(LiveWorkout.snapshot(data, catalog: catalog))
+        XCTAssertEqual(snap.setID, "a2")
+        let changes = LiveWorkout.complete(data, catalog: catalog, setID: "a2", draft: nil, now: 200_000)
+        let done = try XCTUnwrap(changes.first { $0.table == "sets" }?.row)
+        XCTAssertEqual(done.id, "a2")
+        XCTAssertEqual(done.number("load_kg"), 40)
+        XCTAssertEqual(done.number("reps"), 10)
+        XCTAssertEqual(done.number("completed_at"), 200_000)
+        XCTAssertEqual(changes.last?.row.number("rest_started_at"), 200_000, "a new rest starts")
+        // A saved draft wins, as in the focus screen.
+        let draft = try XCTUnwrap(data.active("sets").first { $0.id == "a2" }).changing(["load_kg": .number(42.5), "reps": .number(8)])
+        let edited = LiveWorkout.complete(data, catalog: catalog, setID: "a2", draft: draft, now: 200_000).first?.row
+        XCTAssertEqual(edited?.number("load_kg"), 42.5)
+        XCTAssertEqual(edited?.number("reps"), 8)
+        // Already done, or without values: nothing (the app has to be opened).
+        XCTAssertTrue(LiveWorkout.complete(data, catalog: catalog, setID: "a1", draft: nil, now: 1).isEmpty)
+        var empty = data
+        empty.tables["sets"] = data.tables["sets"]?.map { ["a1", "a2"].contains($0.id) ? $0.changing(["reps": .null]) : $0 }
+        XCTAssertTrue(LiveWorkout.complete(empty, catalog: catalog, setID: "a2", draft: nil, now: 1).isEmpty)
+    }
+
+    func testReminderOnAGymDayWithoutSplit() throws {
+        var data = planData()
+        var plan = try XCTUnwrap(data.tables["plans"]?.first)
+        if case .array(var days) = plan.fields["days"], case .object(var monday) = days[0] {
+            monday["split_key"] = .null
+            days[0] = .object(monday)
+            plan.fields["days"] = .array(days)
+        }
+        data.tables["plans"] = [plan]
+        XCTAssertEqual(TrainingReminders.upcoming(data, today: "2026-11-30", minutesNow: 0).first?.body, "Hoje tem treino às 18:00.")
+    }
+
     // MARK: Local training reminders (send-reminders on the iPhone)
 
     private func planData(enabled: Bool = true, extra: [String: [ReadRow]] = [:]) -> ReadData {

@@ -8,6 +8,8 @@ public struct LiveWorkoutSnapshot: Equatable, Sendable {
     public var title: String
     /// Exercise of the next set to do; nil when every planned set is registered.
     public var exercise: String?
+    /// Id of that set, for the "Série feita" button of the lock screen.
+    public var setID: String?
     /// "Série 2 de 4" or "Aquecimento 1 de 2", the same line as the execution screen.
     public var setLine: String?
     /// "40 kg x 10", "45 s" or "12 repetições", the same text as the execution screen.
@@ -33,7 +35,7 @@ public enum LiveWorkout {
         let work = sets.filter { $0.string("kind") == "work" && !skipped.contains($0.string("item_id") ?? "") }
         var snapshot = LiveWorkoutSnapshot(
             sessionID: session.id, title: session.string("title") ?? "Treino",
-            exercise: nil, setLine: nil, target: nil,
+            exercise: nil, setID: nil, setLine: nil, target: nil,
             restStart: nil, restEnd: Workout.restEnd(session),
             done: work.filter { $0.number("completed_at") != nil }.count, total: work.count)
         if snapshot.restEnd != nil { snapshot.restStart = session.number("rest_started_at") }
@@ -41,6 +43,7 @@ public enum LiveWorkout {
         let exercises = data.exercises(catalog: catalog)
         let exercise = exercises[next.string("exercise_id") ?? ""]
         snapshot.exercise = exercise?.string("name") ?? "Exercício"
+        snapshot.setID = next.id
         let kind = next.string("kind") ?? "work"
         let itemSets = Workout.sets(data, next.string("item_id") ?? "")
         let same = itemSets.filter { $0.string("kind") == kind }
@@ -51,6 +54,25 @@ public enum LiveWorkout {
             snapshot.target = target(next, itemSets: itemSets, exercise: exercise, lb: lb)
         }
         return snapshot
+    }
+
+    /// "Série feita" from the lock screen: the set is registered with the values the focus screen
+    /// would register with one tap (saved draft, else the prefill), with the same checks. Empty when
+    /// the set is no longer pending or has no valid values (then the app has to be opened).
+    public static func complete(_ data: ReadData, catalog: [ReadRow], setID: String, draft: ReadRow?, now: Double) -> [PushChange] {
+        guard let set = data.active("sets").first(where: { $0.id == setID && $0.number("completed_at") == nil }),
+              let exercise = data.exercises(catalog: catalog)[set.string("exercise_id") ?? ""] else { return [] }
+        let unit = data.active("profiles").first?.string("unit") == "lb" ? "lb" : "kg"
+        let seed = Workout.editorStart(set, itemSets: Workout.sets(data, set.string("item_id") ?? ""), exercise: exercise, unit: unit)
+        let current = draft.flatMap { $0.id == set.id ? $0 : nil } ?? set.changing(Workout.editorSave(seed, exercise: exercise, unit: unit).fields)
+        let time = exercise.string("measure") == "time"
+        let weighted = seed.bool("showLoad") == true
+        guard let value = current.number(time ? "seconds" : "reps"), value.isFinite, value > 0,
+              value <= (time ? 7200 : 500), value == floor(value),
+              !weighted || (current.number("load_kg").map { $0.isFinite && $0 >= 0 && $0 <= 1000 } ?? false) else { return [] }
+        var values = ["load_kg", "reps", "seconds"].reduce(into: [String: JSONValue]()) { $0[$1] = current.fields[$1] ?? .null }
+        if let kg = current.number("load_kg") { values["load_kg"] = .number(Progression.round(kg * 100) / 100) }
+        return Workout.complete(data, set: set.changing(values), now: now)
     }
 
     /// Same prefill and wording as `ExecucaoTreino.what` (editorStart/editorSave, unit rounding).

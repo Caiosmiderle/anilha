@@ -17,7 +17,7 @@ struct AnilhaApp: App {
 }
 
 private struct ContaRaiz: View {
-    @State private var conta = ContaStore()
+    @State private var conta = ContaStore.compartilhada
     @State private var linkAberto = false
     @State private var linkFalhou: String?
     @State private var fichaAberta: String?

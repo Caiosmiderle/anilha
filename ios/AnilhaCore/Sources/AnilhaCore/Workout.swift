@@ -230,6 +230,64 @@ public enum Workout {
         [PushChange("session_items", item.changing(["status": .string("skipped"), "skip_reason": .null]))] +
         sets(data, item.id).filter { $0.number("completed_at") == nil }.map { PushChange("sets", $0.changing(["deleted": .bool(true)])) }
     }
+    /// The warm-up goes with the first exercise actually done (a request of Caio): while no set of
+    /// the workout is done, after a reorder, skip or unskip, the first pending exercise with load
+    /// gets the warm-up sets and the exercise that had them gives up its pending ones. The site
+    /// only reorders; the plan generator puts the warm-up on the first exercise, so this keeps
+    /// that rule when the order changes in the gym.
+    public static func withWarmup(_ data: ReadData, _ changes: [PushChange], catalog: [ReadRow], today: String,
+                                  newID: () -> String = id) -> [PushChange] {
+        guard let sessionID = changes.compactMap({ $0.table == "session_items" ? $0.row.string("session_id") : nil }).first
+                ?? changes.compactMap({ $0.table == "sets" ? $0.row.string("session_id") : nil }).first,
+              let session = data.active("sessions").first(where: { $0.id == sessionID && $0.string("status") == "active" }),
+              !data.active("sets").contains(where: { $0.string("session_id") == sessionID && $0.number("completed_at") != nil })
+        else { return changes }
+        let exercises = data.exercises(catalog: catalog)
+        func firstWeighted(_ d: ReadData) -> ReadRow? {
+            items(d, sessionID).first { item in
+                item.string("status") != "skipped" &&
+                exercises[item.string("exercise_id") ?? ""]?.string("measure") == "weight_reps" &&
+                sets(d, item.id).contains { $0.number("completed_at") == nil }
+            }
+        }
+        let after = applying(changes, to: data)
+        guard let target = firstWeighted(after), let exercise = exercises[target.string("exercise_id") ?? ""] else { return changes }
+        let warm = { (d: ReadData, item: String) in Workout.sets(d, item).filter { $0.string("kind") == "warmup" && $0.number("completed_at") == nil } }
+        let holders = items(after, sessionID).filter { $0.id != target.id && !warm(after, $0.id).isEmpty }
+        let before = firstWeighted(data)
+        // Only the warm-up of the exercise that was first moves; warm-ups of other exercises stay.
+        let giving = holders.filter { $0.id == before?.id }
+        guard warm(after, target.id).isEmpty else {
+            return changes + giving.flatMap { warm(after, $0.id).map { PushChange("sets", $0.changing(["deleted": .bool(true)])) } }
+        }
+        let profile = after.active("profiles").first
+        let simple = profile?.object("onboarding").string("level") == "iniciante" || returning(after, today: today)
+        // The count of the warm-up that was first (read before the change: a skip already deleted it).
+        let previous = before.map { $0.id == target.id ? 0 : warm(data, $0.id).count } ?? 0
+        let count = max(previous, Int(target.number("warmup_sets") ?? 0), simple ? 1 : 2)
+        let plan = target.changing(["sets": .number(0), "warmup_sets": .number(Double(count))])
+        let created = plannedSets(after, exercise: exercise, plan: plan, session: sessionID, item: target.id, today: today,
+                                  simple: simple, deload: session.bool("deload") == true, newID: newID)
+        var extra = giving.flatMap { warm(after, $0.id).map { PushChange("sets", $0.changing(["deleted": .bool(true)])) } }
+        extra += sets(after, target.id).map { PushChange("sets", $0.changing(["position": .number(($0.number("position") ?? 0) + Double(created.count))])) }
+        extra += created.map { PushChange("sets", $0) }
+        extra.append(PushChange("session_items", target.changing(["warmup_sets": .number(Double(count))])))
+        for giver in giving { extra.append(PushChange("session_items", giver.changing(["warmup_sets": .number(0)]))) }
+        return merged(changes + extra)
+    }
+    /// Later changes to the same row win, so the item written by a move keeps its new position.
+    static func merged(_ changes: [PushChange]) -> [PushChange] {
+        var order: [String] = [], latest: [String: PushChange] = [:]
+        for change in changes {
+            let key = "\(change.table):\(change.row.id)"
+            if let previous = latest[key] {
+                var row = previous.row
+                for (k, v) in change.row.fields { row.fields[k] = v }
+                latest[key] = PushChange(change.table, row)
+            } else { order.append(key); latest[key] = change }
+        }
+        return order.compactMap { latest[$0] }
+    }
     /// ops.ts unskipItem: the exercise comes back with its planned work sets (no warm-up) after the
     /// sets it already has, prefilled by today's suggestion.
     public static func unskip(_ data: ReadData, item: ReadRow, catalog: [ReadRow], today: String,

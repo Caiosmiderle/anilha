@@ -51,6 +51,10 @@ final class ContaStore {
     private(set) var chatError: String?
     var chatFull: Bool { chatHistory.count >= 32 }
 
+    /// A mesma conta para as telas e para o botão "Série feita" da tela bloqueada, que roda no
+    /// app em segundo plano (às vezes sem nenhuma tela aberta).
+    static let compartilhada = ContaStore()
+
     init() {
         _ = descanso
         _ = chaveiro
@@ -319,6 +323,16 @@ final class ContaStore {
         let c = Calendar.current.dateComponents([.hour, .minute], from: .now)
         return (c.hour ?? 0) * 60 + (c.minute ?? 0)
     }
+    /// Os próximos lembretes que o iPhone deve ter agendados (mesma conta do agendamento).
+    func proximosLembretes() -> [TrainingReminder] {
+        TrainingReminders.upcoming(dados, today: LocalDay.today(), minutesNow: Self.minutosAgora())
+    }
+    func testarNotificacao() async -> Bool {
+        guard await descanso.permitir() else { return false }
+        lembretes.esquecer()
+        try? recarregar()
+        return await LembretesLocais.testar()
+    }
     /// Lembrete de treino: ligado no perfil (sincroniza com o site) e permissão do iPhone pedida no toque.
     var lembreteTreino: ReadRow { dados.active("profiles").first?.object("reminders") ?? ReadRow(fields: [:]) }
     func salvarLembretes(_ mudancas: [String: JSONValue]) async -> Bool {
@@ -461,6 +475,17 @@ final class ContaStore {
         guard let dono, let cache else { return }
         do { try cache.guardarRascunho(row, dono: dono) }
         catch { erro = "Não foi possível guardar o ajuste. Tente novamente antes de fechar." }
+    }
+    /// Botão "Série feita" da Live Activity. Abre os dados locais se o app acordou só para isso.
+    func registrarPelaTelaBloqueada(_ setID: String) async {
+        if carregando { await abrir() }
+        guard dono != nil, !limpezaPendente else { return }
+        do { try recarregar() } catch { return }
+        let changes = LiveWorkout.complete(dados, catalog: catalogo, setID: setID, draft: rascunhoSalvo(setID),
+                                           now: Date.now.timeIntervalSince1970 * 1000)
+        // Sem valores válidos ou série já feita: só reenvia o estado atual para a tela bloqueada.
+        guard !changes.isEmpty, gravar(changes) else { atividade.forcar(); try? recarregar(); return }
+        Task { await atualizar() }
     }
     func permitirAvisos() async -> Bool {
         guard avisosDescanso else { return false }

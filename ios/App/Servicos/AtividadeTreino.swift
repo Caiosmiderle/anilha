@@ -24,7 +24,7 @@ final class AtividadeTreino {
         if !velhas.isEmpty { Self.terminar(velhas, conteudo: nil, politica: .immediate) }
         if let atual = atividades.first(where: { $0.attributes.sessaoID == snapshot.sessionID }) {
             sessao = snapshot.sessionID
-            guard estado != ultimo || atual.content.state != estado else { return }
+            guard estado != ultimo else { return }
             ultimo = estado
             let conteudo = ActivityContent(state: estado, staleDate: estado.fimDescanso)
             let id = atual.id
@@ -45,6 +45,9 @@ final class AtividadeTreino {
         }
     }
 
+    /// O próximo `sincronizar` reenvia o estado mesmo sem mudança (o botão da tela bloqueada espera resposta).
+    func forcar() { ultimo = nil }
+
     /// Concluído: fica o resumo por alguns minutos. Descartado ou conta encerrada: some na hora.
     func encerrar(concluida: Bool = false) {
         let final = ultimo.map { estado -> TreinoAoVivoAtributos.ContentState in
@@ -53,6 +56,7 @@ final class AtividadeTreino {
             fim.inicioDescanso = nil
             fim.fimDescanso = nil
             fim.exercicio = nil
+            fim.serieID = nil
             fim.serie = nil
             fim.alvo = nil
             return fim
@@ -79,7 +83,7 @@ final class AtividadeTreino {
 
     static func estado(_ s: LiveWorkoutSnapshot) -> TreinoAoVivoAtributos.ContentState {
         TreinoAoVivoAtributos.ContentState(
-            exercicio: s.exercise, serie: s.setLine, alvo: s.target,
+            exercicio: s.exercise, serieID: s.setID, serie: s.setLine, alvo: s.target,
             inicioDescanso: s.restStart.map { Date(timeIntervalSince1970: $0 / 1000) },
             fimDescanso: s.restEnd.map { Date(timeIntervalSince1970: $0 / 1000) },
             feitas: s.done, total: s.total, concluido: false)

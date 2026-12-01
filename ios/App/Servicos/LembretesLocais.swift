@@ -50,4 +50,25 @@ final class LembretesLocais {
 
     /// Depois de um pedido de permissão: força o próximo `agendar` a gravar de novo.
     func esquecer() { assinatura = nil }
+
+    /// Quantos lembretes de treino estão na fila do iPhone (para conferir na aba Você).
+    nonisolated static func agendados() async -> Int {
+        let pendentes = await UNUserNotificationCenter.current().pendingNotificationRequests()
+        return pendentes.filter { $0.identifier.hasPrefix(TrainingReminders.prefix) }.count
+    }
+
+    nonisolated static func permissao() async -> UNAuthorizationStatus {
+        await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+    }
+
+    /// Notificação de teste em 5 segundos: dá tempo de bloquear o iPhone e ver se chega.
+    nonisolated static func testar() async -> Bool {
+        let content = UNMutableNotificationContent()
+        content.title = "Teste do Anilha"
+        content.body = "As notificações estão chegando. Os lembretes de treino vêm assim."
+        content.sound = .default
+        let request = UNNotificationRequest(identifier: "anilha-teste", content: content,
+                                            trigger: UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false))
+        do { try await UNUserNotificationCenter.current().add(request); return true } catch { return false }
+    }
 }

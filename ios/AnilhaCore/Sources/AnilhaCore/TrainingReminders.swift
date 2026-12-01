@@ -53,10 +53,12 @@ public enum TrainingReminders {
             let date = LocalDay.add(today, offset)
             guard let day = view(date)?.0 else { continue }
             var reminder: TrainingReminder?
-            if day.kind == "gym", day.state != "feito", let split = day.split_key {
+            if day.kind == "gym", day.state != "feito" {
                 // A workout already going today needs no reminder; any other gym day takes the slot.
                 if !(date == today && training) {
-                    let same = routines.filter { $0.string("split_key") == split }
+                    // A gym day without a split (plan made by hand) still gets the reminder.
+                    let split = day.split_key
+                    let same = split.map { s in routines.filter { $0.string("split_key") == s } } ?? []
                     let name = (same.first(where: TrainingCalendar.isPlanRoutine) ?? same.first)?.string("name")
                         ?? Planning.splits.first { $0.id == split }.map { lowerFirst($0.name) } ?? "treino"
                     let at = day.time.flatMap { $0.isEmpty ? nil : $0 }.map { " às \($0)" } ?? ""

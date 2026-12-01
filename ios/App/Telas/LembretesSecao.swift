@@ -7,6 +7,9 @@ import UIKit
 struct LembretesSecao: View {
     let conta: ContaStore
     @State private var salvando = false
+    @State private var agendados: Int?
+    @State private var negado = false
+    @State private var teste: String?
 
     private var lembretes: ReadRow { conta.lembreteTreino }
     private var ligado: Bool { lembretes.bool("enabled") == true }
@@ -28,6 +31,29 @@ struct LembretesSecao: View {
                     set: { nova in salvar(["run_eve_time": .string(Self.texto(nova))]) }),
                     displayedComponents: .hourAndMinute)
             }
+            if ligado {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(proximo).font(.subheadline)
+                    if let agendados {
+                        Text(agendados == 1 ? "1 lembrete agendado neste iPhone." : "\(agendados) lembretes agendados neste iPhone.")
+                            .font(.caption).foregroundStyle(Tema.tintaSuave)
+                    }
+                    if negado {
+                        Text("As notificações do Anilha estão desligadas nos Ajustes do iPhone.")
+                            .font(.caption).foregroundStyle(Tema.perigo)
+                    }
+                }
+            }
+            Button {
+                Task {
+                    teste = await conta.testarNotificacao()
+                        ? "Bloqueie o iPhone: o aviso de teste chega em 5 segundos."
+                        : "O iPhone não deixou mandar notificações. Confira Ajustes > Notificações > Anilha."
+                    await conferir()
+                }
+            } label: {
+                Label("Testar notificação", systemImage: "bell")
+            }
             Toggle(isOn: Binding(get: { descansoLigado }, set: { novo in salvar(["rest": .bool(novo)]) })) {
                 Label("Aviso do fim do descanso", systemImage: "bell.badge")
             }
@@ -40,8 +66,32 @@ struct LembretesSecao: View {
         } header: {
             Text("Lembretes")
         } footer: {
-            Text("Um aviso por dia: no horário escolhido nos dias de academia do plano, ou na véspera de corrida. O treino em andamento aparece na tela bloqueada. Vale também para o site.")
+            Text("Um aviso por dia: no horário escolhido nos dias de academia do plano, ou na véspera de corrida. Dia com treino já feito não recebe aviso. O treino em andamento aparece na tela bloqueada. Vale também para o site.")
         }
+        .task(id: lembretes) { await conferir() }
+        .alert("Teste de notificação", isPresented: Binding(get: { teste != nil }, set: { if !$0 { teste = nil } })) {
+            Button("OK") { teste = nil }
+        } message: { Text(teste ?? "") }
+    }
+
+    /// "Próximo: quarta, 02/12, às 05:30. Hoje tem Ficha B às 18:00."
+    private var proximo: String {
+        guard let r = conta.proximosLembretes().first else {
+            return "Nenhum lembrete nos próximos 14 dias. O plano precisa ter dia de academia ou de corrida."
+        }
+        let partes = r.date.split(separator: "-").compactMap { Int($0) }
+        var c = DateComponents(); c.year = partes.first; c.month = partes.dropFirst().first; c.day = partes.last
+        let dia = Calendar.current.date(from: c).map {
+            $0.formatted(.dateTime.weekday(.wide).day().month(.twoDigits).locale(Locale(identifier: "pt_BR")))
+        } ?? r.date
+        return "Próximo: \(dia), às \(String(format: "%02d:%02d", r.hour, r.minute)). \(r.body)"
+    }
+
+    private func conferir() async {
+        // Dá tempo de o agendamento (em fila) terminar antes de contar.
+        try? await Task.sleep(for: .milliseconds(400))
+        agendados = await LembretesLocais.agendados()
+        negado = await LembretesLocais.permissao() == .denied
     }
 
     private func salvar(_ mudancas: [String: JSONValue]) {

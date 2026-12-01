@@ -124,6 +124,12 @@ struct ExecucaoTreino: View {
         }
         .task {
             atualizarDescanso(now: Date.now.timeIntervalSince1970 * 1000)
+            // O aviso de fim de descanso só chega com a permissão: pede ao abrir o treino (uma vez só).
+            #if DEBUG
+            if !ModoDemo.solicitado { _ = await conta.permitirAvisos() }
+            #else
+            _ = await conta.permitirAvisos()
+            #endif
             #if DEBUG
             if let jogoInicial { abrirJogo(jogoInicial, demonstracao: true) }
             if ModoDemo.solicitado && ModoDemo.tela == "esforco" { esforcoID = "demo-sa1" }
@@ -307,14 +313,14 @@ struct ExecucaoTreino: View {
             busca = ""
         }
         Button("Deixar para o fim") {
-            _ = conta.gravar(Workout.move(conta.dados, item: item, end: true))
+            _ = conta.gravar(comAquecimento(Workout.move(conta.dados, item: item, end: true)))
             selecionada = nil
         }
         Button("Fazer agora") {
-            _ = conta.gravar(Workout.move(conta.dados, item: item, end: false))
+            _ = conta.gravar(comAquecimento(Workout.move(conta.dados, item: item, end: false)))
         }
         Button("Pular exercício", role: .destructive) {
-            _ = conta.gravar(Workout.skip(conta.dados, item: item))
+            _ = conta.gravar(comAquecimento(Workout.skip(conta.dados, item: item)))
             selecionada = nil
         }
     }
@@ -456,7 +462,12 @@ struct ExecucaoTreino: View {
     /// Like discardSession on the site: the session, its items and sets become tombstones.
     private func voltar(_ item: ReadRow) {
         let changes = Workout.unskip(conta.dados, item: item, catalog: conta.catalogo, today: session.string("local_date") ?? LocalDay.today())
-        if !changes.isEmpty, conta.gravar(changes) { selecionada = nil }
+        if !changes.isEmpty, conta.gravar(comAquecimento(changes)) { selecionada = nil }
+    }
+    /// O aquecimento vai para o primeiro exercício com carga enquanto nenhuma série foi feita.
+    private func comAquecimento(_ changes: [PushChange]) -> [PushChange] {
+        guard !changes.isEmpty else { return changes }
+        return Workout.withWarmup(conta.dados, changes, catalog: conta.catalogo, today: session.string("local_date") ?? LocalDay.today())
     }
     private func descartar() {
         let changes = Workout.deleteSession(conta.dados, session: session.id, catalog: conta.catalogo)

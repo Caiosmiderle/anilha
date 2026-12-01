@@ -1,4 +1,5 @@
 import ActivityKit
+import AppIntents
 import SwiftUI
 import WidgetKit
 
@@ -59,6 +60,7 @@ struct TreinoAoVivo: Widget {
                             .monospacedDigit()
                             .lineLimit(1)
                             .foregroundStyle(descanso.ativo ? .secondary : .primary)
+                        BotaoSerieFeita(estado: estado)
                     }
                 }
             } compactLeading: {
@@ -123,6 +125,25 @@ private struct Descanso {
     }
 }
 
+/// Registra a série mostrada sem abrir o app (o intent roda no app em segundo plano). Só aparece
+/// com carga e repetições definidas; sem elas, a série precisa ser anotada no app.
+struct BotaoSerieFeita: View {
+    let estado: TreinoAoVivoAtributos.ContentState
+
+    var body: some View {
+        if !estado.concluido, let id = estado.serieID, estado.alvo != nil {
+            Button(intent: SerieFeitaIntent(serieID: id)) {
+                Label("Série feita", systemImage: "checkmark")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(marca)
+            .accessibilityHint(estado.alvo.map { "Registra \($0)" } ?? "")
+        }
+    }
+}
+
 struct TelaBloqueada: View {
     let contexto: ActivityViewContext<TreinoAoVivoAtributos>
 
@@ -168,6 +189,7 @@ struct TelaBloqueada: View {
                 ProgressView(value: Double(min(estado.feitas, estado.total)), total: Double(estado.total))
                     .tint(marca)
             }
+            BotaoSerieFeita(estado: estado)
         }
         .foregroundStyle(.white)
         .padding(16)
