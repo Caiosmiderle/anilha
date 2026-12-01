@@ -45,6 +45,11 @@ export interface Suggestion {
   /** Reps (or seconds) to aim for next time. */
   target_min: number;
   target_max: number;
+  /**
+   * Reps (or seconds) to aim for in each work set next time, by position, when the load
+   * stays: one more than last time, never fewer. Null after a load change (the floor).
+   */
+  next_values: number[] | null;
   measure: Measure;
   confidence: 'normal' | 'low';
   missing_effort: boolean;
@@ -88,6 +93,23 @@ export const LOAD_PER_REP = 0.025;
 export const CLEAR_MARGIN = { reps: 2, time: 10 } as const;
 /** Most reps asked before a big jump: hypertrophy holds up to about 30 near failure. */
 export const MAX_REPS_FIRST = 30;
+/**
+ * A session whose load is this many times off both neighbours, when the neighbours agree with
+ * each other (within 1.5x), is a typo: 5, 40, 6 kg. It is left out of the progression.
+ */
+export const LOAD_TYPO = { ratio: 2.5, neighbours: 1.5 } as const;
+/**
+ * The person went above the suggested load, and still landed in the range, in this many of
+ * the last sessions: the app follows their pace instead of asking to confirm the top again.
+ */
+export const OWN_PACE = { beats: 2, window: 4 } as const;
+/** How much a set may climb toward the best set of last time, in one session. */
+export const REP_STEP = { reps: { step: 1, catchUp: 2 }, time: { step: 5, catchUp: 10 } } as const;
+/**
+ * Rep counts people actually aim for in a gym. A rep target moves from one to the next inside
+ * the range (8, 10, 12 in an 8-12 range), never to 11.
+ */
+export const REP_MARKS = [5, 6, 8, 10, 12, 15, 20, 25, 30] as const;
 
 /**
  * Reps needed in every set before moving to `upKg`, so that after the jump the person still
@@ -113,6 +135,16 @@ function suffix(measure: Measure): string {
 function unitWord(measure: Measure, n: number): string {
   if (measure === 'time') return 's';
   return n === 1 ? 'repetição' : 'repetições';
+}
+
+/** "10, 10 e 10 repetições", or "11 repetições em todas" when every set aims the same. */
+function aimText(aim: number[], measure: Measure): string {
+  const first = aim[0] ?? 0;
+  if (aim.length > 1 && aim.every((v) => v === first)) {
+    return `${fmtNum(first)}${measure === 'time' ? ' s' : ` ${unitWord(measure, first)}`} em todas`;
+  }
+  const last = aim[aim.length - 1] ?? 0;
+  return `${joinPt(aim.map((v) => fmtNum(v)))}${measure === 'time' ? ' s' : ` ${unitWord(measure, last)}`}`;
 }
 
 /** Work sets with different loads (a pyramid, back-off sets), not one load for all. */
@@ -145,6 +177,58 @@ export function nextLoadDown(loadKg: number, incrementKg: number, unit: Unit = '
 
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
+}
+
+/**
+ * Drops sessions whose load is a typo between two sessions that agree (5, 40, 6 kg). The last
+ * session is kept: with nothing after it, a big change can be a new machine.
+ */
+export function dropLoadTypos<T extends { load: number | null }>(list: T[]): T[] {
+  return list.filter((e, i) => {
+    const a = list[i - 1]?.load;
+    const b = list[i + 1]?.load;
+    const x = e.load;
+    if (x == null || a == null || b == null) return true;
+    if (Math.max(a, b) / Math.min(a, b) > LOAD_TYPO.neighbours) return true;
+    const mid = (a + b) / 2;
+    return x < mid * LOAD_TYPO.ratio && x > mid / LOAD_TYPO.ratio;
+  });
+}
+
+/**
+ * Per-set aim when the load stays. Reps move in round steps inside the range (10 to 12 in an
+ * 8-12 range, never 11). Sets with the heaviest load are the ones that progress: a lighter
+ * set before them (100 kg, then 120 and 120) keeps what it had. Uneven sets climb toward the
+ * best one, at most 2 reps at a time and rounded up to the next step (10, 10, 8 becomes
+ * 10, 10, 10). Below the floor, each set aims at the floor. Never past the cap, never fewer
+ * than last time. Timed sets move 5 s at a time.
+ */
+export function nextValues(
+  values: number[],
+  loads: (number | null)[],
+  measure: Measure,
+  floor: number,
+  cap: number,
+  belowFloor: boolean,
+): number[] {
+  const time = measure === 'time';
+  const { step, catchUp } = time ? REP_STEP.time : REP_STEP.reps;
+  const marks = [...new Set([floor, cap, ...REP_MARKS.filter((m) => m > floor && m < cap)])]
+    .filter((m) => m <= cap)
+    .sort((a, b) => a - b);
+  // Smallest step at or above x (time: x itself), never past the cap.
+  const snap = (x: number) => (time ? Math.min(cap, x) : (marks.find((m) => m >= x) ?? cap));
+  const top = Math.max(...loads.map((l) => l ?? 0));
+  const ramp = (i: number) => (loads[i] ?? 0) < top - 0.01;
+  const main = values.filter((_, i) => !ramp(i));
+  const best = Math.max(...main);
+  const even = main.every((x) => x === main[0]);
+  return values.map((v, i) => {
+    if (ramp(i)) return v;
+    let aim = even ? (time ? v + step : snap(v + 1)) : snap(Math.min(best, v + catchUp));
+    if (belowFloor) aim = Math.max(aim, snap(Math.min(v + catchUp, floor)));
+    return Math.max(v, Math.min(cap, aim));
+  });
 }
 
 interface Evaluation {
@@ -186,6 +270,27 @@ function evaluate(log: ExerciseLog, measure: Measure): Evaluation | null {
  * the person reach the floor of the range. Warm-up sets never count. Pure and deterministic.
  */
 export function suggestNext(input: ProgressionInput): Suggestion {
+  return suggest(input, true);
+}
+
+/** Times the person went above the suggested load and landed in the range, in the last sessions. */
+function ownPaceBeats(input: ProgressionInput, evaluated: Evaluation[]): number {
+  let beats = 0;
+  const from = Math.max(1, evaluated.length - OWN_PACE.window);
+  for (let i = from; i < evaluated.length; i++) {
+    const e = evaluated[i] as Evaluation;
+    const before = suggest(
+      { ...input, logs: evaluated.slice(0, i).map((x) => x.log), today: e.log.local_date },
+      false,
+    );
+    if (before.kind === 'first_time' || before.kind === 'retrain') continue;
+    if (e.load == null || before.load_kg == null || e.anyBelow) continue;
+    if (e.load > before.load_kg + 0.01) beats++;
+  }
+  return beats;
+}
+
+function suggest(input: ProgressionInput, withPace: boolean): Suggestion {
   const { exercise, target, today } = input;
   const unit = input.unit ?? 'kg';
   const measure = exercise.measure;
@@ -194,16 +299,19 @@ export function suggestNext(input: ProgressionInput): Suggestion {
     ? 'Modo retorno: pare cada série com 2 a 3 repetições na reserva.'
     : null;
 
-  const evaluated = [...input.logs]
-    .sort((a, b) => (a.local_date === b.local_date ? 0 : a.local_date < b.local_date ? -1 : 1))
-    .map((log) => evaluate(log, measure))
-    .filter((e): e is Evaluation => e !== null);
+  const evaluated = dropLoadTypos(
+    [...input.logs]
+      .sort((a, b) => (a.local_date === b.local_date ? 0 : a.local_date < b.local_date ? -1 : 1))
+      .map((log) => evaluate(log, measure))
+      .filter((e): e is Evaluation => e !== null),
+  );
 
   const base = {
     measure,
     rir_hint: rirHint,
     target_min: target.min,
     target_max: target.max,
+    next_values: null as number[] | null,
   };
 
   const last = evaluated[evaluated.length - 1];
@@ -275,9 +383,13 @@ export function suggestNext(input: ProgressionInput): Suggestion {
         based_on: basedOn,
       };
     }
+    // Above the suggested load, and still in the range, in recent sessions: their pace wins
+    // over asking for more reps or a second time at the top.
+    const beats = withPace && loaded ? ownPaceBeats(input, evaluated) : 0;
+    const paced = beats >= OWN_PACE.beats;
     // A big step for this load (light dumbbells): more reps first, or the next load lands
     // below the floor. Bodyweight lifts carry the body too, so the extra load is a small step.
-    if (loaded && measure !== 'time' && !exercise.bodyweight) {
+    if (loaded && !paced && measure !== 'time' && !exercise.bodyweight) {
       const load = last.load as number;
       const up = nextLoadUp(load, exercise.increment_kg, unit);
       const need = repsBeforeJump(load, up, target.min);
@@ -287,6 +399,7 @@ export function suggestNext(input: ProgressionInput): Suggestion {
           ...base,
           kind: 'reps_first',
           load_kg: last.load,
+          next_values: nextValues(last.values, last.loads, measure, target.min, need, false),
           confidence: 'normal',
           missing_effort: false,
           reason: `${topText}, mas ${fmtLoad(up, unit)} é ${pct}% a mais e as repetições cairiam abaixo de ${target.min}.`,
@@ -302,7 +415,7 @@ export function suggestNext(input: ProgressionInput): Suggestion {
       prev != null && prev.allTop && Math.abs((prev.load ?? 0) - (last.load ?? 0)) < 0.01;
     const margin = measure === 'time' ? CLEAR_MARGIN.time : CLEAR_MARGIN.reps;
     const clear = last.values.every((v) => v >= last.max + margin);
-    if (!again && !clear) {
+    if (!again && !clear && !paced) {
       return {
         ...base,
         kind: 'confirm',
@@ -320,7 +433,9 @@ export function suggestNext(input: ProgressionInput): Suggestion {
     const missing = last.lastRir == null;
     const why = again
       ? `${topText} pela segunda sessão seguida`
-      : `Passou de ${last.max}${sfx} com sobra em todas as séries`;
+      : clear
+        ? `Passou de ${last.max}${sfx} com sobra em todas as séries`
+        : `${topText}, e você subiu a carga por conta própria em ${beats} dos últimos ${OWN_PACE.window} treinos sem sair da faixa`;
     const reason = missing
       ? `${why}, mas faltou registrar o esforço.`
       : `${why}, com folga na última.`;
@@ -366,30 +481,34 @@ export function suggestNext(input: ProgressionInput): Suggestion {
         };
       }
     }
+    const aim = nextValues(last.values, last.loads, measure, target.min, target.max, true);
     return {
       ...base,
       kind: 'hold_below',
       load_kg: last.load,
+      next_values: aim,
       confidence: 'normal',
       missing_effort: false,
       reason: `Fez ${valuesText}${sfx}: abaixo do piso de ${last.min}${sfx}.`,
       goal: loaded
-        ? `Fique em ${loadText}. Se ficar abaixo de novo, a gente reduz.`
-        : `Mantenha a variação e busque ${last.min}${sfx} em todas.`,
+        ? `Fique em ${loadText} e busque ${aimText(aim, measure)}. Se ficar abaixo de novo, a gente reduz.`
+        : `Mantenha a variação e busque ${aimText(aim, measure)}.`,
       based_on: basedOn,
     };
   }
 
+  const aim = nextValues(last.values, last.loads, measure, target.min, target.max, false);
   return {
     ...base,
     kind: 'hold_reps',
     load_kg: last.load,
+    next_values: aim,
     confidence: 'normal',
     missing_effort: false,
     reason: `Fez ${valuesText}${sfx}: dentro da faixa, abaixo do topo.`,
     goal: loaded
-      ? `Fique em ${loadText} e some ${measure === 'time' ? 'segundos' : 'repetições'} até ${last.max}${sfx} em todas.`
-      : `Some ${measure === 'time' ? 'segundos' : 'repetições'} até ${last.max}${sfx} em todas.`,
+      ? `Fique em ${loadText} e busque ${aimText(aim, measure)}; some ${measure === 'time' ? 'segundos' : 'repetições'} até ${target.max}${sfx} em todas.`
+      : `Busque ${aimText(aim, measure)}; some ${measure === 'time' ? 'segundos' : 'repetições'} até ${target.max}${sfx} em todas.`,
     based_on: basedOn,
   };
 }
@@ -402,7 +521,8 @@ export interface Prefill {
 
 /**
  * Prefill for work sets: the suggestion when there is one, otherwise the last session.
- * Reps go to the bottom of the range after a load increase, else repeat last time. When the
+ * Reps go to the bottom of the range after a load change, else to the per-set aim (one more
+ * than last time: 10, 10, 8 becomes 10, 10, 10). When the
  * loads varied (a pyramid, back-off sets), each set keeps its own and only the heaviest
  * moves: one load for all would turn 40/30/20 kg into 42/42/42.
  */
@@ -410,13 +530,18 @@ export function prefillFromSuggestion(s: Suggestion, setIndex: number): Prefill 
   if (!s.based_on) return { load_kg: null, value: null };
   const moved = s.kind === 'increase' || s.kind === 'decrease';
   const last = lastTimeFill(s, setIndex);
+  const aim = s.next_values?.length
+    ? (s.next_values[Math.min(setIndex, s.next_values.length - 1)] ?? last.value)
+    : last.value;
   const { load_kg: top, loads } = s.based_on;
   if (variedLoads(loads)) {
     const heaviest = last.load_kg != null && top != null && Math.abs(last.load_kg - top) < 0.01;
-    return moved && heaviest ? { load_kg: s.load_kg, value: s.target_min } : last;
+    return moved && heaviest
+      ? { load_kg: s.load_kg, value: s.target_min }
+      : { load_kg: last.load_kg, value: aim };
   }
   if (moved) return { load_kg: s.load_kg, value: s.target_min };
-  return { load_kg: s.load_kg, value: last.value ?? s.target_min };
+  return { load_kg: s.load_kg, value: aim ?? s.target_min };
 }
 
 /** What the set had last time, by position: also what turning a suggestion down goes back to. */
@@ -425,4 +550,11 @@ export function lastTimeFill(s: Suggestion, setIndex: number): Prefill {
   const { values, loads } = s.based_on;
   const at = Math.min(setIndex, values.length - 1);
   return { load_kg: loads[at] ?? null, value: values[at] ?? null };
+}
+
+/** Whether following the suggestion fills the sets differently from last time ("Ignorar" undoes it). */
+export function changesLastTime(s: Suggestion): boolean {
+  if (!s.based_on) return false;
+  if (s.kind === 'increase' || s.kind === 'decrease') return true;
+  return (s.next_values ?? []).some((v, i) => v !== s.based_on?.values[i]);
 }

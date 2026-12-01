@@ -1,5 +1,14 @@
 # Registro entre Codex e Claude
 
+## Progressão revista e treino destaque da semana, Claude, 30/11/2026
+
+- Branch `claude/progressao-backlog`, base `origin/main` `a179633`. Pedidos do Caio ao olhar o próprio histórico: a meta repetia 10, 10 e 8 na semana seguinte; quando ele sobe a carga por conta própria, o app não acompanhava; cargas digitadas errado (5, 40, 6 kg) atrapalhavam; queria um treino destaque da semana. Também pediu metas com motivo (degraus redondos, não 11) e pesquisa em artigos.
+- Motor (`src/engine/progression.ts` e `Progression.swift`): `next_values` por série com a carga mantida, em degraus de `REP_MARKS` dentro da faixa; séries mais leves antes da carga principal ficam; `dropLoadTypos` ignora carga 2,5x fora de duas vizinhas que concordam; ritmo próprio (acima da sugestão em 2 dos últimos 4, sem cair abaixo do piso) sobe a carga sem `confirm` nem `reps_first`. "Ignorar" desfaz também a meta de repetições (`changesLastTime`). Cartão do iPhone mostra "Meta de hoje".
+- Destaque (`src/engine/highlight.ts`, `WeekHighlight.swift`): maior soma de ganho de força estimada (Epley) contra a vez anterior; 2,5% por exercício, 5% no treino, sem saltos de 50% ou mais nem voltas depois de 8 semanas. Card no Hoje do site e do iPhone; segunda e terça mostram o da semana passada. Testado com o histórico real do Caio fora do repositório (sem dado pessoal versionado).
+- Regras e fontes em `docs/CIENCIA.md`; artigos pedidos ao Caio em `docs/PESQUISA_PROGRESSAO.md` (textos completos ainda não lidos).
+- Validação: typecheck, lint, testes unitários e os geradores do iOS; vetores de paridade novos em `training.json` (progressão e destaque). Swift não compila neste Windows: testes Swift, archive e telas **PENDENTES** no CI. Nenhum E2E de tela rodado para o card novo.
+- Em paralelo, outra sessão do Claude faz Live Activity e notificações em `claude/ios-live-activity`; os dois precisam ser juntados antes do .ipa. Revisão do Codex **PENDENTE**: conferir paridade Swift, a regra de degraus em faixas estreitas e o custo do cálculo do destaque no Hoje com histórico grande.
+
 ## iOS 0.19.0, ajustes do dia e outra ficha no Hoje, Codex, 13/11/2026
 
 - Branch recebida limpa `codex/ios-hoje-ajustes`, base `73b044e`. Entrega somente local, sem escrita em `.git`; Claude revisa e commita. Revisão desta entrega **PENDENTE**.

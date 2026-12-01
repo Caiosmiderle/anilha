@@ -71,6 +71,11 @@ struct HojeView: View {
                 .buttonStyle(.plain)
                 .accessibilityHint("Abre o calendário com força e corrida")
                 .entradaAnilha(3)
+                if let destaque = destaqueSemana {
+                    Button { conta.sessaoAberta = destaque.0.session_id } label: { cartaoDestaque(destaque.0, passada: destaque.1) }
+                        .buttonStyle(.plain)
+                        .accessibilityHint("Abre o treino destaque")
+                }
                 if !externos.isEmpty {
                     Text("Agenda do CRUNNING").font(.headline)
                     ForEach(externos) { row in
@@ -110,6 +115,46 @@ struct HojeView: View {
         case 12..<18: "Boa tarde"
         default: "Boa noite"
         }
+    }
+
+    // MARK: Destaque da semana
+
+    /// highlight.ts no site: o treino da semana com mais progresso; segunda e terça, o da semana passada.
+    private var destaqueSemana: (WeekHighlight.Result, Bool)? {
+        let catalogo = conta.dados.exercises(catalog: conta.catalogo)
+        func semana(_ inicio: String) -> WeekHighlight.Result? {
+            let plano = History.plan(conta.dados, day: inicio)?.string("active_from")
+            return WeekHighlight.compute(WeekHighlight.input(conta.dados, catalog: catalogo, weekStart: inicio, planStart: plano))
+        }
+        let inicio = History.weekStart(today)
+        if let atual = semana(inicio) { return (atual, false) }
+        guard LocalDay.weekday(today) <= 1, let passada = semana(LocalDay.add(inicio, -7)) else { return nil }
+        return (passada, true)
+    }
+
+    private func cartaoDestaque(_ d: WeekHighlight.Result, passada: Bool) -> some View {
+        let lb = conta.dados.active("profiles").first?.string("unit") == "lb"
+        let lider = d.items.first
+        func serie(_ carga: Double, _ reps: Double) -> String { "\(formatarCarga(carga, lb: lb)) × \(Int(reps))" }
+        var detalhe: [String] = []
+        if let lider {
+            detalhe.append("+\(Int((lider.gain * 100).rounded()))% de força estimada" + (lider.record ? ", seu melhor até hoje" : ""))
+            if let plano = lider.since_plan { detalhe.append("+\(Int((plano * 100).rounded()))% desde o começo do plano") }
+            let outros = d.items.count - 1
+            if outros > 0 { detalhe.append("e mais \(outros) \(outros == 1 ? "exercício" : "exercícios") subindo") }
+        }
+        return VStack(alignment: .leading, spacing: 8) {
+            SeloAnilha(texto: passada ? "Destaque da semana passada" : "Destaque da semana", icone: "star.fill")
+            if let lider {
+                Text("\(lider.name): \(serie(lider.from_load, lider.from_reps)) para \(serie(lider.to_load, lider.to_reps))")
+                    .font(.title3.bold()).fixedSize(horizontal: false, vertical: true)
+            }
+            Text("\(d.title), \(dataCurta(d.local_date)). \(detalhe.joined(separator: ", ")).")
+                .font(.subheadline).foregroundStyle(Tema.tintaSuave).fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(Tema.Espaco.e5)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cartao()
     }
 
     // MARK: Esta semana
