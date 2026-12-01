@@ -1,6 +1,7 @@
 import {
   suggestNext,
   prefillFromSuggestion,
+  changesLastTime,
   lastTimeFill,
   type ProgressionInput,
 } from '../src/engine/progression';
@@ -8,6 +9,7 @@ import { warmupLoads } from '../src/engine/warmup';
 import { returnModeState } from '../src/engine/returnMode';
 import { nextSetInOrder, restAfter } from '../src/engine/superset';
 import { detectRecords } from '../src/engine/records';
+import { weekHighlight, type HighlightInput } from '../src/engine/highlight';
 import type { ExerciseLog } from '../src/engine/progression';
 import { setStartValues, setValuesToSave } from '../src/screens/parts/setValues';
 import { withMandatoryWarmup } from '../src/engine/warmup';
@@ -63,6 +65,7 @@ export function trainingArtifacts() {
                 confidence,
                 missing_effort,
                 based_on,
+                next_values,
               } = s;
               progression.push({
                 input,
@@ -74,7 +77,9 @@ export function trainingArtifacts() {
                   confidence,
                   missing_effort,
                   based_on,
+                  next_values,
                 },
+                changes: changesLastTime(s),
                 prefill: [0, 1, 3].map((i) => prefillFromSuggestion(s, i)),
                 last: [0, 1, 3].map((i) => lastTimeFill(s, i)),
                 records: detectRecords(logs, input.exercise),
@@ -112,10 +117,29 @@ export function trainingArtifacts() {
         unit: 'kg',
       };
       const s = suggestNext(input);
-      const { kind, load_kg, target_min, target_max, confidence, missing_effort, based_on } = s;
+      const {
+        kind,
+        load_kg,
+        target_min,
+        target_max,
+        confidence,
+        missing_effort,
+        based_on,
+        next_values,
+      } = s;
       progression.push({
         input,
-        expected: { kind, load_kg, target_min, target_max, confidence, missing_effort, based_on },
+        expected: {
+          kind,
+          load_kg,
+          target_min,
+          target_max,
+          confidence,
+          missing_effort,
+          based_on,
+          next_values,
+        },
+        changes: changesLastTime(s),
         prefill: [0, 1, 3].map((i) => prefillFromSuggestion(s, i)),
         last: [0, 1, 3].map((i) => lastTimeFill(s, i)),
         records: detectRecords(logs, input.exercise),
@@ -144,13 +168,140 @@ export function trainingArtifacts() {
       unit: 'kg',
     };
     const s = suggestNext(input);
-    const { kind, load_kg, target_min, target_max, confidence, missing_effort, based_on } = s;
+    const {
+      kind,
+      load_kg,
+      target_min,
+      target_max,
+      confidence,
+      missing_effort,
+      based_on,
+      next_values,
+    } = s;
     progression.push({
       input,
-      expected: { kind, load_kg, target_min, target_max, confidence, missing_effort, based_on },
+      expected: {
+        kind,
+        load_kg,
+        target_min,
+        target_max,
+        confidence,
+        missing_effort,
+        based_on,
+        next_values,
+      },
+      changes: changesLastTime(s),
       prefill: [0, 1, 3].map((i) => prefillFromSuggestion(s, i)),
       last: [0, 1, 3].map((i) => lastTimeFill(s, i)),
       records: detectRecords(input.logs, input.exercise),
+    });
+  }
+  // Own pace, typos between agreeing sessions and uneven sets (10, 10, 8 aims at 10, 10, 10).
+  const histories: { increment: number; min: number; max: number; days: [number, number[]][] }[] = [
+    {
+      increment: 1,
+      min: 10,
+      max: 15,
+      days: [
+        [6, [15, 15, 15]],
+        [6, [15, 15, 15]],
+        [7, [15, 15]],
+        [7, [15, 15, 15]],
+        [8, [15, 15, 15]],
+        [8, [15, 15]],
+      ],
+    },
+    {
+      increment: 2,
+      min: 8,
+      max: 12,
+      days: [
+        [14, [12, 12, 12]],
+        [16, [10, 10, 10]],
+      ],
+    },
+    { increment: 2, min: 8, max: 12, days: [[16, [10, 10, 8]]] },
+    { increment: 2, min: 8, max: 12, days: [[16, [10, 10, 10]]] },
+    { increment: 2, min: 8, max: 12, days: [[16, [12, 9, 7]]] },
+    {
+      increment: 2.5,
+      min: 8,
+      max: 12,
+      days: [
+        [5, [10, 10, 10]],
+        [40, [10, 10, 10]],
+        [6, [10, 10, 10]],
+      ],
+    },
+    {
+      increment: 2.5,
+      min: 8,
+      max: 12,
+      days: [
+        [5, [12, 12, 12]],
+        [6, [12, 12, 12]],
+        [40, [12, 12, 12]],
+      ],
+    },
+    {
+      increment: 2.5,
+      min: 8,
+      max: 12,
+      days: [
+        [40, [12, 12, 12]],
+        [42.5, [12, 12, 12]],
+        [50, [12, 12, 12]],
+        [52.5, [12, 12, 12]],
+      ],
+    },
+  ];
+  for (const h of histories) {
+    const logs: ExerciseLog[] = h.days.map(([load, reps], i) => ({
+      local_date: `2026-11-${String(10 + i * 3).padStart(2, '0')}`,
+      session_id: `pace-${i}`,
+      target_min: h.min,
+      target_max: h.max,
+      sets: reps.map((r) => ({ kind: 'work', load_kg: load, reps: r, seconds: null, rir: 2 })),
+    }));
+    const input: ProgressionInput = {
+      exercise: {
+        measure: 'weight_reps',
+        increment_kg: h.increment,
+        bodyweight: false,
+        progression_hint: null,
+      },
+      logs,
+      target: { sets: 3, min: h.min, max: h.max },
+      today: '2026-11-30',
+      unit: 'kg',
+    };
+    const s = suggestNext(input);
+    const {
+      kind,
+      load_kg,
+      target_min,
+      target_max,
+      confidence,
+      missing_effort,
+      based_on,
+      next_values,
+    } = s;
+    progression.push({
+      input,
+      expected: {
+        kind,
+        load_kg,
+        target_min,
+        target_max,
+        confidence,
+        missing_effort,
+        based_on,
+        next_values,
+      },
+      changes: changesLastTime(s),
+      prefill: [0, 1, 3].map((i) => prefillFromSuggestion(s, i)),
+      last: [0, 1, 3].map((i) => lastTimeFill(s, i)),
+      records: detectRecords(logs, input.exercise),
     });
   }
   const warmups = [null, 0, 6, 42.5, 100].flatMap((load) =>
@@ -276,5 +427,106 @@ export function trainingArtifacts() {
       }),
     ),
   );
-  return { progression, warmups, returns, supersets, editors, moves, prescription };
+  // Workout of the week: picks, ties, typos, big jumps, gaps and "since the plan".
+  const hlog = (
+    date: string,
+    session: string,
+    load: number | null,
+    reps: number[],
+  ): ExerciseLog => ({
+    local_date: date,
+    session_id: session,
+    target_min: 8,
+    target_max: 12,
+    sets: reps.map((r) => ({ kind: 'work', load_kg: load, reps: r, seconds: null, rir: 2 })),
+  });
+  const hsessions = [
+    { id: 'p0', local_date: '2026-11-10', title: 'Ficha A' },
+    { id: 'a1', local_date: '2026-11-17', title: 'Ficha A' },
+    { id: 'b1', local_date: '2026-11-18', title: 'Ficha B' },
+    { id: 'a2', local_date: '2026-11-24', title: 'Ficha A' },
+    { id: 'b2', local_date: '2026-11-26', title: 'Ficha B' },
+    { id: 'old', local_date: '2026-09-01', title: 'Velho' },
+  ];
+  const hcases: HighlightInput['exercises'][] = [
+    [
+      {
+        id: 'supino',
+        name: 'Supino inclinado',
+        logs: [
+          hlog('2026-11-17', 'a1', 14, [12, 12, 12]),
+          hlog('2026-11-24', 'a2', 16, [10, 10, 10]),
+        ],
+      },
+      {
+        id: 'puxada',
+        name: 'Puxada frente',
+        logs: [hlog('2026-11-18', 'b1', 60, [10, 10]), hlog('2026-11-26', 'b2', 60, [11, 11])],
+      },
+    ],
+    [{ id: 'supino', name: 'Supino', logs: [hlog('2026-11-24', 'a2', 16, [10, 10])] }],
+    [
+      {
+        id: 'supino',
+        name: 'Supino',
+        logs: [hlog('2026-11-17', 'a1', 40, [10]), hlog('2026-11-24', 'a2', 40, [11])],
+      },
+    ],
+    [
+      {
+        id: 'polia',
+        name: 'Tríceps na polia',
+        logs: [hlog('2026-11-17', 'a1', 14, [12]), hlog('2026-11-24', 'a2', 45, [10])],
+      },
+      {
+        id: 'lateral',
+        name: 'Elevação lateral',
+        logs: [
+          hlog('2026-11-10', 'p0', 5, [12]),
+          hlog('2026-11-17', 'a1', 40, [12]),
+          hlog('2026-11-24', 'a2', 6, [12]),
+        ],
+      },
+    ],
+    [
+      {
+        id: 'supino',
+        name: 'Supino',
+        logs: [hlog('2026-09-01', 'old', 30, [10]), hlog('2026-11-24', 'a2', 40, [10])],
+      },
+    ],
+    [
+      {
+        id: 'supino',
+        name: 'Supino',
+        logs: [
+          hlog('2026-11-10', 'p0', 40, [10]),
+          hlog('2026-11-17', 'a1', 42, [10]),
+          hlog('2026-11-24', 'a2', 45, [10]),
+        ],
+      },
+      {
+        id: 'remada',
+        name: 'Remada',
+        logs: [hlog('2026-11-18', 'b1', 50, [10, 10]), hlog('2026-11-26', 'b2', 52.5, [10, 12])],
+      },
+      {
+        id: 'rosca',
+        name: 'Rosca',
+        logs: [hlog('2026-11-18', 'b1', 12, [10]), hlog('2026-11-26', 'b2', null, [15])],
+      },
+    ],
+  ];
+  const highlights = hcases.flatMap((exercises) =>
+    [null, '2026-11-09'].map((plan_start) => {
+      const input: HighlightInput = {
+        week_start: '2026-11-23',
+        plan_start,
+        sessions: hsessions,
+        exercises,
+      };
+      return { input, expected: weekHighlight(input) };
+    }),
+  );
+  return { progression, warmups, returns, supersets, editors, moves, prescription, highlights };
 }

@@ -21,6 +21,8 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   useActiveSession,
+  useAllItems,
+  useAllSets,
   useCurrentPlan,
   useDeloadAdvice,
   useExercises,
@@ -62,6 +64,8 @@ import {
 } from '../engine/dates';
 import { activityOf, cardioTitle, countedCardio } from '../engine/cardio';
 import { fmtNum } from '../engine/format';
+import { buildExerciseLogs } from '../engine/history';
+import { weekHighlight, type WeekHighlight } from '../engine/highlight';
 import { runFitness, runSession, type RunSession } from '../engine/running';
 import { CARDIO_ICON } from '../ui/cardioIcons';
 import { planDayFor, type DayRecommendation } from '../engine/recommend';
@@ -862,6 +866,62 @@ function RecognitionCard({ r }: { r: Recognition }) {
   );
 }
 
+/**
+ * Workout of the week: the finished workout where the person progressed the most against the
+ * previous time of each exercise. Early in the week (Monday and Tuesday), last week's.
+ */
+function HighlightCard({ today }: { today: string }) {
+  const navigate = useNavigate();
+  const sessions = useSessions();
+  const items = useAllItems();
+  const sets = useAllSets();
+  const plans = usePlans();
+  const library = useExercises();
+  const out = useMemo((): { h: WeekHighlight; previous: boolean } | null => {
+    if (!sessions || !items || !sets || !plans) return null;
+    const done = sessions.filter((s) => s.status === 'done' && !s.deleted && !s.deload);
+    const names = new Map(library.map((e) => [e.id, e.name]));
+    const ids = [
+      ...new Set(sets.filter((x) => x.kind === 'work').map((x) => x.exercise_id)),
+    ].sort();
+    const exercises = ids.map((id) => ({
+      id,
+      name: names.get(id) ?? 'Exercício',
+      logs: buildExerciseLogs(id, done, items, sets),
+    }));
+    const forWeek = (ws: string) =>
+      weekHighlight({
+        week_start: ws,
+        plan_start: plansFor(plans, ws)?.active_from ?? null,
+        sessions: done.map((s) => ({ id: s.id, local_date: s.local_date, title: s.title })),
+        exercises,
+      });
+    const current = forWeek(weekStart(today));
+    if (current) return { h: current, previous: false };
+    if (weekday(today) > 1) return null;
+    const last = forWeek(addDays(weekStart(today), -7));
+    return last ? { h: last, previous: true } : null;
+  }, [sessions, items, sets, plans, library, today]);
+  if (!out) return null;
+  const { h, previous } = out;
+  return (
+    <button
+      type="button"
+      className="hb-recog p-butter hb-recog-link"
+      data-testid="week-highlight"
+      onClick={() => navigate(`/historico/treino/${h.session_id}`)}
+    >
+      <span className="hb-recog-title">
+        {previous ? 'Destaque da semana passada' : 'Destaque da semana'}
+      </span>
+      <span className="hb-recog-value">{h.headline}</span>
+      <span className="hb-recog-detail">
+        {h.title}, {formatDDMM(h.local_date)}. {h.detail}
+      </span>
+    </button>
+  );
+}
+
 function Recognitions({ today }: { today: string }) {
   const plans = usePlans();
   const sessions = useSessions();
@@ -927,6 +987,7 @@ function Recognitions({ today }: { today: string }) {
           <span>{out.report.text}</span>
         </div>
       ) : null}
+      <HighlightCard today={today} />
       {out.cards.map((c) => (
         <RecognitionCard key={`${c.kind}-${c.title}-${c.value}`} r={c} />
       ))}

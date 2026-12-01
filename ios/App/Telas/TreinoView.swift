@@ -106,6 +106,14 @@ func resumoSerie(_ set: ReadRow, lb: Bool) -> String {
     let load = set.number("load_kg").map { " com \(formatarCarga($0, lb: lb))" } ?? ""
     return "\(set.string("kind") == "warmup" ? "Aquecimento: " : "")\(Int(value)) \(unit)\(load)"
 }
+/// "10, 10 e 10 repetições" or "11 repetições em todas", like aimText in progression.ts.
+func metaSeries(_ next: [Double], tempo: Bool) -> String {
+    let nums = next.map { String(Int($0)) }
+    func unidade(_ n: Double) -> String { tempo ? " s" : (n == 1 ? " repetição" : " repetições") }
+    if next.count > 1, Set(nums).count == 1 { return nums[0] + unidade(next[0]) + " em todas" }
+    let lista = nums.count > 1 ? nums.dropLast().joined(separator: ", ") + " e " + (nums.last ?? "") : (nums.first ?? "")
+    return lista + unidade(next.last ?? 0)
+}
 func textoSugestao(_ kind: String) -> String {
     switch kind {
     case "increase": "Carga sugerida maior. Volte ao piso da faixa."
@@ -117,7 +125,7 @@ func textoSugestao(_ kind: String) -> String {
     case "progress_variation": "Progrida a variação ou adicione carga."
     case "first_time": "Primeira vez: ajuste os valores. Esta sessão vira a base."
     case "hold_below": "Mantenha e tente reencontrar o piso da faixa."
-    default: "Mantenha a carga e some repetições até o topo."
+    default: "Mantenha a carga e some uma repetição por série até o topo."
     }
 }
 

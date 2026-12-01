@@ -4,6 +4,8 @@ import { EXAMPLE_TODAY, exampleWeek } from '../fixtures/exampleWeek';
 import { buildExerciseLogs } from '../history';
 import type { ExerciseLog, LoggedSet } from '../progression';
 import {
+  changesLastTime,
+  dropLoadTypos,
   lastTimeFill,
   nextLoadUp,
   prefillFromSuggestion,
@@ -372,7 +374,7 @@ describe('dupla progressão: bordas', () => {
       today: NEXT_DAY,
     });
     expect(s.kind).toBe('hold_reps');
-    expect(s.goal).toMatch(/Some segundos até 45 s/);
+    expect(s.goal).toMatch(/some segundos até 45 s/);
   });
 
   it('peso corporal com carga extra progride pela carga, sem a trava do salto', () => {
@@ -469,7 +471,8 @@ describe('dupla progressão: bordas', () => {
       target: { sets: 3, min: 12, max: 15 },
       today: NEXT_DAY,
     });
-    expect(prefillFromSuggestion(hold, 2)).toEqual({ load_kg: 6, value: 13 });
+    // Uneven sets climb toward the best one: 15, 14, 13 aims at 15, 15, 15.
+    expect(prefillFromSuggestion(hold, 2)).toEqual({ load_kg: 6, value: 15 });
   });
   it('pirâmide: cada série fica com a sua carga e só a mais pesada sobe', () => {
     const pyramid = (loads: number[], reps: number[]): LoggedSet[] =>
@@ -510,11 +513,140 @@ describe('dupla progressão: bordas', () => {
     });
     expect(rising.kind).toBe('hold_reps');
     expect([0, 1, 2, 3].map((i) => prefillFromSuggestion(rising, i))).toEqual([
+      // As séries mais leves antes da principal ficam como estavam; a de 30 kg vai de 8 a 10.
       { load_kg: 20, value: 12 },
       { load_kg: 25, value: 10 },
-      { load_kg: 30, value: 8 },
-      { load_kg: 30, value: 8 },
+      { load_kg: 30, value: 10 },
+      { load_kg: 30, value: 10 },
     ]);
+  });
+});
+
+describe('pedidos do Caio em 30/11/2026', () => {
+  const inclinado = ex('supino-inclinado-halteres');
+  it('16 kg em 10, 10 e 8: a próxima meta é 10, 10 e 10, não repetir o 8', () => {
+    const s = suggestNext({
+      exercise: inclinado,
+      logs: [log('2026-11-22', 8, 12, work(16, [10, 10, 8]))],
+      target: { sets: 3, min: 8, max: 12 },
+      today: '2026-11-29',
+    });
+    expect(s.kind).toBe('hold_reps');
+    expect(s.load_kg).toBe(16);
+    expect(s.next_values).toEqual([10, 10, 10]);
+    expect([0, 1, 2].map((i) => prefillFromSuggestion(s, i).value)).toEqual([10, 10, 10]);
+    expect(s.goal).toBe(
+      'Fique em 16 kg e busque 10 repetições em todas; some repetições até 12 em todas.',
+    );
+    expect(changesLastTime(s)).toBe(true);
+  });
+  it('séries iguais abaixo do topo sobem um degrau (8, 10, 12), nunca para 11', () => {
+    const at = (reps: number[]) =>
+      suggestNext({
+        exercise: inclinado,
+        logs: [log('2026-11-22', 8, 12, work(16, reps))],
+        target: { sets: 3, min: 8, max: 12 },
+        today: '2026-11-29',
+      }).next_values;
+    expect(at([10, 10, 10])).toEqual([12, 12, 12]);
+    expect(at([8, 8, 8])).toEqual([10, 10, 10]);
+    expect(at([12, 12, 11])).toEqual([12, 12, 12]);
+    // Queda grande: a série sobe no máximo 2 por vez, arredondada para o degrau.
+    expect(at([12, 9, 7])).toEqual([12, 12, 10]);
+  });
+  it('extensora 100, 120 e 120 kg em 10: a série leve fica, as de 120 vão para 12', () => {
+    const s = suggestNext({
+      exercise: ex('cadeira-extensora'),
+      logs: [
+        log('2026-11-18', 10, 15, [
+          { kind: 'work', load_kg: 100, reps: 10, seconds: null, rir: 2 },
+          { kind: 'work', load_kg: 120, reps: 10, seconds: null, rir: null },
+          { kind: 'work', load_kg: 120, reps: 10, seconds: null, rir: 2 },
+        ]),
+      ],
+      target: { sets: 3, min: 10, max: 15 },
+      today: '2026-11-25',
+    });
+    expect([0, 1, 2].map((i) => prefillFromSuggestion(s, i))).toEqual([
+      { load_kg: 100, value: 10 },
+      { load_kg: 120, value: 12 },
+      { load_kg: 120, value: 12 },
+    ]);
+  });
+  it('abaixo do piso: cada série mira o piso', () => {
+    const s = suggestNext({
+      exercise: inclinado,
+      logs: [log('2026-11-22', 8, 12, work(16, [8, 7, 6]))],
+      target: { sets: 3, min: 8, max: 12 },
+      today: '2026-11-29',
+    });
+    expect(s.kind).toBe('hold_below');
+    expect(s.next_values).toEqual([8, 8, 8]);
+  });
+  it('o plano dizia 5 kg e foram feitos 8 kg: a semana seguinte parte dos 8 kg', () => {
+    const s = suggestNext({
+      exercise: ex('elevacao-lateral'),
+      logs: [
+        log('2026-11-15', 8, 12, work(5, [10, 10, 10])),
+        log('2026-11-22', 8, 12, work(8, [10, 10, 10])),
+      ],
+      target: { sets: 3, min: 8, max: 12 },
+      today: '2026-11-29',
+    });
+    expect(s.load_kg).toBe(8);
+    expect(prefillFromSuggestion(s, 0)).toEqual({ load_kg: 8, value: 12 });
+  });
+  it('carga digitada errado entre duas que concordam (5, 40, 6 kg) não conta', () => {
+    const s = suggestNext({
+      exercise: ex('elevacao-lateral'),
+      logs: [
+        log('2026-11-08', 8, 12, work(5, [12, 12, 12])),
+        log('2026-11-15', 8, 12, work(40, [12, 12, 12])),
+        log('2026-11-22', 8, 12, work(6, [12, 12, 12])),
+      ],
+      target: { sets: 3, min: 8, max: 12 },
+      today: '2026-11-29',
+    });
+    // Sem o 40, o 6 kg é o primeiro topo com essa carga: repete.
+    expect(s.load_kg).toBe(6);
+    expect(s.kind).not.toBe('decrease');
+    expect(dropLoadTypos([{ load: 5 }, { load: 40 }, { load: 6 }])).toEqual([
+      { load: 5 },
+      { load: 6 },
+    ]);
+    // A última nunca sai: sem nada depois, uma mudança grande pode ser máquina nova.
+    expect(dropLoadTypos([{ load: 5 }, { load: 6 }, { load: 40 }])).toHaveLength(3);
+    // Vizinhos que não concordam: nada sai.
+    expect(dropLoadTypos([{ load: 5 }, { load: 40 }, { load: 60 }])).toHaveLength(3);
+  });
+  it('subiu a carga por conta própria em 2 dos últimos 4 treinos e deu conta: sobe sem esperar', () => {
+    const lateral = { ...ex('elevacao-lateral'), increment_kg: 1 };
+    const logs = [
+      log('2026-11-01', 10, 15, work(6, [15, 15, 15], [2, 2, 2])),
+      log('2026-11-05', 10, 15, work(6, [15, 15, 15], [2, 2, 2])),
+      // O app pedia mais repetições com 6 kg; foram 7 kg.
+      log('2026-11-09', 10, 15, work(7, [15, 15, 15], [2, 2, 2])),
+      log('2026-11-13', 10, 15, work(7, [14, 13, 12], [2, 2, 2])),
+      // O app pedia 7 kg; foram 8 kg, ainda na faixa.
+      log('2026-11-17', 10, 15, work(8, [15, 15, 15], [2, 2, 2])),
+    ];
+    const s = suggestNext({
+      exercise: lateral,
+      logs,
+      target: { sets: 3, min: 10, max: 15 },
+      today: '2026-11-21',
+    });
+    expect(s.kind).toBe('increase');
+    expect(s.load_kg).toBe(9);
+    expect(s.reason).toMatch(/subiu a carga por conta própria em 2 dos últimos 4 treinos/);
+    // Uma vez só não basta: segue pedindo repetições antes do salto.
+    const once = suggestNext({
+      exercise: lateral,
+      logs: logs.slice(0, 3),
+      target: { sets: 3, min: 10, max: 15 },
+      today: '2026-11-13',
+    });
+    expect(once.kind).toBe('reps_first');
   });
 });
 

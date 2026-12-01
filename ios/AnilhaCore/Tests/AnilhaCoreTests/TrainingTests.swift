@@ -19,12 +19,38 @@ final class TrainingTests: XCTestCase {
             XCTAssertEqual(actual.confidence, expected.confidence)
             XCTAssertEqual(actual.missing_effort, expected.missing_effort)
             XCTAssertEqual(actual.based_on, expected.based_on)
+            XCTAssertEqual(actual.next_values, expected.next_values, "vector \(index)")
+            XCTAssertEqual(actual.changesLastTime, vector.bool("changes") == true, "vector \(index)")
             for (offset, i) in [0, 1, 3].enumerated() {
                 for (row, key) in [(actual.prefill(i), "prefill"), (actual.last(i), "last")] {
                     let expected = vector.array(key)[offset]
                     XCTAssertEqual(row.number("load_kg") ?? -1, expected.number("load_kg") ?? -1, accuracy: 1e-8)
                     XCTAssertEqual(row.number("value"), expected.number("value"))
                 }
+            }
+        }
+    }
+    func testWeekHighlightFromTypeScript() throws {
+        let vectors = try fixture("training").array("highlights")
+        XCTAssertFalse(vectors.isEmpty)
+        for (index, v) in vectors.enumerated() {
+            let actual = WeekHighlight.compute(v.object("input"))
+            guard case .object(let fields)? = v.fields["expected"] else {
+                XCTAssertNil(actual, "vector \(index)"); continue
+            }
+            let expected = ReadRow(fields: fields)
+            let result = try XCTUnwrap(actual, "vector \(index)")
+            XCTAssertEqual(result.session_id, expected.string("session_id"), "vector \(index)")
+            XCTAssertEqual(result.score, expected.number("score") ?? -1, accuracy: 1e-9, "vector \(index)")
+            let items = expected.array("items")
+            XCTAssertEqual(result.items.count, items.count, "vector \(index)")
+            for (a, e) in zip(result.items, items) {
+                XCTAssertEqual(a.exercise_id, e.string("exercise_id"))
+                XCTAssertEqual(a.gain, e.number("gain") ?? -1, accuracy: 1e-9)
+                XCTAssertEqual(a.record, e.bool("record") == true)
+                XCTAssertEqual(a.since_plan ?? -1, e.number("since_plan") ?? -1, accuracy: 1e-9)
+                XCTAssertEqual(a.from_load, e.object("from").number("load_kg") ?? -1, accuracy: 1e-9)
+                XCTAssertEqual(a.to_reps, e.object("to").number("reps") ?? -1, accuracy: 1e-9)
             }
         }
     }

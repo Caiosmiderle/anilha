@@ -268,7 +268,7 @@ public final class CacheLeitura {
         let suggestion = Workout.suggestion(data, exercise: exercise, plan: item, today: session.string("local_date") ?? LocalDay.today(), exclude: sessionID)
         let sets = Workout.sets(data, itemID)
         var changes: [PushChange] = []
-        if suggestion.based_on != nil && ["increase", "decrease"].contains(suggestion.kind) {
+        if suggestion.changesLastTime {
             changes = Workout.lastTimeUpdates(suggestion, itemSets: sets, measure: exercise.string("measure") ?? "weight_reps").compactMap { update in
                 sets.first { $0.id == update.id }.map { PushChange("sets", $0.changing(update.fields)) }
             }

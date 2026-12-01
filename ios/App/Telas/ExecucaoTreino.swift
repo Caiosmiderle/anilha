@@ -335,6 +335,9 @@ struct ExecucaoTreino: View {
                         rascunho = conta.rascunhoSalvo(next.id)
                     }
                 }.frame(minWidth: 44, minHeight: 44).accessibilityLabel("Ignorar sugestão")
+                if ["hold_reps", "hold_below"].contains(suggestion.kind), let next = suggestion.next_values, !next.isEmpty {
+                    Text("Meta de hoje: \(metaSeries(next, tempo: exercise.string("measure") == "time")).").font(.footnote)
+                }
                 if suggestion.kind == "reps_first", let load = suggestion.load_kg {
                     let up = Progression.nextLoad(load, increment: exercise.number("increment_kg") ?? 2.5, unit: lb ? "lb" : "kg")
                     Text("Busque \(Int(Progression.repsBeforeJump(load, up: up, floor: suggestion.target_min))) repetições em todas antes de subir.").font(.footnote)

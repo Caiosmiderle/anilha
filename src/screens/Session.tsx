@@ -78,7 +78,7 @@ import { RETURN_VOLUME_CAP } from '../engine/returnMode';
 import { weeklyGroupSets } from '../engine/volume';
 import { fmtClock, fmtLoad } from '../engine/format';
 import { buildExerciseLogs } from '../engine/history';
-import { lastTimeFill, suggestNext, type Suggestion } from '../engine/progression';
+import { changesLastTime, lastTimeFill, suggestNext, type Suggestion } from '../engine/progression';
 import { parseQuickEntry } from '../engine/quickEntry';
 import {
   EFFORT_OPTIONS,
@@ -437,7 +437,7 @@ function ActiveSession({ session }: { session: SessionRow }) {
             }}
             onDismiss={async (sug) => {
               setDismissed((d) => [...d, it.id]);
-              if (sug.based_on && (sug.kind === 'increase' || sug.kind === 'decrease')) {
+              if (changesLastTime(sug)) {
                 const ex = exMap.get(it.exercise_id);
                 const updates = lastTimeUpdates(
                   sug,

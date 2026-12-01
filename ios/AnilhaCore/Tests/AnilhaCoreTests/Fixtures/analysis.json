@@ -19019,12 +19019,12 @@
               "sets": [
                 {
                   "load_kg": 30,
-                  "reps": 8,
+                  "reps": 10,
                   "seconds": null
                 },
                 {
                   "load_kg": 30,
-                  "reps": 8,
+                  "reps": 10,
                   "seconds": null
                 }
               ]
@@ -28179,12 +28179,12 @@
         "sets": [
           {
             "load_kg": 30,
-            "reps": 8,
+            "reps": 10,
             "seconds": null
           },
           {
             "load_kg": 30,
-            "reps": 8,
+            "reps": 10,
             "seconds": null
           }
         ]
