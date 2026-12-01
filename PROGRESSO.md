@@ -52,6 +52,12 @@ Backup da `main` anterior: tag `backup-main-antes-ios-2026-11-12` (`abc2b1e`). A
   - **Live Activity do treino:** tela bloqueada e Dynamic Island com o exercício, "Série X de Y", carga e repetições alvo e o descanso contando sozinho, sem push (a conta gratuita não tem). Começa ao iniciar a ficha, atualiza a cada série e descanso, mostra "Treino concluído" por 10 minutos ao concluir e some ao descartar. Extensão nova (`AnilhaWidgets`), nos moldes da do CRUNNING.
   - **Lembretes de treino no iPhone:** o site manda por web push (`send-reminders`), que o app nativo não recebe. Agora o app agenda notificações locais para os próximos 14 dias com a mesma regra (um por dia: dia de academia no horário escolhido, ou véspera de corrida), seguindo o rodízio e os dias trocados, e reagenda quando o plano, um treino ou o horário mudam. Seção "Lembretes" na aba Você, com os mesmos campos do site. O aviso de fim de descanso continua igual.
   - **Voltar exercício pulado, mais uma série e uma série a menos** no treino em andamento, como no site (pedido do Caio): menu "⋯" visível em cada exercício, botão "Voltar exercício" no cartão pulado e no menu do topo do modo foco.
+  - **Depois do primeiro teste do Caio (0.23.1, commit `befb883`, build 57 verde):**
+    - **Aquecimento no primeiro exercício feito:** enquanto nenhuma série do treino foi feita, as séries de aquecimento acompanham o primeiro exercício com carga da ordem atual (Fazer agora, Deixar para o fim, Pular, Voltar). Depois da primeira série, nada muda.
+    - **Live Activity parava no 0:** sem push, o cartão não se redesenhou sozinho no fim do descanso. Agora tem o botão **Série feita** na tela bloqueada e na Dynamic Island, que registra a série mostrada sem abrir o app (o iPhone acorda o app em segundo plano) e começa o próximo descanso.
+    - **Aviso de fim de descanso não chegava:** ele depende da permissão de notificação, que só era pedida por um item escondido no menu. Agora é pedida ao abrir o treino.
+    - **Lembrete não chegou:** a causa mais provável é o dia: dia com treino já feito não recebe lembrete (mesma regra do site). Para conferir, a aba Você mostra o próximo lembrete, quantos estão agendados e se as notificações estão negadas, e tem **Testar notificação**. Dia de academia sem divisão no plano também passou a avisar.
+    - A build única 0.24.0 (esta branch + progressão nova + gestão de treinos) está sendo juntada pela sessão "Duração do plano atual" em `claude/ios-0.24`.
   - **Inventário do que o site faz e o iPhone não** (pedido do Caio, para a migração futura): `docs/PARIDADE_PWA_IOS.md`.
 
 ## Resultado dos testes automáticos
@@ -63,6 +69,7 @@ Backup da `main` anterior: tag `backup-main-antes-ios-2026-11-12` (`abc2b1e`). A
 | Banco: `analysis_sync` em PGlite com as migrações reais | 4 de 4 (vence a mais nova, isolamento por conta, formato, apagar e cascata) |
 | Sincronização entre dois aparelhos, sem rede no meio (site) | 4 de 4 (desfazer fica no aparelho, decisão de um chega no outro, edição local não enviada não é atropelada, nada reenviado sem mudança) |
 | iPhone no CI (build 30): testes TS do CI, paridade Swift, fila, chat, baralho, ficha, sincronização | tudo verde, archive Release gerado |
+| iPhone no CI (build 57, 0.23.1): 106 testes Swift (12 em `LiveWorkoutTests`: aquecimento que muda de exercício, Série feita na tela bloqueada, lembrete sem divisão) e archive Release com o App Intent | tudo verde, nenhum aviso nos arquivos mexidos |
 | iPhone no CI (build 56, 0.23.0): testes TS do CI, payload no servidor local, 101 testes Swift (os 7 novos de `LiveWorkoutTests`: Live Activity, lembretes, voltar e somar/tirar série) e archive Release com a extensão | tudo verde, nenhum aviso do compilador nos arquivos novos; prints não pedidos |
 | Payload do iPhone no servidor e site locais (treino, análise, revisão, calendário) | verde no CI |
 

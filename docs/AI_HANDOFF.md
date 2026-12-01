@@ -1,5 +1,14 @@
 # Registro entre Codex e Claude
 
+## iPhone 0.23.1: aquecimento, Série feita e lembretes, Claude, 01/12/2026
+
+- Mesma branch, commit `befb883`, depois do teste do Caio no aparelho. Build 57 verde (106 testes Swift).
+- `Workout.withWarmup`: sem série feita no treino, o aquecimento vai para o primeiro exercício com carga da nova ordem (só o do antigo primeiro sai; o número de séries é mantido). Usado em mover, pular e voltar. O site só reordena: decidir se leva a regra para `ops.ts`.
+- `SerieFeitaIntent` (LiveActivityIntent, `ios/Compartilhado`): compilado no app e na extensão; só o app (flag `ANILHA_APP`) chama `ContaStore.compartilhada.registrarPelaTelaBloqueada`, que abre os dados se o app acordou só para isso e usa `LiveWorkout.complete` (mesmos valores e checagens do toque no foco). `ContaStore.compartilhada` virou a conta do `AnilhaApp`.
+- Fim do descanso no cartão: o `staleDate` não redesenhou no aparelho do Caio; o botão cobre esse caso. Permissão de notificação pedida no `.task` do treino.
+- Lembretes: dia de academia sem `split_key` avisa como "treino"; aba Você mostra o próximo lembrete, a contagem pendente, permissão negada e Testar notificação.
+- Revisão pelo Codex: **PENDENTE**, junto com a da 0.23.0.
+
 ## iPhone 0.23.0: Live Activity, lembretes locais e voltar exercício, Claude, 01/12/2026
 
 - Autor: Claude, a pedido do Caio. Branch `claude/ios-live-activity`, base `0d6fb4a` (`claude/missao`). Nada na `main`.
