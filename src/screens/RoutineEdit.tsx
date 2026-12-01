@@ -17,6 +17,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useAccount } from '../app/account';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useExerciseMap, useProfile, useRoutineItems, useToday } from '../data/hooks';
+import { MuscleCoverage } from './parts/MuscleCoverage';
 import { newId, patch, save, saveMany, type Change } from '../data/store';
 import { exerciseFocus, orderByGroup } from '../engine/focus';
 import { brokenPairs, keepPairsTogether } from '../engine/superset';
@@ -263,6 +264,7 @@ export default function RoutineEdit() {
           </span>
         </div>
       ) : null}
+      {items.length ? <MuscleCoverage items={items} exMap={exMap} /> : null}
       <div className="actions">
         <Button variant="tint" icon={Plus} onClick={() => setAdding(true)}>
           Adicionar exercício
