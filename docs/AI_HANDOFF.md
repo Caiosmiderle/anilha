@@ -1,5 +1,17 @@
 # Registro entre Codex e Claude
 
+## iPhone 0.23.0: Live Activity, lembretes locais e voltar exercício, Claude, 01/12/2026
+
+- Autor: Claude, a pedido do Caio. Branch `claude/ios-live-activity`, base `0d6fb4a` (`claude/missao`). Nada na `main`.
+- **Live Activity do treino** (tela bloqueada e Dynamic Island), sem push: `LiveWorkout.snapshot` (AnilhaCore, puro) calcula exercício, "Série X de Y", alvo (mesmo texto do foco) e o descanso; `AtividadeTreino` inicia, atualiza e encerra a partir de `ContaStore.recarregar()` (toda gravação e pull passa por ali). O descanso conta com `Text(timerInterval:)`/`ProgressView(timerInterval:)`; `staleDate` = fim do descanso, e a tela troca para "Hora da série" quando o conteúdo fica velho. Concluído: resumo por 10 min; descartado, sessão sumida ou saída da conta: some na hora. Extensão `AnilhaWidgets` (só SwiftUI/WidgetKit/ActivityKit, sem pacotes) em `ios/Widgets`, atributos em `ios/Compartilhado`.
+- **Conta gratuita:** a extensão gasta um App ID e pode contar no limite de 3 apps (o CRUNNING também tem extensão). O CI publica também `Anilha-sem-extensao.ipa` (mesmo app sem `PlugIns/`).
+- **Lembretes locais:** `TrainingReminders.upcoming` porta a regra de `claim_due_reminders` (um por dia: academia no `gym_time`, ou véspera de corrida no `run_eve_time`), usando a projeção do calendário (rodízio, dias trocados), para os próximos 14 dias; `LembretesLocais` agenda `UNCalendarNotificationTrigger` só quando a lista muda. Seção "Lembretes" na aba Você grava `profiles.reminders` (o mesmo campo do site) e pede a permissão no toque. Resumo de domingo não portado. Aviso de fim de descanso intacto (`DescansoLocal`), agora também com chave na mesma seção.
+- **Treino em andamento:** `Workout.unskip`, `addSet` e `removePendingSet` (portes de `ops.ts`), menu "⋯" visível em cada exercício da lista, "Voltar exercício" no cartão pulado e "Voltar exercício pulado" no menu do topo. `plannedSets` ganhou `startAt`.
+- **Inventário PWA × iPhone** para a migração futura: [PARIDADE_PWA_IOS.md](PARIDADE_PWA_IOS.md).
+- Testes: `LiveWorkoutTests` (snapshot, fim do treino, aquecimento, voltar/somar/tirar série, lembretes com feito, em andamento, descanso marcado e desligado). Resultado do CI no `PROGRESSO.md`.
+- Não testado: aparelho real (Live Activity, Dynamic Island, troca para "Hora da série" no fim do descanso, lembretes). Roteiro na seção 9 de [ROTEIRO_TESTE_IPHONE.md](ROTEIRO_TESTE_IPHONE.md).
+- Revisão pelo Codex: **PENDENTE**. Conferir a regra dos lembretes contra `claim_due_reminders`, a atualização da Live Activity em todos os caminhos de gravação e o limite de apps na conta gratuita.
+
 ## Catálogo com 165 exercícios, troca no iPhone e Waltér como chat, Claude, 17/11/2026
 
 - Autor: Claude, a pedido do Caio ("quero mais exercícios", "a lista de substituição no IPA mostra uma lista imensa", "coloca o Waltér como chat no IPA igual do PWA"). Branch `claude/missao`.

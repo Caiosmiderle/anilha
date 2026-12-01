@@ -1,12 +1,13 @@
 # Progresso da missão: terminar o Anilha
 
-Mantido pelo Claude, atualizado a cada item. Última atualização: 13/11/2026 (depois do fechamento: apagar treino e plano novo no iPhone).
+Mantido pelo Claude, atualizado a cada item. Última atualização: 01/12/2026 (iPhone 0.23.0: Live Activity, lembretes locais e voltar exercício, na branch `claude/ios-live-activity`).
 
 ## O que está no ar
 
 | App | Versão | Onde |
 | --- | --- | --- |
 | Anilha, site | `main` em 13/11 | https://anilha-eight.vercel.app (Vercel publica a cada push na `main`) |
+| Anilha, iPhone (branch, a instalar) | 0.23.0, build 56 | Release `ios-build-56` do GitHub, branch `claude/ios-live-activity` (fora da `main` até o seu OK). `Anilha.ipa` com a Live Activity e `Anilha-sem-extensao.ipa` para o caso de a conta gratuita bater no limite de 3 apps |
 | Anilha, iPhone | 0.20.0, build 47 | Release `ios-build-47` do GitHub; cópia em `C:\Users\caiog\crunning-artifacts\anilha-ipa\Anilha-0.20.0-build47.ipa` (versão e esquema `anilha://` conferidos no Info.plist). Falta instalar (você) |
 | Funções do Anilha | `analise-treino` v3, `revisao-ficha` v1, `troca-crunning` v4 (publicada pelo painel, idêntica ao repositório), `agente` (sem mudança) | Supabase, projeto `ssuuvzgqtobnfvobvjcu` |
 | Banco do Anilha | migração 24 (`crunning_exchange` com corridas planejadas e detalhe da força) | Supabase |
@@ -47,6 +48,12 @@ Backup da `main` anterior: tag `backup-main-antes-ios-2026-11-12` (`abc2b1e`). A
   - **Treino detalhado no CRUNNING (Anilha 0.20.0):** o `GET /forca` passa a levar, de cada treino que mudou, os exercícios na ordem do treino com carga, repetições, segundos e aquecimento, e da ficha prevista os exercícios com séries e faixa de repetições, mais um link (`anilha://treino/<id>` ou `anilha://ficha/<id>`). Nada de nota, esforço ou dor; só vão as séries dos treinos que mudaram desde a última leitura (migração `20261113000024`). O Anilha no iPhone abre o treino ou a ficha pelo link; se ainda não estiver no aparelho, pede para puxar e tentar de novo. No CRUNNING (0.22.0, Codex), tocar na força do dia abre o detalhe com "Abrir no Anilha"; o detalhe não vai para o Coach.
   - **CI:** os prints passaram do limite de 20 minutos com as telas novas; limite aumentado. Builds 35 e 36: todas as capturas feitas, nenhuma falha.
 
+- **iPhone 0.23.0 (01/12, branch `claude/ios-live-activity`):**
+  - **Live Activity do treino:** tela bloqueada e Dynamic Island com o exercício, "Série X de Y", carga e repetições alvo e o descanso contando sozinho, sem push (a conta gratuita não tem). Começa ao iniciar a ficha, atualiza a cada série e descanso, mostra "Treino concluído" por 10 minutos ao concluir e some ao descartar. Extensão nova (`AnilhaWidgets`), nos moldes da do CRUNNING.
+  - **Lembretes de treino no iPhone:** o site manda por web push (`send-reminders`), que o app nativo não recebe. Agora o app agenda notificações locais para os próximos 14 dias com a mesma regra (um por dia: dia de academia no horário escolhido, ou véspera de corrida), seguindo o rodízio e os dias trocados, e reagenda quando o plano, um treino ou o horário mudam. Seção "Lembretes" na aba Você, com os mesmos campos do site. O aviso de fim de descanso continua igual.
+  - **Voltar exercício pulado, mais uma série e uma série a menos** no treino em andamento, como no site (pedido do Caio): menu "⋯" visível em cada exercício, botão "Voltar exercício" no cartão pulado e no menu do topo do modo foco.
+  - **Inventário do que o site faz e o iPhone não** (pedido do Caio, para a migração futura): `docs/PARIDADE_PWA_IOS.md`.
+
 ## Resultado dos testes automáticos
 
 | O quê | Resultado |
@@ -56,6 +63,7 @@ Backup da `main` anterior: tag `backup-main-antes-ios-2026-11-12` (`abc2b1e`). A
 | Banco: `analysis_sync` em PGlite com as migrações reais | 4 de 4 (vence a mais nova, isolamento por conta, formato, apagar e cascata) |
 | Sincronização entre dois aparelhos, sem rede no meio (site) | 4 de 4 (desfazer fica no aparelho, decisão de um chega no outro, edição local não enviada não é atropelada, nada reenviado sem mudança) |
 | iPhone no CI (build 30): testes TS do CI, paridade Swift, fila, chat, baralho, ficha, sincronização | tudo verde, archive Release gerado |
+| iPhone no CI (build 56, 0.23.0): testes Swift com `LiveWorkoutTests` (Live Activity, lembretes, voltar e somar/tirar série) | ver linha atualizada abaixo |
 | Payload do iPhone no servidor e site locais (treino, análise, revisão, calendário) | verde no CI |
 
 O que só o iPhone de verdade comprova está em `docs/ROTEIRO_TESTE_IPHONE.md`.
@@ -73,6 +81,8 @@ O que só o iPhone de verdade comprova está em `docs/ROTEIRO_TESTE_IPHONE.md`.
 - **Publicação:** servidor antes dos clientes, aceitando formato antigo e novo.
 
 ## Depende do Caio
+
+- **iPhone 0.23.0:** instalar o `Anilha.ipa` da Release `ios-build-56` e seguir a seção 9 de `docs/ROTEIRO_TESTE_IPHONE.md`. Se a conta gratuita reclamar de limite de apps, usar `Anilha-sem-extensao.ipa`. Depois do teste, decidir se a branch `claude/ios-live-activity` entra na `main`.
 
 - **Instalar o iPhone 0.20.0 e o CRUNNING 0.22.0 (E4, Apple ID gratuito):** os apps vencem 7 dias depois de cada instalação. Abrir o Sideloadly no PC, ligar o iPhone no cabo, escolher `C:\Users\caiog\crunning-artifacts\anilha-ipa\Anilha-0.20.0-build47.ipa` (e depois `C:\Users\caiog\crunning-artifacts\ipa\CRUNNING-build-59.ipa`), entrar com o mesmo Apple ID e instalar por cima. Os dados ficam.
 - **D14, teste no iPhone:** seguir `docs/ROTEIRO_TESTE_IPHONE.md` (blocos independentes) e contar o que não bateu, com print.

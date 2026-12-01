@@ -65,6 +65,20 @@ O que já foi automatizado, e o resultado, está no fim deste arquivo e no `PROG
 1. **Corridas repetidas** (Histórico > aviso "corridas repetidas", quando houver): juntar, desfazer e "não é repetida".
 2. **Seus dados:** exportar (baixa um arquivo com tudo) e, só se quiser de verdade, apagar a conta.
 
+## 9. Versão 0.23.0: tela bloqueada, lembretes e voltar exercício (10 minutos)
+
+**Antes de instalar:** esta versão traz uma extensão (a da Live Activity). Na conta gratuita ela gasta um App ID a mais e pode contar como mais um app no limite de 3 apps instalados por fora. Com o CRUNNING (que também tem extensão), pode passar do limite. Se o Sideloadly ou o iPhone reclamar de limite, instale o `Anilha-sem-extensao.ipa` da mesma Release: é o mesmo app, só sem a Live Activity. Não use a opção do Sideloadly de remover extensões nem troque o Bundle ID.
+
+1. **Live Activity:** comece um treino e bloqueie o iPhone. Aparece o cartão com o exercício, "Série X de Y" e a carga e repetições alvo.
+2. Desbloqueie, registre uma série e bloqueie de novo: o cartão mostra "Descanso" com o tempo contando para trás e a barra andando, sem abrir o app. Quando o tempo acaba, o cartão troca para "Hora da série" e chega o aviso de fim de descanso (os dois juntos).
+3. No iPhone com Dynamic Island: com o app em segundo plano, o tempo do descanso aparece na ilha; segure para ver o exercício e a próxima série.
+4. Conclua o treino: o cartão mostra "Treino concluído" por uns 10 minutos e some. Comece outro e **descarte**: o cartão some na hora.
+5. Se o cartão não aparecer: Ajustes > Anilha > Atividades ao Vivo ligado, e Ajustes > Face ID e Código > Atividades ao Vivo ligado.
+6. **Lembretes:** Você > Lembretes > ligue "Lembrete de treino" (o iPhone pede permissão de notificação). Escolha um horário de academia daqui a 3 minutos num dia de academia do plano: o aviso "Treino de hoje" chega com o nome da ficha. Ponha o horário de volta depois. A mudança vale também para o site.
+7. Se você tiver o site instalado no iPhone com notificações ligadas, o lembrete pode chegar duas vezes (um do site, um do app). Nesse caso, desligue as notificações do site.
+8. **Voltar exercício:** num treino, pule um exercício. Na lista, ele aparece como "Exercício pulado" com o botão **Voltar exercício**; no modo foco, o menu "⋯" do alto tem **Voltar exercício pulado**. Ele volta com as séries.
+9. **Séries:** no menu "⋯" de qualquer exercício da lista, teste **Mais uma série** e **Uma série a menos**. Séries já feitas nunca são tiradas.
+
 ## O que me contar
 
 - O que não bateu entre iPhone e site (qual tela, qual dado).
