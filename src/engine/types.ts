@@ -185,6 +185,11 @@ export interface OnboardingParams {
   race?: Race | null;
   /** Recent race or time trial, for the paces of the runs. */
   run_mark?: RunMark | null;
+  /**
+   * Swaps the person made the default (planned id to the one they always use): new plans
+   * pick the replacement in that slot when it is available. Missing: none.
+   */
+  swap_prefs?: Record<string, string>;
 }
 
 export type RaceDistance = 5 | 10 | 21 | 42;

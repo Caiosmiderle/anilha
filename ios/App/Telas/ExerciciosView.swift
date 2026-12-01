@@ -76,6 +76,7 @@ struct ExerciciosView: View {
     var aoEscolher: ((ReadRow) -> Void)? = nil
     @State private var busca = ""
     @State private var grupo = "todos"
+    @State private var musculo = "todos"
     @State private var soMaquinas = false
     @State private var criando = false
 
@@ -85,6 +86,10 @@ struct ExerciciosView: View {
             .filter { $0.bool("archived") != true }
             .filter { !excluir.contains($0.id) }
             .filter { grupo == "todos" || $0.string("primary_group") == grupo }
+            .filter { ex in
+                guard musculo != "todos", case .array(let m) = ex.fields["muscles"] else { return musculo == "todos" }
+                return m.contains(.string(musculo))
+            }
             .filter { !soMaquinas || ["maquina", "polia"].contains($0.string("equipment") ?? "") }
             .filter {
                 termo.isEmpty || ($0.string("name") ?? "")
@@ -101,6 +106,14 @@ struct ExerciciosView: View {
                 Picker("Grupo", selection: $grupo) {
                     Text("Todos").tag("todos")
                     ForEach(Catalogo.grupos) { Text($0.nome).tag($0.id) }
+                }
+                .onChange(of: grupo) { _, _ in musculo = "todos" }
+                let musculos = MuscleCoverage.regions.first { $0.id == grupo }?.muscles ?? []
+                if musculos.count > 1 {
+                    Picker("Músculo", selection: $musculo) {
+                        Text("Todos").tag("todos")
+                        ForEach(musculos, id: \.self) { Text(MuscleCoverage.labels[$0] ?? $0).tag($0) }
+                    }
                 }
                 Toggle("Só máquinas e polias", isOn: $soMaquinas)
             }
@@ -135,6 +148,9 @@ struct ExerciciosView: View {
                 Text(Catalogo.nomeEquipamento(ex.string("equipment"))
                      + (ex.string("id")?.hasPrefix("custom-") == true ? " · seu" : ""))
                     .font(.caption).foregroundStyle(Tema.tintaSuave)
+                if let musculos = descricaoMusculos(ex) {
+                    Text(musculos).font(.caption).foregroundStyle(Tema.tintaSuave).lineLimit(2)
+                }
             }
         }
         .frame(minHeight: 44)

@@ -59,7 +59,14 @@ struct TrocaExercicioView: View {
                     if grupoTodo && busca.isEmpty { Button("Voltar aos sugeridos") { grupoTodo = false } }
                     if outros.isEmpty { Text("Nenhum exercício encontrado.").foregroundStyle(Tema.tintaSuave) }
                     ForEach(outros) { e in
-                        Button(e.string("name") ?? "Exercício") { escolher(e) }.foregroundStyle(Tema.tinta)
+                        Button { escolher(e) } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(e.string("name") ?? "Exercício").foregroundStyle(Tema.tinta)
+                                if let musculos = descricaoMusculos(e) {
+                                    Text(musculos).font(.footnote).foregroundStyle(Tema.tintaSuave)
+                                }
+                            }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                        }.buttonStyle(.plain)
                     }
                 }
             }

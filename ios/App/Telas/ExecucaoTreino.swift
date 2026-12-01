@@ -21,6 +21,7 @@ struct ExecucaoTreino: View {
     @State private var aviso: String?
     @State private var jogos = RestGameState()
     @AppStorage("anilha.jogoDescanso") private var jogoPreferido = RestCardGame.blackjack.rawValue
+    @AppStorage("anilha.trocaHabitoNao") private var habitoNao = ""
     @ScaledMetric(relativeTo: .largeTitle) private var tamanhoPrincipal: CGFloat = 76
 
     init(conta: ContaStore, session: ReadRow, focoInicial: Bool = true,
@@ -51,6 +52,15 @@ struct ExecucaoTreino: View {
         return LocalDay.today()
     }
     private var lb: Bool { conta.dados.active("profiles").first?.string("unit") == "lb" }
+    /// A mesma troca nos últimos 2 treinos desta ficha: oferece deixar de vez (regra do site).
+    private var habito: SwapPrefs.Habit? {
+        guard let routine = session.string("routine_id") else { return nil }
+        let ids = conta.dados.active("routine_items").filter { $0.string("routine_id") == routine }.compactMap { $0.string("exercise_id") }
+        let nao = Set(habitoNao.split(separator: "|").map(String.init))
+        return SwapPrefs.repeated(sessions: conta.dados.active("sessions"), items: conta.dados.active("session_items"),
+                                  routineID: routine, routineExerciseIDs: ids)
+            .first { !nao.contains("\(routine):\($0.original):\($0.replacement)") }
+    }
     private var time: Bool { exercise?.string("measure") == "time" }
     private var done: Int { allSets.filter { $0.string("kind") == "work" && $0.number("completed_at") != nil }.count }
     private var current: ReadRow {
@@ -86,6 +96,7 @@ struct ExecucaoTreino: View {
             let resting = left > 0
             VStack(spacing: 0) {
                 cabecalho(now: now)
+                if let habito { avisoHabito(habito) }
                 if foco { centro(resting: resting, left: left) }
                 else { lista }
             }
@@ -164,6 +175,34 @@ struct ExecucaoTreino: View {
         }
     }
 
+
+    private func avisoHabito(_ h: SwapPrefs.Habit) -> some View {
+        let de = exercises[h.original]?.string("name") ?? "este exercício"
+        let para = exercises[h.replacement]?.string("name") ?? "outro"
+        return VStack(alignment: .leading, spacing: 10) {
+            Label("Você trocou \(de) por \(para.lowercased()) nos últimos \(h.times) treinos desta ficha. Deixar assim de vez?",
+                  systemImage: "arrow.triangle.2.circlepath")
+                .font(.subheadline).fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 16) {
+                Button("Deixar na ficha") {
+                    guard let routine = session.string("routine_id"), let novo = exercises[h.replacement] else { return }
+                    let changes = SwapPrefs.changes(conta.dados, routineID: routine, original: h.original, replacement: novo,
+                                                    catalog: conta.catalogo, today: LocalDay.today(), sessionID: session.id)
+                    _ = conta.gravar(changes)
+                }
+                .buttonStyle(.principalAnilha)
+                Button("Agora não") {
+                    guard let routine = session.string("routine_id") else { return }
+                    habitoNao += (habitoNao.isEmpty ? "" : "|") + "\(routine):\(h.original):\(h.replacement)"
+                }
+                .buttonStyle(.glass)
+            }.controlSize(.small)
+        }
+        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Tema.marcaFundo, in: RoundedRectangle(cornerRadius: Tema.Raio.lg))
+        .padding(.horizontal, 16).padding(.top, 8)
+        .accessibilityElement(children: .contain)
+    }
     private func cabecalho(now: Double) -> some View {
         HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {

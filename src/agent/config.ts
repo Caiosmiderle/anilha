@@ -1,5 +1,6 @@
 import { EXERCISES } from '../engine/exercises';
 import { agentSystemPrompt } from './prompt';
+import { SERVER_TOOLS } from './serverTools';
 import { AGENT_TOOLS } from './tools';
 
 /**
@@ -16,6 +17,8 @@ export function agentConfigSource(): string {
     `const IDS = ${ids};`,
     `export const SYSTEM = ${JSON.stringify(agentSystemPrompt())};`,
     `export const TOOLS = ${tools};`,
+    // Run inside the function (the manual text never leaves the server).
+    `export const SERVER_TOOLS = ${JSON.stringify(SERVER_TOOLS)};`,
     '',
   ].join('\n');
 }

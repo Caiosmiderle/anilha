@@ -31,6 +31,7 @@ import {
   useAllItems,
   useExerciseMap,
   useItems,
+  useRoutineItems,
   usePain,
   useProfile,
   useReturnMode,
@@ -57,6 +58,7 @@ import {
   moveWorkoutItem,
   skipItem,
   substituteExercise,
+  makeSwapDefault,
   toggleKind,
   unskipItem,
   updateSet,
@@ -74,6 +76,7 @@ import { SetEditSheet } from './parts/SetEditSheet';
 import { warmupRule, warmupStyleFor } from '../engine/warmup';
 import { addDays } from '../engine/dates';
 import { volumeGroupOf } from '../engine/generator';
+import { repeatedSwaps } from '../engine/swapPrefs';
 import { RETURN_VOLUME_CAP } from '../engine/returnMode';
 import { weeklyGroupSets } from '../engine/volume';
 import { fmtClock, fmtLoad } from '../engine/format';
@@ -168,6 +171,22 @@ function ActiveSession({ session }: { session: SessionRow }) {
       return [];
     }
   });
+  const routineItems = useRoutineItems(session.routine_id ?? undefined);
+  const [swapNo, setSwapNo] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('anilha:swap-habit-no') ?? '[]') as string[];
+    } catch {
+      return [];
+    }
+  });
+  const habit = session.routine_id
+    ? repeatedSwaps(
+        allSessions ?? [],
+        allItems ?? [],
+        session.routine_id,
+        routineItems.map((i) => i.exercise_id),
+      ).find((h) => !swapNo.includes(`${session.routine_id}:${h.original}:${h.replacement}`))
+    : undefined;
   const [quickText, setQuickText] = useState('');
   // Values typed but not saved yet, by set: the editor and the focus mode show the same.
   // A set without a draft follows what is stored (a suggestion turned down updates it).
@@ -357,6 +376,53 @@ function ActiveSession({ session }: { session: SessionRow }) {
           <div className="hb-advice" role="note">
             <Icon icon={Info} />
             <span>Modo retorno: pare cada série com 2 a 3 repetições na reserva.</span>
+          </div>
+        ) : null}
+        {habit && session.routine_id ? (
+          <div className="hb-advice hb-advice-brand" role="note" data-testid="swap-habit">
+            <Icon icon={Replace} />
+            <div className="stack-sm" style={{ gap: 6, flex: 1 }}>
+              <span>
+                Você trocou {exMap.get(habit.original)?.name ?? 'este exercício'} por{' '}
+                {exMap.get(habit.replacement)?.name.toLowerCase() ?? 'outro'} nos últimos{' '}
+                {habit.times} treinos desta ficha. Deixar assim de vez?
+              </span>
+              <div className="row" style={{ gap: 'var(--space-3)', flexWrap: 'wrap' }}>
+                <Button
+                  variant="tint"
+                  onClick={async () => {
+                    await makeSwapDefault(
+                      session.routine_id as string,
+                      habit.original,
+                      habit.replacement,
+                      today,
+                      session.id,
+                    );
+                    toast.show(
+                      `${exMap.get(habit.replacement)?.name ?? 'O exercício'} ficou na ficha e nos próximos planos`,
+                    );
+                  }}
+                >
+                  Deixar na ficha
+                </Button>
+                <button
+                  type="button"
+                  className="hb-btn-link"
+                  onClick={() => {
+                    const key = `${session.routine_id}:${habit.original}:${habit.replacement}`;
+                    const next = [...swapNo, key];
+                    setSwapNo(next);
+                    try {
+                      localStorage.setItem('anilha:swap-habit-no', JSON.stringify(next));
+                    } catch {
+                      /* Private mode: it asks again next time. */
+                    }
+                  }}
+                >
+                  Agora não
+                </button>
+              </div>
+            </div>
           </div>
         ) : null}
         {session.adjustments.length ? (

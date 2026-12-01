@@ -63,6 +63,9 @@ struct FichaView: View {
                         let exercise = catalogo[exerciseID]
                         VStack(alignment: .leading, spacing: 6) {
                             Text(exercise?.string("name") ?? "Exercício indisponível").font(.headline)
+                            if let musculos = descricaoMusculos(exercise) {
+                                Text(musculos).font(.footnote).foregroundStyle(Tema.tintaSuave)
+                            }
                             Text(prescricao(item, medida: exercise?.string("measure")))
                                 .font(.subheadline).foregroundStyle(Tema.tintaSuave)
                             if let last = cargas[exerciseID] {
@@ -80,6 +83,11 @@ struct FichaView: View {
                 }
                 Button(conta.ativa == nil ? "Começar treino" : "Continuar treino") { if let atual { conta.comecar(atual) } }
                     .buttonStyle(.principalAnilha).tint(Tema.acao).controlSize(.large).frame(minHeight: 44).listRowBackground(Tema.fundo)
+                let regioes = MuscleCoverage.of(conta.dados.items(ficha.id).map { ($0.string("exercise_id") ?? "", $0.number("sets") ?? 0) },
+                                                exercises: catalogo)
+                if !regioes.isEmpty {
+                    Section("Músculos da ficha") { CoberturaMusculos(regioes: regioes).listRowBackground(Tema.superficie) }
+                }
                 if conta.admin { CartaoRevisaoFicha(conta: conta, routineID: ficha.id) }
                 if let erro = conta.erro { Text(erro).foregroundStyle(.red) }
             }

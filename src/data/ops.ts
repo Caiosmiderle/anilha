@@ -1308,3 +1308,53 @@ export async function dismissDeload(today: string): Promise<void> {
 export async function endDeload(): Promise<void> {
   await updateProfile({ deload_week: null });
 }
+
+/**
+ * The swap the person keeps making becomes the default: the ficha gets the replacement in the
+ * same place (sets, warm-up, position stay; reps and rest follow the exercise), new plans pick
+ * it too (onboarding.swap_prefs) and, in an open workout, the item not started yet swaps now.
+ */
+export async function makeSwapDefault(
+  routineId: string,
+  original: string,
+  replacement: string,
+  today: string,
+  sessionId?: string,
+): Promise<void> {
+  const d = db();
+  const ex = (await d.exercises.get(replacement)) ?? EXERCISES_BY_ID.get(replacement);
+  if (!ex) throw new Error('Exercício não existe');
+  const profile = await getProfile();
+  const t = targetFor(ex, {
+    level: profile?.onboarding?.level ?? 'intermediario',
+    returning: profile?.onboarding?.returning ?? false,
+    goal: profile?.onboarding?.goal ?? 'hipertrofia',
+  });
+  const items = (await d.routine_items.where('routine_id').equals(routineId).toArray()).filter(
+    (i) => !i.deleted && i.exercise_id === original,
+  );
+  await saveMany(
+    items.map((i) => ({
+      table: 'routine_items' as const,
+      row: {
+        ...i,
+        exercise_id: replacement,
+        target_min: t.min,
+        target_max: t.max,
+        rest_sec: restFor(ex, profile?.onboarding?.goal),
+      },
+    })),
+  );
+  if (profile?.onboarding)
+    await saveTrainingProfile({
+      ...profile.onboarding,
+      swap_prefs: { ...profile.onboarding.swap_prefs, [original]: replacement },
+    });
+  if (sessionId) {
+    const open = (await d.session_items.where('session_id').equals(sessionId).toArray()).find(
+      (i) => !i.deleted && i.status === 'pending' && i.exercise_id === original,
+    );
+    const started = open ? (await itemSets(open.id)).some((s) => s.completed_at != null) : true;
+    if (open && !started) await substituteExercise(open.id, replacement, 'padrao', today);
+  }
+}

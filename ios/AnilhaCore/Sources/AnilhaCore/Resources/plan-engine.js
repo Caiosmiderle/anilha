@@ -3149,7 +3149,10 @@ var AnilhaPlanEngine = (function(exports) {
 		}
 		slots.forEach((candidates, slot) => {
 			if (out.length >= count) return;
-			for (const id of candidates) {
+			for (const planned of candidates) {
+				const mine = p.swap_prefs?.[planned];
+				const pick = mine ? EXERCISES_BY_ID.get(mine) : void 0;
+				const id = pick && !used.has(pick.id) && isAvailable(pick, opts) ? pick.id : planned;
 				const e = EXERCISES_BY_ID.get(id);
 				if (!e || used.has(id) || !isAvailable(e, opts)) continue;
 				used.add(id);

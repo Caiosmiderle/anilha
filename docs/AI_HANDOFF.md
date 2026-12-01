@@ -21,6 +21,18 @@
 - Não testado: aparelho real (Live Activity, Dynamic Island, troca para "Hora da série" no fim do descanso, lembretes). Roteiro na seção 9 de [ROTEIRO_TESTE_IPHONE.md](ROTEIRO_TESTE_IPHONE.md).
 - Revisão pelo Codex: **PENDENTE**. Conferir a regra dos lembretes contra `claim_due_reminders`, a atualização da Live Activity em todos os caminhos de gravação e o limite de apps na conta gratuita.
 
+## Suplementos no Waltér, troca que vira padrão e músculos da ficha, Claude, 30/11/2026
+
+- Pedido do Caio: Waltér consultar o "Manual dos Suplementos" (Caio Bottura, 2017) quando perguntarem sobre suplementação. O Caio afirmou ter autorização do autor e pediu que o texto não fique disponível no repositório público.
+  - Texto extraído do PDF, dividido em 42 seções e guardado fora do repositório, no computador do Caio (pasta `crunning-artifacts/anilha-conhecimento`). Carregado em `public.agent_knowledge` (migração 25: RLS sem políticas, sem grants para anon e authenticated; só a chave de serviço lê) por uma função de uso único `importar-conhecimento` com token (só o hash publicado), republicada desligada logo depois.
+  - `agente` v5: ferramenta só de servidor `consultar_suplementos` (`src/agent/serverTools.ts`, só os títulos no repositório). A função lê a seção com a chave de serviço, devolve ao modelo e segue; o celular recebe só a mensagem final. Prompt: sem dieta nem cardápio; suplemento só com base no trecho, citando a fonte, sem protocolo individual; doença, remédio contínuo, gravidez, amamentação ou menor de 18 vão para médico ou nutricionista; não incentivar hormônios nem efedrina e DHEA.
+  - Caixa-preta: OPTIONS 204, sem login 401, token inválido 403. Falta perguntar sobre creatina com uma conta real.
+- Troca repetida: `src/engine/swapPrefs.ts` e `SwapPrefs.swift`. A mesma troca nos 2 últimos treinos concluídos da ficha mostra "Deixar na ficha" no treino (site e iPhone): troca na ficha, no treino aberto se o item não começou, e grava `onboarding.swap_prefs`, que o gerador respeita.
+- Músculos da ficha: `src/engine/coverage.ts` e `MuscleCoverage.swift`, cartão na ficha (site e iPhone): séries por músculo por região, ajuda conta meia série, músculo zerado em destaque. iPhone: músculos em cada exercício do catálogo, da ficha e da troca, e filtro por músculo no catálogo.
+- Testes: 1100 de unidade e os 2 novos de ponta a ponta (`tests/e2e/troca-padrao.spec.ts`) passando no Windows; Swift no CI.
+- Pendente: publicar `analise-treino`, `revisao-ficha` e `troca-crunning` com o catálogo de 165 e juntar na `main` (esperando o login da CLI da Supabase pelo Caio).
+- Revisão pelo Codex: **PENDENTE**.
+
 ## Catálogo com 165 exercícios, troca no iPhone e Waltér como chat, Claude, 17/11/2026
 
 - Autor: Claude, a pedido do Caio ("quero mais exercícios", "a lista de substituição no IPA mostra uma lista imensa", "coloca o Waltér como chat no IPA igual do PWA"). Branch `claude/missao`.
