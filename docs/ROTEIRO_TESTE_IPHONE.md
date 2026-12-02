@@ -79,6 +79,15 @@ O que já foi automatizado, e o resultado, está no fim deste arquivo e no `PROG
 8. **Voltar exercício:** num treino, pule um exercício. Na lista, ele aparece como "Exercício pulado" com o botão **Voltar exercício**; no modo foco, o menu "⋯" do alto tem **Voltar exercício pulado**. Ele volta com as séries.
 9. **Séries:** no menu "⋯" de qualquer exercício da lista, teste **Mais uma série** e **Uma série a menos**. Séries já feitas nunca são tiradas.
 
+## 10. Versão 0.23.1: aquecimento, Série feita na tela bloqueada e lembretes (10 minutos)
+
+1. **Aquecimento no primeiro exercício:** comece um treino e, antes de registrar qualquer série, mande o último exercício com carga para **Fazer agora**. Ele passa a ter as séries de aquecimento, e o exercício que era o primeiro perde as dele. O mesmo vale para "Deixar para o fim" ou "Pular" no primeiro. Depois da primeira série feita, nada mais muda de lugar.
+2. **Ao abrir o treino**, o iPhone pede permissão de notificação (só na primeira vez). Aceite: é ela que faz chegar o aviso de fim do descanso.
+3. **Série feita na tela bloqueada:** registre uma série, bloqueie e espere o descanso zerar. O aviso "Descanso concluído" chega. No cartão, toque em **Série feita**: a série é registrada sem abrir o app, com a carga e as repetições mostradas, e o próximo descanso começa. Abra o app depois e confira se a série está lá.
+4. Quando o descanso acaba, o cronômetro do cartão pode ficar em 0:00 (foi o que aconteceu no teste da 0.23.0: sem push, o cartão nem sempre se redesenha sozinho). O botão **Série feita** continua ali para seguir o treino.
+5. **Lembretes:** Você > Lembretes mostra o próximo lembrete ("Próximo: quarta, 02/12, às 05:30...") e quantos estão agendados. Toque em **Testar notificação** e bloqueie o iPhone: o aviso de teste chega em 5 segundos. Se não chegar, confira Ajustes > Notificações > Anilha e o modo Foco.
+6. Dia com treino já feito não recebe lembrete (como no site). Para testar o lembrete de verdade, escolha um horário daqui a uns minutos num dia de academia em que você ainda não treinou.
+
 ## O que me contar
 
 - O que não bateu entre iPhone e site (qual tela, qual dado).

@@ -1,5 +1,20 @@
 # Registro entre Codex e Claude
 
+## iPhone 0.24.0: build única das três sessões, Claude, 02/12/2026
+
+- Branch `claude/ios-0.24`, a pedido do Caio: junta `claude/ios-live-activity` (até b7eb20f), `claude/missao` (4f39192: músculos, troca padrão, suplementos) e `claude/progressao-backlog` (c4992c6: progressão em degraus, ritmo próprio, destaque da semana). Nada na `main`.
+- Conflitos só neste arquivo e no `MARKETING_VERSION` (0.24.0). Artefatos do iOS gerados de novo sem diferença; typecheck, lint, 1114 testes unitários e os E2E de destaque e troca padrão passam no Windows.
+- Primeiro CI (run 46565058153) quebrou na compilação dos testes: `MuscleCoverageTests` e `SwapPrefsTests` construíam `MuscleCoverage.Share` e `SwapPrefs.Habit`, cujo init memberwise é interno. Corrigido com `@testable import AnilhaCore`, como no `TrainingTests`.
+
+## iPhone 0.23.1: aquecimento, Série feita e lembretes, Claude, 01/12/2026
+
+- Mesma branch, commit `befb883`, depois do teste do Caio no aparelho. Build 57 verde (106 testes Swift).
+- `Workout.withWarmup`: sem série feita no treino, o aquecimento vai para o primeiro exercício com carga da nova ordem (só o do antigo primeiro sai; o número de séries é mantido). Usado em mover, pular e voltar. O site só reordena: decidir se leva a regra para `ops.ts`.
+- `SerieFeitaIntent` (LiveActivityIntent, `ios/Compartilhado`): compilado no app e na extensão; só o app (flag `ANILHA_APP`) chama `ContaStore.compartilhada.registrarPelaTelaBloqueada`, que abre os dados se o app acordou só para isso e usa `LiveWorkout.complete` (mesmos valores e checagens do toque no foco). `ContaStore.compartilhada` virou a conta do `AnilhaApp`.
+- Fim do descanso no cartão: o `staleDate` não redesenhou no aparelho do Caio; o botão cobre esse caso. Permissão de notificação pedida no `.task` do treino.
+- Lembretes: dia de academia sem `split_key` avisa como "treino"; aba Você mostra o próximo lembrete, a contagem pendente, permissão negada e Testar notificação.
+- Revisão pelo Codex: **PENDENTE**, junto com a da 0.23.0.
+
 ## Progressão revista e treino destaque da semana, Claude, 30/11/2026
 
 - Branch `claude/progressao-backlog`, base `origin/main` `a179633`. Pedidos do Caio ao olhar o próprio histórico: a meta repetia 10, 10 e 8 na semana seguinte; quando ele sobe a carga por conta própria, o app não acompanhava; cargas digitadas errado (5, 40, 6 kg) atrapalhavam; queria um treino destaque da semana. Também pediu metas com motivo (degraus redondos, não 11) e pesquisa em artigos.
