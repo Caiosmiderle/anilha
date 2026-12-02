@@ -1,4 +1,4 @@
-import AnilhaCore
+@testable import AnilhaCore
 import XCTest
 
 final class SwapPrefsTests: XCTestCase {
