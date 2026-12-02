@@ -5,7 +5,7 @@ import { blankRoutine, deleteRoutineChanges } from '../src/data/routineEditing';
 import { fichaChanges } from '../src/agent/apply';
 import { targetFor, restFor } from '../src/engine/generator';
 import { brokenPairs } from '../src/engine/superset';
-import { suggestNext, type Suggestion } from '../src/engine/progression';
+import { changesLastTime, suggestNext, type Suggestion } from '../src/engine/progression';
 import { lastTimeUpdates } from '../src/screens/parts/setValues';
 import { EXERCISES } from '../src/engine/exercises';
 import type { ContextFicha } from '../src/agent/context';
@@ -96,8 +96,8 @@ export async function routineArtifacts() {
         sets: [0, 1, 2].map(() => ({ kind: 'work' as const, load_kg: 20, reps: kind === 'increase' ? 14 : kind === 'decrease' ? 6 : 10, seconds: null, rir: 2 })),
       }));
       const suggestion = suggestNext({ exercise, logs, target: { sets: 5, min: 8, max: 12 }, today: '2026-11-12' });
-      const updates = suggestion.based_on && ['increase', 'decrease'].includes(suggestion.kind)
-        ? lastTimeUpdates(suggestion, sets, 'weight_reps') : [];
+      // Same rule as Session.tsx: turning it down also undoes the rep aim (hold: 10 becomes 12).
+      const updates = changesLastTime(suggestion) ? lastTimeUpdates(suggestion, sets, 'weight_reps') : [];
       const tables = {
         sessions: [{ ...base, id: 'session', status: 'active', local_date: '2026-11-12' }, ...logs.map((l) => ({ ...base, id: l.session_id, status: 'done', local_date: l.local_date }))],
         session_items: [{ ...base, id: 'item', session_id: 'session', exercise_id: exercise.id, target_min: 8, target_max: 12, planned_sets: 5 }, ...logs.map((l) => ({ ...base, id: l.session_id, session_id: l.session_id, exercise_id: exercise.id, target_min: 8, target_max: 12 }))],

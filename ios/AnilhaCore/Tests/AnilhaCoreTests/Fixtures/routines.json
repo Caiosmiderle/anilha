@@ -9529,7 +9529,32 @@
         ]
       },
       "expectedKind": "hold_reps",
-      "updates": []
+      "updates": [
+        {
+          "id": "s1",
+          "load_kg": 20,
+          "reps": 10,
+          "seconds": null
+        },
+        {
+          "id": "s3",
+          "load_kg": 20,
+          "reps": 10,
+          "seconds": null
+        },
+        {
+          "id": "s4",
+          "load_kg": 20,
+          "reps": 10,
+          "seconds": null
+        },
+        {
+          "id": "s5",
+          "load_kg": 20,
+          "reps": 10,
+          "seconds": null
+        }
+      ]
     },
     {
       "kind": "first",
