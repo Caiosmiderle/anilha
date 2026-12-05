@@ -117,6 +117,53 @@ describe('agente: volume semanal de uma ficha nova', () => {
     });
   });
 
+  it('plano importado mantém descanso e aquecimento escritos; sem eles, o padrão do app', () => {
+    const out = executeTool(
+      'nova_ficha',
+      {
+        ...input,
+        substitui_ficha_id: null,
+        exercicios: [
+          {
+            exercicio_id: 'remada-unilateral',
+            series: 3,
+            repeticoes_min: 8,
+            repeticoes_max: 10,
+            descanso_segundos: 120,
+            aquecimento: 2,
+          },
+          {
+            exercicio_id: 'elevacao-lateral',
+            series: 3,
+            repeticoes_min: 12,
+            repeticoes_max: 15,
+            descanso_segundos: null,
+            aquecimento: null,
+          },
+        ],
+      },
+      ctx(1),
+    );
+    expect(out.proposal).toMatchObject({
+      kind: 'nova',
+      ficha: {
+        items: [
+          { exercise_id: 'remada-unilateral', rest_sec: 120, warmup_sets: 2 },
+          { exercise_id: 'elevacao-lateral', rest_sec: 90 },
+        ],
+      },
+    });
+    const items = (out.proposal as { ficha: { items: { warmup_sets?: number }[] } }).ficha.items;
+    expect(items[1]).not.toHaveProperty('warmup_sets');
+    expect(out.result).toContain('2 aquecimento + 3x8-10, descanso 120 s');
+    const bad = executeTool(
+      'nova_ficha',
+      { ...input, exercicios: [{ ...input.exercicios[0], aquecimento: 9 }] },
+      ctx(1),
+    );
+    expect(bad.proposal).toBeNull();
+  });
+
   it('substituir uma ficha pessoal também fica fora do volume do plano', () => {
     const out = executeTool('nova_ficha', input, ctx(0));
     expect(out.proposal).toMatchObject({

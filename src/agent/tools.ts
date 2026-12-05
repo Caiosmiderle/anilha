@@ -148,7 +148,7 @@ export const AGENT_TOOLS: AgentTool[] = [
   {
     name: 'nova_ficha',
     description:
-      'Monta uma ficha nova só com exercícios do catálogo. Se a pessoa quer que ela entre no lugar de uma ficha que existe ("no lugar de", "substituir", "trocar a ficha"), preencha substitui_ficha_id com o ficha_id do contexto. Devolve a ficha, o volume e os avisos.',
+      'Monta uma ficha nova só com exercícios do catálogo. Para importar um plano escrito pela pessoa, chame uma vez por treino, na ordem, com descanso e aquecimento como ela escreveu. Se a pessoa quer que ela entre no lugar de uma ficha que existe ("no lugar de", "substituir", "trocar a ficha"), preencha substitui_ficha_id com o ficha_id do contexto. Devolve a ficha, o volume e os avisos.',
     input_schema: obj({
       nome: { type: 'string', description: 'Nome da ficha, de 1 a 80 caracteres.' },
       exercicios: {
@@ -161,6 +161,16 @@ export const AGENT_TOOLS: AgentTool[] = [
             type: 'integer',
             description: 'De 1 a 3600 e maior ou igual ao mínimo.',
           },
+          descanso_segundos: orNull({
+            type: 'integer',
+            description:
+              'Descanso entre séries, de 0 a 600 segundos, quando a pessoa disse; null usa o padrão do app.',
+          }),
+          aquecimento: orNull({
+            type: 'integer',
+            enum: [0, 1, 2, 3, 4, 5],
+            description: 'Séries de aquecimento, de 0 a 5, quando a pessoa disse; null é nenhuma.',
+          }),
         }),
       },
       substitui_ficha_id: orNull({

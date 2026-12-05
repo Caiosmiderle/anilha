@@ -868,6 +868,7 @@ function FichaDiff({
     target_min: number;
     target_max: number;
     rest_sec: number;
+    warmup_sets?: number;
   }[];
 }) {
   const left = before.filter((b) => !after.some((a) => a.exercise_id === b.exercise_id));
@@ -886,6 +887,7 @@ function FichaDiff({
             {exName(a.exercise_id)}{' '}
             <span className="t-muted">
               {was && changed ? `${was.sets}x${was.target_min}-${was.target_max} para ` : ''}
+              {a.warmup_sets ? `${a.warmup_sets} aquecimento + ` : ''}
               {a.sets}x{a.target_min}-{a.target_max}
               {' · Descanso: '}
               {was && was.rest_sec !== a.rest_sec ? `${was.rest_sec} s para ` : ''}

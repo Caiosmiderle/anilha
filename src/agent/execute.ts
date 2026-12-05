@@ -120,6 +120,8 @@ function invalidItems(
     }
     if (!integerIn(it.rest_sec, 0, 600))
       return 'O descanso precisa ser um número inteiro de 0 a 600 segundos.';
+    if (it.warmup_sets != null && !integerIn(it.warmup_sets, 0, 5))
+      return 'O aquecimento precisa ser um número inteiro de 0 a 5 séries.';
   }
   return null;
 }
@@ -130,7 +132,10 @@ const name = (id: string) => EXERCISES_BY_ID.get(id)?.name ?? id;
 
 function itemsText(f: ContextFicha): string {
   return f.items
-    .map((i) => `${name(i.exercise_id)} ${i.sets}x${i.target_min}-${i.target_max}`)
+    .map(
+      (i) =>
+        `${name(i.exercise_id)} ${i.warmup_sets ? `${i.warmup_sets} aquecimento + ` : ''}${i.sets}x${i.target_min}-${i.target_max}, descanso ${i.rest_sec} s`,
+    )
     .join('; ');
 }
 
@@ -302,8 +307,11 @@ function newFicha(i: Record<string, unknown>, c: AgentContext): ToolOutcome {
     sets: x.series as number,
     target_min: x.repeticoes_min as number,
     target_max: x.repeticoes_max as number,
-    rest_sec: EXERCISES_BY_ID.get(String(x.exercicio_id))?.compound ? 120 : 90,
-  }));
+    // What the person wrote wins (an imported plan); otherwise the app's default.
+    rest_sec:
+      x.descanso_segundos ?? (EXERCISES_BY_ID.get(String(x.exercicio_id))?.compound ? 120 : 90),
+    ...(x.aquecimento != null ? { warmup_sets: x.aquecimento as number } : {}),
+  })) as ContextFicha['items'];
   const invalid = invalidItems(items);
   if (invalid) return failed(`Não foi: ${invalid}`);
   const out =

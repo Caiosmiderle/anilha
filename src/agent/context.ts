@@ -12,6 +12,8 @@ export interface ContextFicha {
     target_min: number;
     target_max: number;
     rest_sec: number;
+    /** Only in a new ficha when the person said it (an imported plan); otherwise none. */
+    warmup_sets?: number;
   }[];
   /** Times the ficha comes in a week; 1 when each ficha has its own day. */
   per_week?: number;

@@ -7434,7 +7434,7 @@
         "returnMode": false
       },
       "expected": {
-        "result": "Proposta montada, ainda não salva: a pessoa revisa no cartão e toca em Salvar.\nPeito depois: Supino reto com barra 4x8-12; Tríceps na polia com corda 3x10-15.\nSéries por semana que mudam: Peito 4.5 para 6.\nAvisos: nenhum.",
+        "result": "Proposta montada, ainda não salva: a pessoa revisa no cartão e toca em Salvar.\nPeito depois: Supino reto com barra 4x8-12, descanso 90 s; Tríceps na polia com corda 3x10-15, descanso 60 s.\nSéries por semana que mudam: Peito 4.5 para 6.\nAvisos: nenhum.",
         "proposal": {
           "kind": "ficha",
           "before": {
@@ -7595,7 +7595,7 @@
         "returnMode": false
       },
       "expected": {
-        "result": "Proposta montada, ainda não salva: a pessoa revisa no cartão e toca em Salvar.\nPeito depois: Supino reto com barra 3x6-10; Tríceps na polia com corda 3x10-15.\nO volume da semana não muda.\nAvisos: nenhum.",
+        "result": "Proposta montada, ainda não salva: a pessoa revisa no cartão e toca em Salvar.\nPeito depois: Supino reto com barra 3x6-10, descanso 90 s; Tríceps na polia com corda 3x10-15, descanso 60 s.\nO volume da semana não muda.\nAvisos: nenhum.",
         "proposal": {
           "kind": "ficha",
           "before": {
@@ -7749,7 +7749,7 @@
         "returnMode": false
       },
       "expected": {
-        "result": "Proposta montada, ainda não salva: a pessoa revisa no cartão e toca em Salvar.\nPeito depois: Supino reto com barra 3x8-12; Tríceps na polia com corda 3x10-15.\nO volume da semana não muda.\nAvisos: nenhum.",
+        "result": "Proposta montada, ainda não salva: a pessoa revisa no cartão e toca em Salvar.\nPeito depois: Supino reto com barra 3x8-12, descanso 0 s; Tríceps na polia com corda 3x10-15, descanso 60 s.\nO volume da semana não muda.\nAvisos: nenhum.",
         "proposal": {
           "kind": "ficha",
           "before": {
@@ -7903,7 +7903,7 @@
         "returnMode": false
       },
       "expected": {
-        "result": "Proposta montada, ainda não salva: a pessoa revisa no cartão e toca em Salvar.\nPeito depois: Tríceps na polia com corda 3x10-15; Supino reto com barra 3x8-12.\nO volume da semana não muda.\nAvisos: nenhum.",
+        "result": "Proposta montada, ainda não salva: a pessoa revisa no cartão e toca em Salvar.\nPeito depois: Tríceps na polia com corda 3x10-15, descanso 60 s; Supino reto com barra 3x8-12, descanso 90 s.\nO volume da semana não muda.\nAvisos: nenhum.",
         "proposal": {
           "kind": "ficha",
           "before": {
@@ -8057,7 +8057,7 @@
         "returnMode": false
       },
       "expected": {
-        "result": "Proposta montada, ainda não salva: a pessoa revisa no cartão e toca em Salvar.\nPeito depois: Supino reto com halteres 3x8-12; Tríceps na polia com corda 3x10-15.\nO volume da semana não muda.\nAvisos: nenhum.",
+        "result": "Proposta montada, ainda não salva: a pessoa revisa no cartão e toca em Salvar.\nPeito depois: Supino reto com halteres 3x8-12, descanso 90 s; Tríceps na polia com corda 3x10-15, descanso 60 s.\nO volume da semana não muda.\nAvisos: nenhum.",
         "proposal": {
           "kind": "ficha",
           "before": {
@@ -8210,7 +8210,7 @@
         "returnMode": false
       },
       "expected": {
-        "result": "Proposta montada, ainda não salva: a pessoa revisa no cartão e toca em Salvar.\nPeito depois: Tríceps na polia com corda 3x10-15.\nSéries por semana que mudam: Peito 4.5 para 0.\nAvisos (explique cada um e deixe a pessoa decidir):\n- Peito: 0 séries por semana, abaixo até do que costuma manter o músculo. Com tão pouco, ele pode diminuir. Fonte: Manter custa bem menos que ganhar, desde que a carga continue boa (Bickel, Cross e Bamman, 2011; Spiering e colegas, 2021); depois dos 60 é preciso mais.",
+        "result": "Proposta montada, ainda não salva: a pessoa revisa no cartão e toca em Salvar.\nPeito depois: Tríceps na polia com corda 3x10-15, descanso 60 s.\nSéries por semana que mudam: Peito 4.5 para 0.\nAvisos (explique cada um e deixe a pessoa decidir):\n- Peito: 0 séries por semana, abaixo até do que costuma manter o músculo. Com tão pouco, ele pode diminuir. Fonte: Manter custa bem menos que ganhar, desde que a carga continue boa (Bickel, Cross e Bamman, 2011; Spiering e colegas, 2021); depois dos 60 é preciso mais.",
         "proposal": {
           "kind": "ficha",
           "before": {
@@ -8368,7 +8368,7 @@
         "returnMode": false
       },
       "expected": {
-        "result": "Proposta montada, ainda não salva: a pessoa revisa no cartão e toca em Salvar.\nPeito depois: Supino reto com barra 3x8-12; Tríceps na polia com corda 3x10-15; Flexão de braços 3x10-15.\nSéries por semana que mudam: Peito 4.5 para 9.\nAvisos: nenhum.",
+        "result": "Proposta montada, ainda não salva: a pessoa revisa no cartão e toca em Salvar.\nPeito depois: Supino reto com barra 3x8-12, descanso 90 s; Tríceps na polia com corda 3x10-15, descanso 60 s; Flexão de braços 3x10-15, descanso 90 s.\nSéries por semana que mudam: Peito 4.5 para 9.\nAvisos: nenhum.",
         "proposal": {
           "kind": "ficha",
           "before": {
@@ -8535,7 +8535,7 @@
         "returnMode": false
       },
       "expected": {
-        "result": "Proposta montada, ainda não salva: a pessoa revisa no cartão e toca em Salvar.\nPerna depois: Agachamento livre com barra 12x8-12.\nSéries por semana que mudam: Quadríceps 9 para 18.\nAvisos (explique cada um e deixe a pessoa decidir):\n- Quadríceps: 18 séries por semana, acima de 16, o teto que o app usa para o seu nível. Acima disso a recuperação costuma não acompanhar e o ganho para de crescer. Fonte: Volume semanal por grupo: mais séries rendem mais, com retorno cada vez menor (Schoenfeld, Ogborn e Krieger, 2017; Pelland e colegas); o teto de cada nível é escolha do app.",
+        "result": "Proposta montada, ainda não salva: a pessoa revisa no cartão e toca em Salvar.\nPerna depois: Agachamento livre com barra 12x8-12, descanso 120 s.\nSéries por semana que mudam: Quadríceps 9 para 18.\nAvisos (explique cada um e deixe a pessoa decidir):\n- Quadríceps: 18 séries por semana, acima de 16, o teto que o app usa para o seu nível. Acima disso a recuperação costuma não acompanhar e o ganho para de crescer. Fonte: Volume semanal por grupo: mais séries rendem mais, com retorno cada vez menor (Schoenfeld, Ogborn e Krieger, 2017; Pelland e colegas); o teto de cada nível é escolha do app.",
         "proposal": {
           "kind": "ficha",
           "before": {
@@ -9772,7 +9772,7 @@
         "returnMode": false
       },
       "expected": {
-        "result": "Proposta montada, ainda não salva: a pessoa revisa no cartão e toca em Salvar.\nPeito depois: Tríceps na polia com corda 3x10-15; Supino reto com barra 5x8-12.\nSéries por semana que mudam: Peito 4.5 para 7.5.\nAvisos: nenhum.",
+        "result": "Proposta montada, ainda não salva: a pessoa revisa no cartão e toca em Salvar.\nPeito depois: Tríceps na polia com corda 3x10-15, descanso 60 s; Supino reto com barra 5x8-12, descanso 120 s.\nSéries por semana que mudam: Peito 4.5 para 7.5.\nAvisos: nenhum.",
         "proposal": {
           "kind": "ficha",
           "before": {
