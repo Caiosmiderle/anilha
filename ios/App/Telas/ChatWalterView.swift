@@ -151,7 +151,9 @@ struct ChatWalterView: View {
         let status = saved?.string("status") ?? "proposed"
         let unavailable = card.bool("unavailable") == true
         VStack(alignment: .leading, spacing: 12) {
-            if card.string("kind") == "ficha" {
+            if card.string("kind") == "execucao" {
+                execucao(card.string("exercise_id") ?? "")
+            } else if card.string("kind") == "ficha" {
                 Text(card.object("before").string("name") ?? "Proposta de ficha").font(.headline)
                 ficha(card.object("before"), titulo: "Antes")
                 ficha(card.object("after"), titulo: "Depois")
@@ -175,6 +177,33 @@ struct ChatWalterView: View {
                 Link("Abrir no site", destination: Site.url(caminhoSite(card))).buttonStyle(.glass)
             }
         }.padding(Tema.Espaco.e4).background(Tema.marcaFundo, in: RoundedRectangle(cornerRadius: Tema.Raio.lg))
+    }
+    /// "Me mostra a execução": o movimento e as dicas na própria conversa, como no site.
+    @ViewBuilder private func execucao(_ id: String) -> some View {
+        let nome = conta.catalogo.first { $0.id == id }?.string("name") ?? "Exercício"
+        let como = ComoFazer.todos[id]
+        Text("Como fazer").font(.caption.weight(.semibold)).foregroundStyle(Tema.tintaSuave)
+        Text(nome).font(.headline)
+        if let quadros = como?.media.map({ $0.frames ?? ($0.url.map { [$0] } ?? []) }), !quadros.isEmpty {
+            TimelineView(.periodic(from: .now, by: 1.2)) { contexto in
+                let i = Int(contexto.date.timeIntervalSince1970 / 1.2) % quadros.count
+                AsyncImage(url: URL(string: quadros[i])) { fase in
+                    switch fase {
+                    case .success(let imagem): imagem.resizable().scaledToFit()
+                    case .failure: Label("Sem a imagem agora", systemImage: "wifi.slash").foregroundStyle(Tema.tintaSuave)
+                    default: ProgressView()
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 160, maxHeight: 220)
+                .accessibilityLabel("Demonstração do movimento de \(nome)")
+            }
+        }
+        ForEach(como?.tips ?? [], id: \.self) { dica in
+            Label(dica, systemImage: "checkmark").font(.subheadline)
+        }
+        if let m = como?.media { Text(m.atribuicao ?? m.fonte).font(.caption2).foregroundStyle(Tema.tintaSuave) }
+        NavigationLink { ExercicioView(conta: conta, exercicioID: id) } label: { Text("Abrir o exercício") }
+            .buttonStyle(.glass)
     }
     private func ficha(_ ficha: ReadRow, titulo: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {

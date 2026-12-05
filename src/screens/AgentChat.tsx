@@ -19,12 +19,14 @@ import type { Place } from '../agent/tools';
 import { currentStore } from '../data/store';
 import {
   useCurrentPlan,
+  useExerciseMap,
   useProfile,
   useReturnMode,
   useRoutineItems,
   useRoutines,
   useToday,
 } from '../data/hooks';
+import { howToFor } from '../content/howto';
 import { EXERCISES_BY_ID } from '../engine/exercises';
 import { FOCUS_LABEL, focusesOf, volumeLabel } from '../engine/generator';
 import type { OnboardingParams } from '../engine/types';
@@ -33,6 +35,7 @@ import { accountRpc } from '../sync/client';
 import { useConsent } from '../sync/consent';
 import { useToast } from '../ui/overlays';
 import { Button, Chip, Icon } from '../ui/primitives';
+import { MediaLoop } from './parts/HowToSheet';
 import { GOAL_LABEL, LEVEL_LABEL, SPLIT_LABEL } from './parts/trainingQuestions';
 
 type CardStatus = 'aberta' | 'salva' | 'desfeita' | 'recusada' | 'antiga';
@@ -91,7 +94,7 @@ function categoryOf(r: TurnResult): string {
 }
 
 function resultOf(r: TurnResult): string {
-  if (r.proposals.some((p) => p.kind !== 'lugar')) return 'proposto';
+  if (r.proposals.some((p) => p.kind !== 'lugar' && p.kind !== 'execucao')) return 'proposto';
   if (r.request) return 'nao_consegui';
   if (r.proposals.length) return 'ja_existia';
   return 'conversa';
@@ -573,7 +576,14 @@ export default function AgentChat({
             className="hb-input agent-input"
             aria-label="Seu pedido"
             placeholder={
-              entries.some((e) => e.cards.some((c) => c.status === 'aberta'))
+              entries.some((e) =>
+                e.cards.some(
+                  (c) =>
+                    c.status === 'aberta' &&
+                    c.proposal.kind !== 'lugar' &&
+                    c.proposal.kind !== 'execucao',
+                ),
+              )
                 ? 'Quer ajustar algo na proposta?'
                 : 'Ex.: quero treinar 4 vezes e focar em costas'
             }
@@ -728,6 +738,7 @@ function ProposalCard({
   onOpen: (to: string) => void;
 }) {
   const p = card.proposal;
+  if (p.kind === 'execucao') return <ExecutionCard exerciseId={p.exercise_id} />;
   if (p.kind === 'lugar') {
     const to = ROUTE[p.place];
     return (
@@ -904,5 +915,29 @@ function FichaDiff({
         </li>
       ))}
     </ul>
+  );
+}
+
+/** "Me mostra a execução": the movement and the tips right in the conversation. */
+function ExecutionCard({ exerciseId }: { exerciseId: string }) {
+  const exMap = useExerciseMap();
+  const [failed, setFailed] = useState(false);
+  const h = howToFor(exerciseId);
+  const name = exMap.get(exerciseId)?.name ?? EXERCISES_BY_ID.get(exerciseId)?.name ?? 'Exercício';
+  if (!h) return null;
+  return (
+    <div className="agent-card" data-testid="agent-card" data-kind="execucao">
+      <span className="agent-card-kind">Como fazer</span>
+      <strong className="agent-card-title">{name}</strong>
+      {h.media && !failed ? (
+        <MediaLoop media={h.media} name={name} onFail={() => setFailed(true)} />
+      ) : null}
+      <ul className="howto-list">
+        {h.tips.map((t) => (
+          <li key={t}>{t}</li>
+        ))}
+      </ul>
+      {h.media?.atribuicao ? <small className="t-muted">{h.media.atribuicao}</small> : null}
+    </div>
   );
 }

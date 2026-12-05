@@ -120,7 +120,7 @@ function prefersReducedMotion(): boolean {
 }
 
 /** The movement on a loop: an animated file, or still frames shown in turn. */
-function MediaLoop({
+export function MediaLoop({
   media,
   name,
   onFail,

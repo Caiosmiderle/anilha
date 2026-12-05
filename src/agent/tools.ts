@@ -190,6 +190,12 @@ export const AGENT_TOOLS: AgentTool[] = [
     }),
   },
   {
+    name: 'mostrar_execucao',
+    description:
+      'Mostra no chat as imagens do movimento e as dicas de execução de um exercício do catálogo, quando a pessoa quer ver como se faz.',
+    input_schema: obj({ exercicio_id: EXERCISE_ID }),
+  },
+  {
     name: 'mostrar_onde',
     description:
       'Quando o que a pessoa quer já existe no app e ela mesma faz em poucos toques: mostra onde fica.',

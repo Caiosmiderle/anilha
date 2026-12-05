@@ -97,6 +97,7 @@ export async function applyProposal(
     case 'nova':
       return applyPrepared(newFichaChanges(p.ficha, p.replaces?.id ?? null));
     case 'lugar':
+    case 'execucao':
       return async () => {};
   }
 }

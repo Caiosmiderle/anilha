@@ -310,3 +310,15 @@ describe('agente: só oferece mudanças que podem ser salvas no banco', () => {
     expect(executeTool('propor_plano', invalid, ctx).proposal).toBeNull();
   });
 });
+
+describe('mostrar_execucao', () => {
+  it('mostra imagens e dicas do exercício no chat, sem virar proposta para salvar', () => {
+    const out = executeTool('mostrar_execucao', { exercicio_id: 'face-pull' }, context(mariana));
+    expect(out.proposal).toEqual({ kind: 'execucao', exercise_id: 'face-pull' });
+    expect(out.level).toBe(1);
+    expect(out.result).toContain('Face pull na polia');
+    expect(out.result).toContain('Dicas:');
+    const fora = executeTool('mostrar_execucao', { exercicio_id: 'inventado' }, context(mariana));
+    expect(fora.proposal).toBeNull();
+  });
+});

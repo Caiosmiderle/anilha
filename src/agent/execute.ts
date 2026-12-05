@@ -1,3 +1,4 @@
+import { howToFor } from '../content/howto';
 import { EXERCISES_BY_ID } from '../engine/exercises';
 import { generatePlan, volumeLabel, withSplit, type GeneratedPlan } from '../engine/generator';
 import { weekRisks, weeklyVolume, type Risk, type WeeklyFicha } from '../engine/risks';
@@ -37,7 +38,8 @@ export type Proposal =
       volume: VolumeChange[];
       risks: Risk[];
     }
-  | { kind: 'lugar'; place: Place; text: string };
+  | { kind: 'lugar'; place: Place; text: string }
+  | { kind: 'execucao'; exercise_id: string };
 
 export interface ToolOutcome {
   /** What goes back to the model, in words. */
@@ -74,6 +76,19 @@ export function executeTool(
       return {
         result: `O app mostra à pessoa um atalho para: ${PLACES[place]}`,
         proposal: { kind: 'lugar', place, text: String(input.explicacao ?? '') },
+        level: 1,
+      };
+    }
+    case 'mostrar_execucao': {
+      const id = String(input.exercicio_id);
+      const e = EXERCISES_BY_ID.get(id);
+      if (!e) return failed(`Não foi: exercício ${id} fora do catálogo.`);
+      const h = howToFor(id);
+      return {
+        result: h
+          ? `O app mostra à pessoa as imagens e as dicas de ${e.name}. Dicas: ${h.tips.join(' ')}`
+          : `${e.name} ainda não tem imagem nem dicas no app. Explique a execução em poucas frases.`,
+        proposal: h ? { kind: 'execucao', exercise_id: id } : null,
         level: 1,
       };
     }

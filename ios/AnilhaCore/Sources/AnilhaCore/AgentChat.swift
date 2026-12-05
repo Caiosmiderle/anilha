@@ -100,6 +100,11 @@ public enum AgentChat {
         case "mostrar_onde":
             guard let text = places.string(i.string("lugar") ?? "") else { return outcome("Lugar desconhecido: \(i.string("lugar") ?? "undefined").") }
             return outcome("O app mostra à pessoa um atalho para: \(text) No iPhone, algumas funções ainda precisam do site.", proposal: ReadRow(fields: ["kind": .string("lugar"), "place": i.fields["lugar"] ?? .null, "text": .string(text)]), level: 1)
+        case "mostrar_execucao":
+            let id = i.string("exercicio_id") ?? "undefined"
+            guard catalog.contains(where: { $0.id == id }) else { return outcome("Não foi: exercício \(id) fora do catálogo.") }
+            return outcome("O app mostra à pessoa as imagens e as dicas de \(name(id, catalog)).",
+                           proposal: ReadRow(fields: ["kind": .string("execucao"), "exercise_id": .string(id)]), level: 1)
         case "nao_consigo": return outcome("Este pedido ainda não pode ser atendido no iPhone. Não foi enviado à equipe. Use Fale com o Anilha no site.", proposal: ReadRow(fields: ["kind": .string("site"), "path": .string("/mensagens"), "text": .string("Para enviar este pedido à equipe, abra Fale com o Anilha no site.")]), level: 3)
         default: return outcome("Ferramenta desconhecida: \(tool).")
         }
