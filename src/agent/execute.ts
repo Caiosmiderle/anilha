@@ -1,4 +1,3 @@
-import { howToFor } from '../content/howto';
 import { EXERCISES_BY_ID } from '../engine/exercises';
 import { generatePlan, volumeLabel, withSplit, type GeneratedPlan } from '../engine/generator';
 import { weekRisks, weeklyVolume, type Risk, type WeeklyFicha } from '../engine/risks';
@@ -80,15 +79,13 @@ export function executeTool(
       };
     }
     case 'mostrar_execucao': {
+      // Pure on purpose (the local server loads this file): the card looks up images and tips.
       const id = String(input.exercicio_id);
       const e = EXERCISES_BY_ID.get(id);
       if (!e) return failed(`Não foi: exercício ${id} fora do catálogo.`);
-      const h = howToFor(id);
       return {
-        result: h
-          ? `O app mostra à pessoa as imagens e as dicas de ${e.name}. Dicas: ${h.tips.join(' ')}`
-          : `${e.name} ainda não tem imagem nem dicas no app. Explique a execução em poucas frases.`,
-        proposal: h ? { kind: 'execucao', exercise_id: id } : null,
+        result: `O app mostra à pessoa as imagens e as dicas de ${e.name}.`,
+        proposal: { kind: 'execucao', exercise_id: id },
         level: 1,
       };
     }

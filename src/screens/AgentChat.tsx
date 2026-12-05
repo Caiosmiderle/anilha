@@ -26,7 +26,7 @@ import {
   useRoutines,
   useToday,
 } from '../data/hooks';
-import { howToFor } from '../content/howto';
+import { howToFor, youtubeSearchUrl } from '../content/howto';
 import { EXERCISES_BY_ID } from '../engine/exercises';
 import { FOCUS_LABEL, focusesOf, volumeLabel } from '../engine/generator';
 import type { OnboardingParams } from '../engine/types';
@@ -924,20 +924,25 @@ function ExecutionCard({ exerciseId }: { exerciseId: string }) {
   const [failed, setFailed] = useState(false);
   const h = howToFor(exerciseId);
   const name = exMap.get(exerciseId)?.name ?? EXERCISES_BY_ID.get(exerciseId)?.name ?? 'Exercício';
-  if (!h) return null;
   return (
     <div className="agent-card" data-testid="agent-card" data-kind="execucao">
       <span className="agent-card-kind">Como fazer</span>
       <strong className="agent-card-title">{name}</strong>
-      {h.media && !failed ? (
+      {h?.media && !failed ? (
         <MediaLoop media={h.media} name={name} onFail={() => setFailed(true)} />
+      ) : (
+        <a className="hb-btn-link" href={youtubeSearchUrl(name)} target="_blank" rel="noreferrer">
+          Buscar no YouTube
+        </a>
+      )}
+      {h ? (
+        <ul className="howto-list">
+          {h.tips.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
       ) : null}
-      <ul className="howto-list">
-        {h.tips.map((t) => (
-          <li key={t}>{t}</li>
-        ))}
-      </ul>
-      {h.media?.atribuicao ? <small className="t-muted">{h.media.atribuicao}</small> : null}
+      {h?.media?.atribuicao ? <small className="t-muted">{h.media.atribuicao}</small> : null}
     </div>
   );
 }

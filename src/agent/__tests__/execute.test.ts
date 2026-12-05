@@ -317,7 +317,6 @@ describe('mostrar_execucao', () => {
     expect(out.proposal).toEqual({ kind: 'execucao', exercise_id: 'face-pull' });
     expect(out.level).toBe(1);
     expect(out.result).toContain('Face pull na polia');
-    expect(out.result).toContain('Dicas:');
     const fora = executeTool('mostrar_execucao', { exercicio_id: 'inventado' }, context(mariana));
     expect(fora.proposal).toBeNull();
   });
