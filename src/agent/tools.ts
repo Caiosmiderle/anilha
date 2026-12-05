@@ -95,6 +95,11 @@ export const AGENT_TOOLS: AgentTool[] = [
         type: 'integer',
         description: 'Tempo por treino, em minutos inteiros positivos. null se não muda.',
       }),
+      forcar_dias: orNull({
+        type: 'boolean',
+        description:
+          'true quando a pessoa insiste no número de dias (o gerador costuma sugerir menos para descansar, e as fichas passam a revezar). null mantém a escolha atual.',
+      }),
       motivo: { type: 'string', description: 'O que a pessoa pediu, numa frase.' },
     }),
   },

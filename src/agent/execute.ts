@@ -199,6 +199,7 @@ function proposePlan(i: Record<string, unknown>, c: AgentContext): ToolOutcome {
   if (typeof i.objetivo === 'string') draft.goal = i.objetivo as OnboardingParams['goal'];
   if (typeof i.nivel === 'string') draft.level = i.nivel as OnboardingParams['level'];
   if (typeof i.minutos === 'number') draft.minutes = i.minutos;
+  if (typeof i.forcar_dias === 'boolean') draft.force_gym_days = i.forcar_dias;
   // The split the way the screens choose it: the person's own, or the one that fits.
   const picked =
     !!c.params.split_style || typeof i.divisao === 'string' || typeof i.fichas === 'number';
@@ -212,6 +213,10 @@ function proposePlan(i: Record<string, unknown>, c: AgentContext): ToolOutcome {
     result: [
       SAVED,
       `Dias de academia por semana: ${plan.gym_per_week}.`,
+      // Fewer days than asked: say it, so the assistant can offer to keep the person's number.
+      plan.gym_per_week < p.gym_days && !p.force_gym_days
+        ? `A pessoa pediu ${p.gym_days} dias e o gerador sugeriu ${plan.gym_per_week} para descansar; com mais fichas que dias, elas revezam e cada uma cai menos de uma vez por semana. Se ela quiser os ${p.gym_days} dias, chame de novo com forcar_dias true.`
+        : '',
       `Fichas: ${plan.routines.map((r) => r.name).join(', ')}.`,
       volumeText(volume),
       plan.reasons.length

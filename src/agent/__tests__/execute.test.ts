@@ -322,3 +322,38 @@ describe('mostrar_execucao', () => {
     expect(fora.proposal).toBeNull();
   });
 });
+
+describe('propor_plano com o número de dias da pessoa', () => {
+  const pedido = {
+    foco: ['pernas'],
+    dias_academia: 5,
+    divisao: null,
+    fichas: 5,
+    objetivo: null,
+    nivel: null,
+    minutos: null,
+    motivo: 'ABCDE com foco em anterior, posterior e glúteos',
+  };
+  const ctx = () => context({ ...mariana, returning: false, run_days: 0 });
+
+  it('quando o gerador sugere menos dias, o Waltér fica sabendo e pode oferecer manter', () => {
+    const out = executeTool('propor_plano', { ...pedido, forcar_dias: null }, ctx());
+    const plan = (out.proposal as { plan: { gym_per_week: number } }).plan;
+    expect(plan.gym_per_week).toBe(4);
+    expect(out.result).toContain('A pessoa pediu 5 dias e o gerador sugeriu 4');
+  });
+
+  it('com forcar_dias, os 5 dias ficam e cada ficha, glúteos inclusive, cai na semana', () => {
+    const out = executeTool('propor_plano', { ...pedido, forcar_dias: true }, ctx());
+    const p = out.proposal as {
+      after: { force_gym_days: boolean };
+      plan: { gym_per_week: number; days: { kind: string; split_key: string | null }[] };
+    };
+    expect(p.after.force_gym_days).toBe(true);
+    expect(p.plan.gym_per_week).toBe(5);
+    expect(p.plan.days.filter((d) => d.kind === 'gym').map((d) => d.split_key)).toContain(
+      'gluteos',
+    );
+    expect(out.result).not.toContain('gerador sugeriu');
+  });
+});
