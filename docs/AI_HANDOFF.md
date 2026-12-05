@@ -4,6 +4,8 @@
 
 - Branch `claude/ios-0.24`, a pedido do Caio: junta `claude/ios-live-activity` (até b7eb20f), `claude/missao` (4f39192: músculos, troca padrão, suplementos) e `claude/progressao-backlog` (c4992c6: progressão em degraus, ritmo próprio, destaque da semana). Nada na `main`.
 - Conflitos só neste arquivo e no `MARKETING_VERSION` (0.24.0). Artefatos do iOS gerados de novo sem diferença; typecheck, lint, 1114 testes unitários e os E2E de destaque e troca padrão passam no Windows.
+- **Verde no build 65** (run 47219007053, Mac ARM), Release `ios-build-65`. Antes: o 61 quebrou no teste do Ignorar (vetores com a regra antiga, corrigidos em 9996ea1); o 62 foi cancelado pela fila; o 63 não achou Mac ARM; o 64 (Intel) passou nos testes Swift e caiu só no `review.spec.ts:57` por tempo.
+- **`main` em `9996ea1` desde 04/12/2026**, avançada sem merge pela sessão "App de gestão de treinos" com o OK do Caio; a Vercel publicou. As funções `analise-treino`, `revisao-ficha` e `troca-crunning` foram republicadas por ela com o catálogo de 165; a migração `agent_knowledge` já estava aplicada.
 - Primeiro CI (run 46565058153) quebrou na compilação dos testes: `MuscleCoverageTests` e `SwapPrefsTests` construíam `MuscleCoverage.Share` e `SwapPrefs.Habit`, cujo init memberwise é interno. Corrigido com `@testable import AnilhaCore`, como no `TrainingTests`.
 
 ## iPhone 0.23.1: aquecimento, Série feita e lembretes, Claude, 01/12/2026

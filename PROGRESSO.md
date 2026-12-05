@@ -1,14 +1,13 @@
 # Progresso da missão: terminar o Anilha
 
-Mantido pelo Claude, atualizado a cada item. Última atualização: 01/12/2026 (iPhone 0.23.0: Live Activity, lembretes locais e voltar exercício, na branch `claude/ios-live-activity`).
+Mantido pelo Claude, atualizado a cada item. Última atualização: 04/12/2026 (iPhone 0.24.0, build única das três sessões, e `main` avançada até ela).
 
 ## O que está no ar
 
 | App | Versão | Onde |
 | --- | --- | --- |
-| Anilha, site | `main` em 13/11 | https://anilha-eight.vercel.app (Vercel publica a cada push na `main`) |
-| Anilha, iPhone (branch, a instalar) | 0.23.0, build 56 | Release `ios-build-56` do GitHub (commit `321464c`), branch `claude/ios-live-activity` (fora da `main` até o seu OK). Cópias em `C:\Users\caiog\crunning-artifacts\anilha-ipa\Anilha-0.23.0-build56.ipa` (com a Live Activity; versão, build, extensão e `NSSupportsLiveActivities` conferidos) e `Anilha-0.23.0-build56-sem-extensao.ipa` (para o caso de a conta gratuita bater no limite de 3 apps) |
-| Anilha, iPhone | 0.20.0, build 47 | Release `ios-build-47` do GitHub; cópia em `C:\Users\caiog\crunning-artifacts\anilha-ipa\Anilha-0.20.0-build47.ipa` (versão e esquema `anilha://` conferidos no Info.plist). Falta instalar (você) |
+| Anilha, site | `main` em `9996ea1` desde 04/12 | https://anilha-eight.vercel.app (Vercel publica a cada push na `main`; a `main` foi avançada sem merge até a `claude/ios-0.24`) |
+| Anilha, iPhone | 0.24.0, build 65 | Release `ios-build-65` do GitHub (commit `9996ea1`, o mesmo da `main`): `Anilha.ipa` (com a Live Activity) e `Anilha-sem-extensao.ipa` (para o limite de 3 apps da conta gratuita). Junta Live Activity e lembretes, progressão em degraus e destaque da semana, músculos da ficha, troca padrão e suplementos. Falta instalar (você) |
 | Funções do Anilha | `analise-treino` v3, `revisao-ficha` v1, `troca-crunning` v4 (publicada pelo painel, idêntica ao repositório), `agente` (sem mudança) | Supabase, projeto `ssuuvzgqtobnfvobvjcu` |
 | Banco do Anilha | migração 24 (`crunning_exchange` com corridas planejadas e detalhe da força) | Supabase |
 | CRUNNING | 0.22.0, build 59 (`5724738`) | `C:\Users\caiog\crunning-artifacts\ipa\CRUNNING-build-59.ipa`. Falta instalar (você) |
