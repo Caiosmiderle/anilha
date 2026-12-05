@@ -7,3 +7,7 @@ verify_jwt = true
 
 [functions.revisao-ficha]
 verify_jwt = true
+
+# The assistant checks the login itself (agent_begin_turn with the caller's token).
+[functions.agente]
+verify_jwt = false
