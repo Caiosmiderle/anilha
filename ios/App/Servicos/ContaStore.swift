@@ -667,7 +667,7 @@ final class ContaStore {
         guard let owner = dono, let cliente, let cache, !limpezaPendente, chatStage == nil, !chatFull else { return }
         guard online else { chatError = "Sem internet. Sua conversa continua neste iPhone. Conecte para enviar."; return }
         let text = ask.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, text.utf16.count <= 2000 else { return }
+        guard !text.isEmpty, text.utf16.count <= 4000 else { return }
         let epoch = geracao, turn = chatEpoch
         chatStage = "Lendo seu pedido"; chatError = nil
         defer { if chatEpoch == turn { chatStage = nil } }

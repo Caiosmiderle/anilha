@@ -73,9 +73,9 @@ struct ChatWalterView: View {
                         .overlay(RoundedRectangle(cornerRadius: 22).stroke(Tema.linha))
                         .accessibilityLabel("Pedido para o Waltér")
                         .onChange(of: draft) { _, value in
-                            if value.utf16.count > 2000 {
-                                var limited = String(value.prefix(2000))
-                                while limited.utf16.count > 2000 { limited.removeLast() }
+                            if value.utf16.count > 4000 {
+                                var limited = String(value.prefix(4000))
+                                while limited.utf16.count > 4000 { limited.removeLast() }
                                 draft = limited
                             }
                         }

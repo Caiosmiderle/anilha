@@ -578,7 +578,7 @@ export default function AgentChat({
                 : 'Ex.: quero treinar 4 vezes e focar em costas'
             }
             rows={1}
-            maxLength={500}
+            maxLength={4000}
             value={draft}
             onChange={(ev) => {
               setDraft(ev.target.value);
