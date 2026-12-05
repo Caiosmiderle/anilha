@@ -1,5 +1,19 @@
 # Registro entre Codex e Claude
 
+## Pedidos do Waltér: importar plano, peito inferior, treino de X minutos, execução no chat, ficha nova no iPhone e dias forçados, Claude, 04/12/2026
+
+- Origem: pedidos registrados pelo Waltér (`agent_requests`), lidos com o OK do Caio. O único de fora (28/11) pedia para importar um plano escrito de 4 dias; o resto, do Caio.
+- Pedido guardado: migração 26 (aplicada em produção) sobe `agent_requests.pedido` de 300 para 4000 caracteres; a caixa do chat ia até 500 no site e 2000 no iPhone, agora 4000 nos dois. Teste `tests/db/agent_requests.test.ts`. **Para a revisão jurídica**: o pedido guarda mais texto da pessoa.
+- Importar plano: `nova_ficha` aceita `descanso_segundos` e `aquecimento` (null usa o padrão); prompt manda uma ficha por treino sem ajustar nada.
+- Peito inferior: 5 exercícios (170 no catálogo). Crossover de cima para baixo sem imagem livre (Buscar no YouTube); paralelas com o tronco à frente reaproveita a imagem das paralelas; gravitron por repetições (a carga dele é ajuda). Imagens pela `importar-midia` de uso único, desligada de novo.
+- Treino de X minutos: prompt com a tabela de `exercisesForMinutes` (gerada da função), nova_ficha e nunca propor_plano; catálogo do prompt com os músculos principais; perguntado sobre um músculo, lista todas as opções.
+- Execução no chat: ferramenta `mostrar_execucao` (site e iPhone), cartão com imagens, dicas e atribuição. O motor (`execute.ts`) não importa `howto.json`: o servidor local do CI não abria o JSON.
+- Ficha nova no iPhone: `AgentChat.newFicha` e `newFichaChanges` em Swift, cache `guardarPropostaNova` e `decidirChat` para `kind: nova`; 5 vetores de paridade novos (30 no total). O resumo das fichas para o modelo passou a ter descanso e aquecimento nos dois lados.
+- Dias forçados: `propor_plano.forcar_dias` vira `force_gym_days`; o resultado avisa quando o gerador sugeriu menos dias.
+- Publicado: `main` em 38b6a2b (site); funções `agente`, `analise-treino`, `revisao-ficha` e `troca-crunning` pela CLI 3.4.0 (a 3.5.0 é bloqueada pelo Controle de Aplicativo do Windows). `supabase/config.toml` agora registra `agente` com `verify_jwt = false`.
+- Instável: `troca-padrao.spec.ts` falhou uma vez rodando junto com outros e passou sozinho.
+- Revisão pelo Codex: **PENDENTE**. Não testado com conta real nem com o modelo.
+
 ## iPhone 0.24.0: build única das três sessões, Claude, 02/12/2026
 
 - Branch `claude/ios-0.24`, a pedido do Caio: junta `claude/ios-live-activity` (até b7eb20f), `claude/missao` (4f39192: músculos, troca padrão, suplementos) e `claude/progressao-backlog` (c4992c6: progressão em degraus, ritmo próprio, destaque da semana). Nada na `main`.
