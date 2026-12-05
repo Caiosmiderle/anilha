@@ -10610,6 +10610,695 @@
         "proposal": null,
         "level": 1
       }
+    },
+    {
+      "name": "nova-extra",
+      "tool": "nova_ficha",
+      "input": {
+        "nome": "Braços extra",
+        "exercicios": [
+          {
+            "exercicio_id": "rosca-direta",
+            "series": 3,
+            "repeticoes_min": 10,
+            "repeticoes_max": 12,
+            "descanso_segundos": null,
+            "aquecimento": null
+          }
+        ],
+        "substitui_ficha_id": null,
+        "motivo": "teste"
+      },
+      "context": {
+        "params": {
+          "first_name": "Rafa",
+          "goal": "hipertrofia",
+          "level": "intermediario",
+          "gym_days": 3,
+          "minutes": 45,
+          "focus": [
+            "pernas",
+            "abdomen"
+          ],
+          "gender": "feminino",
+          "age_range": "30-39",
+          "spare_joints": [
+            "joelho"
+          ],
+          "equipment": [
+            "barra",
+            "halteres",
+            "polia",
+            "maquina"
+          ],
+          "returning": false,
+          "run_days": 0,
+          "force_gym_days": false,
+          "time": "18:00",
+          "split_style": "grupos",
+          "fichas": 4
+        },
+        "fichas": [
+          {
+            "id": "a",
+            "name": "Peito",
+            "per_week": 1.5,
+            "items": [
+              {
+                "exercise_id": "supino-reto-barra",
+                "sets": 3,
+                "target_min": 8,
+                "target_max": 12,
+                "rest_sec": 90
+              },
+              {
+                "exercise_id": "triceps-corda",
+                "sets": 3,
+                "target_min": 10,
+                "target_max": 15,
+                "rest_sec": 60
+              }
+            ]
+          },
+          {
+            "id": "b",
+            "name": "Perna",
+            "per_week": 1.5,
+            "items": [
+              {
+                "exercise_id": "agachamento-livre",
+                "sets": 6,
+                "target_min": 8,
+                "target_max": 12,
+                "rest_sec": 120
+              }
+            ]
+          },
+          {
+            "id": "own",
+            "name": "Extra",
+            "per_week": 0,
+            "items": [
+              {
+                "exercise_id": "rosca-direta",
+                "sets": 3,
+                "target_min": 10,
+                "target_max": 15,
+                "rest_sec": 90
+              }
+            ]
+          }
+        ],
+        "volume": {
+          "peito": 4.5,
+          "triceps": 4.5,
+          "quadriceps": 9,
+          "biceps": 0
+        },
+        "health": false,
+        "returnMode": false
+      },
+      "expected": {
+        "result": "Proposta montada, ainda não salva: a pessoa revisa no cartão e toca em Salvar.\nBraços extra: Rosca direta com barra 3x10-12, descanso 90 s.\nEntra como uma ficha a mais.\nO volume da semana não muda.\nAvisos: nenhum.",
+        "proposal": {
+          "kind": "nova",
+          "ficha": {
+            "id": "nova",
+            "name": "Braços extra",
+            "items": [
+              {
+                "exercise_id": "rosca-direta",
+                "sets": 3,
+                "target_min": 10,
+                "target_max": 12,
+                "rest_sec": 90
+              }
+            ],
+            "per_week": 0
+          },
+          "replaces": null,
+          "volume": [],
+          "risks": []
+        },
+        "level": 2
+      }
+    },
+    {
+      "name": "nova-substitui",
+      "tool": "nova_ficha",
+      "input": {
+        "nome": "Peito novo",
+        "exercicios": [
+          {
+            "exercicio_id": "supino-reto-halteres",
+            "series": 5,
+            "repeticoes_min": 8,
+            "repeticoes_max": 12,
+            "descanso_segundos": null,
+            "aquecimento": null
+          },
+          {
+            "exercicio_id": "crossover",
+            "series": 4,
+            "repeticoes_min": 12,
+            "repeticoes_max": 15,
+            "descanso_segundos": 60,
+            "aquecimento": 0
+          }
+        ],
+        "substitui_ficha_id": "a",
+        "motivo": "teste"
+      },
+      "context": {
+        "params": {
+          "first_name": "Rafa",
+          "goal": "hipertrofia",
+          "level": "intermediario",
+          "gym_days": 3,
+          "minutes": 45,
+          "focus": [
+            "pernas",
+            "abdomen"
+          ],
+          "gender": "feminino",
+          "age_range": "30-39",
+          "spare_joints": [
+            "joelho"
+          ],
+          "equipment": [
+            "barra",
+            "halteres",
+            "polia",
+            "maquina"
+          ],
+          "returning": false,
+          "run_days": 0,
+          "force_gym_days": false,
+          "time": "18:00",
+          "split_style": "grupos",
+          "fichas": 4
+        },
+        "fichas": [
+          {
+            "id": "a",
+            "name": "Peito",
+            "per_week": 1.5,
+            "items": [
+              {
+                "exercise_id": "supino-reto-barra",
+                "sets": 3,
+                "target_min": 8,
+                "target_max": 12,
+                "rest_sec": 90
+              },
+              {
+                "exercise_id": "triceps-corda",
+                "sets": 3,
+                "target_min": 10,
+                "target_max": 15,
+                "rest_sec": 60
+              }
+            ]
+          },
+          {
+            "id": "b",
+            "name": "Perna",
+            "per_week": 1.5,
+            "items": [
+              {
+                "exercise_id": "agachamento-livre",
+                "sets": 6,
+                "target_min": 8,
+                "target_max": 12,
+                "rest_sec": 120
+              }
+            ]
+          },
+          {
+            "id": "own",
+            "name": "Extra",
+            "per_week": 0,
+            "items": [
+              {
+                "exercise_id": "rosca-direta",
+                "sets": 3,
+                "target_min": 10,
+                "target_max": 15,
+                "rest_sec": 90
+              }
+            ]
+          }
+        ],
+        "volume": {
+          "peito": 4.5,
+          "triceps": 4.5,
+          "quadriceps": 9,
+          "biceps": 0
+        },
+        "health": false,
+        "returnMode": false
+      },
+      "expected": {
+        "result": "Proposta montada, ainda não salva: a pessoa revisa no cartão e toca em Salvar.\nPeito novo: Supino reto com halteres 5x8-12, descanso 120 s; Crossover na polia 4x12-15, descanso 60 s.\nEntra no lugar de Peito.\nSéries por semana que mudam: Peito 4.5 para 13.5, Tríceps 4.5 para 0.\nAvisos (explique cada um e deixe a pessoa decidir):\n- Tríceps: 0 séries por semana, abaixo até do que costuma manter o músculo. Com tão pouco, ele pode diminuir. Fonte: Manter custa bem menos que ganhar, desde que a carga continue boa (Bickel, Cross e Bamman, 2011; Spiering e colegas, 2021); depois dos 60 é preciso mais.",
+        "proposal": {
+          "kind": "nova",
+          "ficha": {
+            "id": "nova",
+            "name": "Peito novo",
+            "items": [
+              {
+                "exercise_id": "supino-reto-halteres",
+                "sets": 5,
+                "target_min": 8,
+                "target_max": 12,
+                "rest_sec": 120
+              },
+              {
+                "exercise_id": "crossover",
+                "sets": 4,
+                "target_min": 12,
+                "target_max": 15,
+                "rest_sec": 60,
+                "warmup_sets": 0
+              }
+            ],
+            "per_week": 1.5
+          },
+          "replaces": {
+            "id": "a",
+            "name": "Peito",
+            "per_week": 1.5,
+            "items": [
+              {
+                "exercise_id": "supino-reto-barra",
+                "sets": 3,
+                "target_min": 8,
+                "target_max": 12,
+                "rest_sec": 90
+              },
+              {
+                "exercise_id": "triceps-corda",
+                "sets": 3,
+                "target_min": 10,
+                "target_max": 15,
+                "rest_sec": 60
+              }
+            ]
+          },
+          "volume": [
+            {
+              "group": "peito",
+              "before": 4.5,
+              "after": 13.5
+            },
+            {
+              "group": "triceps",
+              "before": 4.5,
+              "after": 0
+            }
+          ],
+          "risks": [
+            {
+              "text": "Tríceps: 0 séries por semana, abaixo até do que costuma manter o músculo. Com tão pouco, ele pode diminuir.",
+              "source": "Manter custa bem menos que ganhar, desde que a carga continue boa (Bickel, Cross e Bamman, 2011; Spiering e colegas, 2021); depois dos 60 é preciso mais."
+            }
+          ]
+        },
+        "level": 2
+      }
+    },
+    {
+      "name": "nova-importada",
+      "tool": "nova_ficha",
+      "input": {
+        "nome": "Treino A - Superior",
+        "exercicios": [
+          {
+            "exercicio_id": "remada-unilateral",
+            "series": 3,
+            "repeticoes_min": 8,
+            "repeticoes_max": 10,
+            "descanso_segundos": 120,
+            "aquecimento": 2
+          },
+          {
+            "exercicio_id": "supino-inclinado-halteres",
+            "series": 3,
+            "repeticoes_min": 8,
+            "repeticoes_max": 10,
+            "descanso_segundos": 120,
+            "aquecimento": 1
+          }
+        ],
+        "substitui_ficha_id": null,
+        "motivo": "teste"
+      },
+      "context": {
+        "params": {
+          "first_name": "Rafa",
+          "goal": "hipertrofia",
+          "level": "intermediario",
+          "gym_days": 3,
+          "minutes": 45,
+          "focus": [
+            "pernas",
+            "abdomen"
+          ],
+          "gender": "feminino",
+          "age_range": "30-39",
+          "spare_joints": [
+            "joelho"
+          ],
+          "equipment": [
+            "barra",
+            "halteres",
+            "polia",
+            "maquina"
+          ],
+          "returning": false,
+          "run_days": 0,
+          "force_gym_days": false,
+          "time": "18:00",
+          "split_style": "grupos",
+          "fichas": 4
+        },
+        "fichas": [
+          {
+            "id": "a",
+            "name": "Peito",
+            "per_week": 1.5,
+            "items": [
+              {
+                "exercise_id": "supino-reto-barra",
+                "sets": 3,
+                "target_min": 8,
+                "target_max": 12,
+                "rest_sec": 90
+              },
+              {
+                "exercise_id": "triceps-corda",
+                "sets": 3,
+                "target_min": 10,
+                "target_max": 15,
+                "rest_sec": 60
+              }
+            ]
+          },
+          {
+            "id": "b",
+            "name": "Perna",
+            "per_week": 1.5,
+            "items": [
+              {
+                "exercise_id": "agachamento-livre",
+                "sets": 6,
+                "target_min": 8,
+                "target_max": 12,
+                "rest_sec": 120
+              }
+            ]
+          },
+          {
+            "id": "own",
+            "name": "Extra",
+            "per_week": 0,
+            "items": [
+              {
+                "exercise_id": "rosca-direta",
+                "sets": 3,
+                "target_min": 10,
+                "target_max": 15,
+                "rest_sec": 90
+              }
+            ]
+          }
+        ],
+        "volume": {
+          "peito": 4.5,
+          "triceps": 4.5,
+          "quadriceps": 9,
+          "biceps": 0
+        },
+        "health": false,
+        "returnMode": false
+      },
+      "expected": {
+        "result": "Proposta montada, ainda não salva: a pessoa revisa no cartão e toca em Salvar.\nTreino A - Superior: Remada unilateral com halter 2 aquecimento + 3x8-10, descanso 120 s; Supino inclinado com halteres 1 aquecimento + 3x8-10, descanso 120 s.\nEntra como uma ficha a mais.\nO volume da semana não muda.\nAvisos: nenhum.",
+        "proposal": {
+          "kind": "nova",
+          "ficha": {
+            "id": "nova",
+            "name": "Treino A - Superior",
+            "items": [
+              {
+                "exercise_id": "remada-unilateral",
+                "sets": 3,
+                "target_min": 8,
+                "target_max": 10,
+                "rest_sec": 120,
+                "warmup_sets": 2
+              },
+              {
+                "exercise_id": "supino-inclinado-halteres",
+                "sets": 3,
+                "target_min": 8,
+                "target_max": 10,
+                "rest_sec": 120,
+                "warmup_sets": 1
+              }
+            ],
+            "per_week": 0
+          },
+          "replaces": null,
+          "volume": [],
+          "risks": []
+        },
+        "level": 2
+      }
+    },
+    {
+      "name": "nova-aquecimento-invalido",
+      "tool": "nova_ficha",
+      "input": {
+        "nome": "X",
+        "exercicios": [
+          {
+            "exercicio_id": "rosca-direta",
+            "series": 3,
+            "repeticoes_min": 10,
+            "repeticoes_max": 12,
+            "descanso_segundos": null,
+            "aquecimento": 9
+          }
+        ],
+        "substitui_ficha_id": null,
+        "motivo": "teste"
+      },
+      "context": {
+        "params": {
+          "first_name": "Rafa",
+          "goal": "hipertrofia",
+          "level": "intermediario",
+          "gym_days": 3,
+          "minutes": 45,
+          "focus": [
+            "pernas",
+            "abdomen"
+          ],
+          "gender": "feminino",
+          "age_range": "30-39",
+          "spare_joints": [
+            "joelho"
+          ],
+          "equipment": [
+            "barra",
+            "halteres",
+            "polia",
+            "maquina"
+          ],
+          "returning": false,
+          "run_days": 0,
+          "force_gym_days": false,
+          "time": "18:00",
+          "split_style": "grupos",
+          "fichas": 4
+        },
+        "fichas": [
+          {
+            "id": "a",
+            "name": "Peito",
+            "per_week": 1.5,
+            "items": [
+              {
+                "exercise_id": "supino-reto-barra",
+                "sets": 3,
+                "target_min": 8,
+                "target_max": 12,
+                "rest_sec": 90
+              },
+              {
+                "exercise_id": "triceps-corda",
+                "sets": 3,
+                "target_min": 10,
+                "target_max": 15,
+                "rest_sec": 60
+              }
+            ]
+          },
+          {
+            "id": "b",
+            "name": "Perna",
+            "per_week": 1.5,
+            "items": [
+              {
+                "exercise_id": "agachamento-livre",
+                "sets": 6,
+                "target_min": 8,
+                "target_max": 12,
+                "rest_sec": 120
+              }
+            ]
+          },
+          {
+            "id": "own",
+            "name": "Extra",
+            "per_week": 0,
+            "items": [
+              {
+                "exercise_id": "rosca-direta",
+                "sets": 3,
+                "target_min": 10,
+                "target_max": 15,
+                "rest_sec": 90
+              }
+            ]
+          }
+        ],
+        "volume": {
+          "peito": 4.5,
+          "triceps": 4.5,
+          "quadriceps": 9,
+          "biceps": 0
+        },
+        "health": false,
+        "returnMode": false
+      },
+      "expected": {
+        "result": "Não foi: O aquecimento precisa ser um número inteiro de 0 a 5 séries.",
+        "proposal": null,
+        "level": 0
+      }
+    },
+    {
+      "name": "nova-sem-nome",
+      "tool": "nova_ficha",
+      "input": {
+        "nome": "  ",
+        "exercicios": [
+          {
+            "exercicio_id": "rosca-direta",
+            "series": 3,
+            "repeticoes_min": 10,
+            "repeticoes_max": 12
+          }
+        ],
+        "substitui_ficha_id": null,
+        "motivo": "teste"
+      },
+      "context": {
+        "params": {
+          "first_name": "Rafa",
+          "goal": "hipertrofia",
+          "level": "intermediario",
+          "gym_days": 3,
+          "minutes": 45,
+          "focus": [
+            "pernas",
+            "abdomen"
+          ],
+          "gender": "feminino",
+          "age_range": "30-39",
+          "spare_joints": [
+            "joelho"
+          ],
+          "equipment": [
+            "barra",
+            "halteres",
+            "polia",
+            "maquina"
+          ],
+          "returning": false,
+          "run_days": 0,
+          "force_gym_days": false,
+          "time": "18:00",
+          "split_style": "grupos",
+          "fichas": 4
+        },
+        "fichas": [
+          {
+            "id": "a",
+            "name": "Peito",
+            "per_week": 1.5,
+            "items": [
+              {
+                "exercise_id": "supino-reto-barra",
+                "sets": 3,
+                "target_min": 8,
+                "target_max": 12,
+                "rest_sec": 90
+              },
+              {
+                "exercise_id": "triceps-corda",
+                "sets": 3,
+                "target_min": 10,
+                "target_max": 15,
+                "rest_sec": 60
+              }
+            ]
+          },
+          {
+            "id": "b",
+            "name": "Perna",
+            "per_week": 1.5,
+            "items": [
+              {
+                "exercise_id": "agachamento-livre",
+                "sets": 6,
+                "target_min": 8,
+                "target_max": 12,
+                "rest_sec": 120
+              }
+            ]
+          },
+          {
+            "id": "own",
+            "name": "Extra",
+            "per_week": 0,
+            "items": [
+              {
+                "exercise_id": "rosca-direta",
+                "sets": 3,
+                "target_min": 10,
+                "target_max": 15,
+                "rest_sec": 90
+              }
+            ]
+          }
+        ],
+        "volume": {
+          "peito": 4.5,
+          "triceps": 4.5,
+          "quadriceps": 9,
+          "biceps": 0
+        },
+        "health": false,
+        "returnMode": false
+      },
+      "expected": {
+        "result": "Não foi: o nome da ficha precisa ter de 1 a 80 caracteres.",
+        "proposal": null,
+        "level": 0
+      }
     }
   ],
   "applications": [

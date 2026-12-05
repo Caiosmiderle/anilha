@@ -20,7 +20,7 @@ struct ChatWalterView: View {
                         Text("Seu parceiro de treino. O que você quer mudar? Revise a proposta antes de salvar.")
                             .font(.body).foregroundStyle(Tema.tinta)
                         if !demonstracao {
-                            Text("O Waltér recebe seu perfil de treino, fichas e volume semanal. Articulações a poupar só vão com sua permissão de saúde. Nada muda sem Salvar. Plano novo fica em Plano > Plano novo; criar ficha ainda é pelo site. A conversa fica neste aparelho até você limpar ou fechar o app, com o mesmo limite diário do site.")
+                            Text("O Waltér recebe seu perfil de treino, fichas e volume semanal. Articulações a poupar só vão com sua permissão de saúde. Nada muda sem Salvar. Plano novo fica em Plano > Plano novo. A conversa fica neste aparelho até você limpar ou fechar o app, com o mesmo limite diário do site.")
                                 .font(.footnote).foregroundStyle(Tema.tintaSuave)
                         }
                         if !busy {
@@ -153,10 +153,16 @@ struct ChatWalterView: View {
         VStack(alignment: .leading, spacing: 12) {
             if card.string("kind") == "execucao" {
                 execucao(card.string("exercise_id") ?? "")
-            } else if card.string("kind") == "ficha" {
-                Text(card.object("before").string("name") ?? "Proposta de ficha").font(.headline)
-                ficha(card.object("before"), titulo: "Antes")
-                ficha(card.object("after"), titulo: "Depois")
+            } else if card.string("kind") == "ficha" || card.string("kind") == "nova" {
+                if card.string("kind") == "nova" {
+                    Text("Ficha nova: \(card.object("ficha").string("name") ?? "")").font(.headline)
+                    ficha(card.object("ficha"), titulo: card.fields["replaces"] == .null || card.fields["replaces"] == nil
+                          ? "Ficha a mais, fora da programação do plano" : "No lugar de \(card.object("replaces").string("name") ?? "outra ficha")")
+                } else {
+                    Text(card.object("before").string("name") ?? "Proposta de ficha").font(.headline)
+                    ficha(card.object("before"), titulo: "Antes")
+                    ficha(card.object("after"), titulo: "Depois")
+                }
                 ForEach(Array(card.array("volume").enumerated()), id: \.offset) { _, v in
                     Text("\(nomeVolume(v.string("group") ?? "")): \(numero(v.number("before"))) para \(numero(v.number("after"))) séries por semana").font(.footnote)
                 }
@@ -210,7 +216,8 @@ struct ChatWalterView: View {
             Text(titulo).font(.subheadline.weight(.semibold))
             ForEach(Array(ficha.array("items").enumerated()), id: \.offset) { index, item in
                 let name = conta.catalogo.first { $0.id == item.string("exercise_id") }?.string("name") ?? "Exercício personalizado"
-                Text("\(index + 1). \(name): \(numero(item.number("sets")))x\(numero(item.number("target_min")))-\(numero(item.number("target_max"))), descanso \(numero(item.number("rest_sec"))) s")
+                let aquecimento = (item.number("warmup_sets") ?? 0) > 0 ? "\(numero(item.number("warmup_sets"))) aquecimento + " : ""
+                Text("\(index + 1). \(name): \(aquecimento)\(numero(item.number("sets")))x\(numero(item.number("target_min")))-\(numero(item.number("target_max"))), descanso \(numero(item.number("rest_sec"))) s")
                     .font(.subheadline).fixedSize(horizontal: false, vertical: true)
             }
             if ficha.array("items").isEmpty { Text("Sem exercícios").font(.footnote) }

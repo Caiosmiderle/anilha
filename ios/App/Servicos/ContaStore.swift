@@ -716,6 +716,9 @@ final class ContaStore {
                         do { try cache.guardarPropostaChat(proposal, id: id, routineID: proposal.object("before").id, dono: owner, today: LocalDay.today()) }
                         catch { card.fields["unavailable"] = .bool(true); chatError = "A proposta chegou, mas não foi possível guardá-la para Salvar. Faça um novo pedido." }
                     }
+                } else if proposal.string("kind") == "nova" {
+                    do { try cache.guardarPropostaNova(proposal, id: id, dono: owner, today: LocalDay.today()) }
+                    catch { card.fields["unavailable"] = .bool(true); chatError = "A proposta chegou, mas não foi possível guardá-la para Salvar. Faça um novo pedido." }
                 }
                 cards.append(card)
             }

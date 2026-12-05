@@ -387,6 +387,18 @@ public final class CacheLeitura {
             try contexto.save()
         } catch { contexto.rollback(); throw error }
     }
+    /// A new ficha from the chat: kept to Save later, bound to the ficha it replaces (if any).
+    public func guardarPropostaNova(_ proposal: ReadRow, id: String, dono: String, today: String) throws {
+        let data = try ler(dono)
+        if case .object(let r) = proposal.fields["replaces"] {
+            let current = try AgentChat.context(data, consent: metadados(dono)["consent"], today: today)
+            guard current.array("fichas").first(where: { $0.id == ReadRow(fields: r).id }) == ReadRow(fields: r) else { throw WorkoutAnalysis.Failure.conflict }
+        }
+        do {
+            try porMeta(ReadRow(fields: ["status": .string("proposed"), "proposal": .object(proposal.fields)]), nome: "chat:\(id)", dono: dono)
+            try contexto.save()
+        } catch { contexto.rollback(); throw error }
+    }
     public func limparChat(_ dono: String) throws {
         do {
             for entry in try contexto.fetch(FetchDescriptor<AnaliseLocal>(predicate: #Predicate { $0.dono == dono })) where entry.nome.hasPrefix("chat:") { contexto.delete(entry) }
@@ -418,6 +430,17 @@ public final class CacheLeitura {
             return
         }
         guard action == "apply" else { throw WorkoutAnalysis.Failure.invalidAdjustment }
+        if saved.object("proposal").string("kind") == "nova" {
+            let proposal = saved.object("proposal")
+            if case .object(let r) = proposal.fields["replaces"] {
+                let current = try AgentChat.context(data, consent: metadados(dono)["consent"], today: today)
+                guard current.array("fichas").first(where: { $0.id == ReadRow(fields: r).id }) == ReadRow(fields: r) else { throw WorkoutAnalysis.Failure.conflict }
+            }
+            let changes = try AgentChat.newFichaChanges(proposal, data: data, catalog: catalog)
+            let before = changes.map { c in data.tables[c.table]?.first { $0.id == c.row.id }.map { JSONValue.object($0.fields) } ?? .null }
+            try gravar(changes, dono: dono, catalog: catalog, metadata: [key: saved.changing(["status": .string("saved"), "undoBefore": .array(before)])])
+            return
+        }
         let routineID = saved.object("proposal").object("before").id
         guard stable(.object(try AgentChat.binding(data, routineID: routineID, today: today).fields)) == stable(saved.fields["binding"] ?? .null) else { throw WorkoutAnalysis.Failure.conflict }
         let changes = try AgentChat.changes(saved.object("proposal"), binding: saved.object("binding"), catalog: catalog)

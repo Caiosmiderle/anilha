@@ -8,7 +8,7 @@ describe('chat nativo: especificação executada pelo PWA', () => {
       readFileSync('ios/AnilhaCore/Tests/AnilhaCoreTests/Fixtures/chat.json', 'utf8'),
     );
     expect(fixture).toEqual(await chatArtifacts());
-    expect(fixture.tools).toHaveLength(25);
+    expect(fixture.tools).toHaveLength(30);
     expect(fixture.contexts).toHaveLength(12);
     expect(fixture.applications.length).toBeGreaterThan(9);
     expect(

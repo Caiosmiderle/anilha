@@ -16,7 +16,7 @@ final class ChatTests: XCTestCase {
         for v in f.array("tools") {
             XCTAssertEqual(AgentChat.execute(v.string("tool")!, input: v.object("input"), context: v.object("context"), catalog: f.array("catalog")), v.object("expected"), v.string("name") ?? "")
         }
-        XCTAssertEqual(f.array("tools").count, 25)
+        XCTAssertEqual(f.array("tools").count, 30)
     }
     func testContextParityAndHealthGate() throws {
         let f = try fixture()

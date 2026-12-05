@@ -96,7 +96,8 @@ public enum AgentChat {
         switch tool {
         case "editar_ficha": return edit(i, context: c, catalog: catalog)
         case "substitutos": return outcome(substitutes(i, params: c.object("params"), catalog: catalog), level: 1)
-        case "propor_plano", "nova_ficha": return outcome(siteNotice, proposal: ReadRow(fields: ["kind": .string("site"), "text": .string(siteNotice)]))
+        case "propor_plano": return outcome(siteNotice, proposal: ReadRow(fields: ["kind": .string("site"), "text": .string(siteNotice)]))
+        case "nova_ficha": return newFicha(i, context: c, catalog: catalog)
         case "mostrar_onde":
             guard let text = places.string(i.string("lugar") ?? "") else { return outcome("Lugar desconhecido: \(i.string("lugar") ?? "undefined").") }
             return outcome("O app mostra à pessoa um atalho para: \(text) No iPhone, algumas funções ainda precisam do site.", proposal: ReadRow(fields: ["kind": .string("lugar"), "place": i.fields["lugar"] ?? .null, "text": .string(text)]), level: 1)
@@ -168,11 +169,118 @@ public enum AgentChat {
             "routines": rows(routines), "allRoutineItems": rows(fichas.flatMap { f in f.array("items").map { $0.changing(["routine_id": .string(f.id)]) } }),
             "plan": .object(["id": .string("chat"), "days": rows(days)])])
         let risks = WorkoutAnalysis.risks(ReadRow(fields: ["slot": .number(0)]), binding: binding, afterItems: items)
-        let summary = items.map { "\(name($0.string("exercise_id") ?? "", catalog)) \(fmt($0.number("sets") ?? 0))x\(fmt($0.number("target_min") ?? 0))-\(fmt($0.number("target_max") ?? 0))" }.joined(separator: "; ")
-        let volumeText = changesVolume.isEmpty ? "O volume da semana não muda." : "Séries por semana que mudam: " + changesVolume.map { "\(label($0.string("group")!)) \(fmt($0.number("before")!)) para \(fmt($0.number("after")!))" }.joined(separator: ", ") + "."
-        let riskText = risks.isEmpty ? "Avisos: nenhum." : "Avisos (explique cada um e deixe a pessoa decidir):\n" + risks.map { "- \($0.string("text") ?? "") Fonte: \($0.string("source") ?? "")" }.joined(separator: "\n")
-        return outcome(["Proposta montada, ainda não salva: a pessoa revisa no cartão e toca em Salvar.", "\(f.string("name") ?? "") depois: \(summary).", volumeText, riskText].joined(separator: "\n"),
+        let summary = itemsText(items, catalog)
+        return outcome(["Proposta montada, ainda não salva: a pessoa revisa no cartão e toca em Salvar.", "\(f.string("name") ?? "") depois: \(summary).", volumeText(changesVolume), risksText(risks)].joined(separator: "\n"),
             proposal: ReadRow(fields: ["kind": .string("ficha"), "before": .object(f.fields), "after": .object(after.fields), "volume": rows(changesVolume), "risks": rows(risks)]), level: 2)
+    }
+    /// "Supino 2 aquecimento + 3x8-12, descanso 120 s; ...", the same text as itemsText in the site.
+    static func itemsText(_ items: [ReadRow], _ catalog: [ReadRow]) -> String {
+        items.map { item in
+            let warm = item.number("warmup_sets").map { $0 > 0 ? "\(fmt($0)) aquecimento + " : "" } ?? ""
+            return "\(name(item.string("exercise_id") ?? "", catalog)) \(warm)\(fmt(item.number("sets") ?? 0))x\(fmt(item.number("target_min") ?? 0))-\(fmt(item.number("target_max") ?? 0)), descanso \(fmt(item.number("rest_sec") ?? 0)) s"
+        }.joined(separator: "; ")
+    }
+    static func volumeText(_ changes: [ReadRow]) -> String {
+        changes.isEmpty ? "O volume da semana não muda." : "Séries por semana que mudam: " + changes.map { "\(label($0.string("group")!)) \(fmt($0.number("before")!)) para \(fmt($0.number("after")!))" }.joined(separator: ", ") + "."
+    }
+    static func risksText(_ risks: [ReadRow]) -> String {
+        risks.isEmpty ? "Avisos: nenhum." : "Avisos (explique cada um e deixe a pessoa decidir):\n" + risks.map { "- \($0.string("text") ?? "") Fonte: \($0.string("source") ?? "")" }.joined(separator: "\n")
+    }
+    /// nova_ficha, the same rule as newFicha in src/agent/execute.ts: a ficha in place of another
+    /// keeps its frequency; an extra one is the person's own and leaves the plan's volume alone.
+    static func newFicha(_ i: ReadRow, context c: ReadRow, catalog: [ReadRow]) -> ReadRow {
+        func fail(_ text: String) -> ReadRow { outcome("Não foi: " + text) }
+        let nome = (i.string("nome") ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard i.string("nome") != nil, !nome.isEmpty, nome.utf16.count <= 80 else { return fail("o nome da ficha precisa ter de 1 a 80 caracteres.") }
+        guard case .array(let raw) = i.fields["exercicios"], !raw.isEmpty else { return fail("a ficha nova não tem exercícios.") }
+        var items: [ReadRow] = []
+        for value in raw {
+            guard case .object(let x) = value else { return fail("confira os exercícios da ficha nova.") }
+            let row = ReadRow(fields: x)
+            let id: String
+            switch x["exercicio_id"] {
+            case .string(let v): id = v
+            case .number(let n): id = fmt(n)
+            case .bool(let b): id = String(b)
+            case .null: id = "null"
+            default: id = "undefined"
+            }
+            let compound = catalog.first { $0.id == id }?.bool("compound") == true
+            var fields: [String: JSONValue] = [
+                "exercise_id": .string(id), "sets": x["series"] ?? .null,
+                "target_min": x["repeticoes_min"] ?? .null, "target_max": x["repeticoes_max"] ?? .null,
+                "rest_sec": (x["descanso_segundos"] == nil || x["descanso_segundos"] == .null) ? .number(compound ? 120 : 90) : x["descanso_segundos"]!,
+            ]
+            if let w = x["aquecimento"], w != .null { fields["warmup_sets"] = w }
+            _ = row
+            items.append(ReadRow(fields: fields))
+        }
+        if let invalid = invalidItems(items, existing: [], ids: Set(catalog.map(\.id))) { return fail(invalid) }
+        let fichas = c.array("fichas")
+        var out: ReadRow?
+        if case .string(let replaces) = i.fields["substitui_ficha_id"] {
+            guard let found = fichas.first(where: { $0.id == replaces }) else { return fail("não existe ficha com id \(replaces). Veja os ids no contexto.") }
+            out = found
+        }
+        let perWeek: JSONValue = out.map { $0.fields["per_week"] ?? .number(1) } ?? .number(0)
+        let fresh = ReadRow(fields: ["id": .string("nova"), "name": .string(nome), "items": rows(items), "per_week": perWeek])
+        let next = out.map { o in fichas.map { $0.id == o.id ? fresh : $0 } } ?? fichas + [fresh]
+        let beforeVolume = volume(fichas), afterVolume = volume(next)
+        let order = beforeVolume.order + afterVolume.order.filter { !beforeVolume.order.contains($0) }
+        let changesVolume = order.compactMap { g -> ReadRow? in
+            let a = beforeVolume.values[g] ?? 0, b = afterVolume.values[g] ?? 0
+            return a == b ? nil : ReadRow(fields: ["group": .string(g), "before": .number(a), "after": .number(b)])
+        }
+        // In place of another ficha the risks are an edit of that ficha; an extra one leaves the week alone.
+        var risks: [ReadRow] = []
+        if let o = out {
+            let routines = fichas.map { $0.changing(["origin": .string("plano"), "split_key": .string($0.id)]) }
+            let days = fichas.map { f in ReadRow(fields: ["kind": .string("gym"), "split_key": .string(f.id), "frequency": f.fields["per_week"] ?? .number(1)]) }
+            let binding = ReadRow(fields: ["params": c.fields["params"] ?? .null, "routine": .object(routines.first { $0.id == o.id }!.fields), "items": rows([ReadRow(fields: [:])]),
+                "routines": rows(routines), "allRoutineItems": rows(fichas.flatMap { f in f.array("items").map { $0.changing(["routine_id": .string(f.id)]) } }),
+                "plan": .object(["id": .string("chat"), "days": rows(days)])])
+            risks = WorkoutAnalysis.risks(ReadRow(fields: ["slot": .number(0)]), binding: binding, afterItems: items)
+        }
+        return outcome(["Proposta montada, ainda não salva: a pessoa revisa no cartão e toca em Salvar.", "\(nome): \(itemsText(items, catalog)).",
+                        out.map { "Entra no lugar de \($0.string("name") ?? "")." } ?? "Entra como uma ficha a mais.", volumeText(changesVolume), risksText(risks)].joined(separator: "\n"),
+            proposal: ReadRow(fields: ["kind": .string("nova"), "ficha": .object(fresh.fields), "replaces": out.map { .object($0.fields) } ?? .null,
+                                       "volume": rows(changesVolume), "risks": rows(risks)]), level: 2)
+    }
+    /// Saving a new ficha, as newFichaChanges in src/agent/apply.ts: in place of another it takes
+    /// that one's split, place and origin and the other is archived; otherwise it is one more.
+    public static func newFichaChanges(_ proposal: ReadRow, data: ReadData, catalog: [ReadRow], newID: () -> String = Workout.id) throws -> [PushChange] {
+        guard proposal.string("kind") == "nova" else { throw WorkoutAnalysis.Failure.invalidAdjustment }
+        let f = proposal.object("ficha"), items = f.array("items")
+        guard !items.isEmpty, invalidItems(items, existing: [], ids: Set(catalog.map(\.id))) == nil else { throw WorkoutAnalysis.Failure.invalidAdjustment }
+        let routines = data.active("routines").filter { $0.bool("archived") != true }
+        var out: ReadRow?
+        if case .object(let r) = proposal.fields["replaces"] {
+            guard let found = routines.first(where: { $0.id == ReadRow(fields: r).id }) else { throw WorkoutAnalysis.Failure.conflict }
+            out = found
+        }
+        let groups: [String: String] = ["pernas": "perna", "peito": "peito", "costas": "costas", "ombros": "ombro_abdomen", "bracos": "bracos", "core": "ombro_abdomen"]
+        var count: [String: Int] = [:], order: [String] = []
+        for item in items {
+            guard let g = catalog.first(where: { $0.id == item.string("exercise_id") })?.string("primary_group") else { continue }
+            if count[g] == nil { order.append(g) }
+            count[g, default: 0] += 1
+        }
+        let top = order.max { count[$0]! < count[$1]! || (count[$0]! == count[$1]! && order.firstIndex(of: $0)! > order.firstIndex(of: $1)!) } ?? "pernas"
+        let id = newID()
+        let position = out?.number("position") ?? ((routines.compactMap { $0.number("position") }.max() ?? -1) + 1)
+        var changes = [PushChange("routines", ReadRow(fields: [
+            "id": .string(id), "deleted": .bool(false), "name": f.fields["name"] ?? .string("Ficha nova"),
+            "split_key": out?.fields["split_key"] ?? .string(groups[top] ?? "perna"), "position": .number(position),
+            "reason": .string("Montada com o assistente"), "archived": .bool(false), "origin": out?.fields["origin"] ?? .string("pessoa"),
+        ]))]
+        for (position, item) in items.enumerated() {
+            var fields: [String: JSONValue] = ["id": .string(newID()), "deleted": .bool(false), "routine_id": .string(id), "position": .number(Double(position)),
+                                               "warmup_sets": .number(0), "note": .null, "reason": .null]
+            for (k, v) in item.fields { fields[k] = v }
+            changes.append(PushChange("routine_items", ReadRow(fields: fields)))
+        }
+        if let out { changes.append(PushChange("routines", out.changing(["archived": .bool(true)]))) }
+        return changes
     }
     static func substitutes(_ i: ReadRow, params: ReadRow, catalog: [ReadRow]) -> String {
         let id = i.string("exercicio_id") ?? "undefined"
@@ -208,6 +316,7 @@ public enum AgentChat {
             if !integer(item, "sets", 1, 12) { return "As séries precisam ser um número inteiro de 1 a 12." }
             if !integer(item, "target_min", 1, 3600) || !integer(item, "target_max", item.number("target_min") ?? 1, 3600) { return "As repetições precisam ser inteiras, de 1 a 3600, com o máximo maior ou igual ao mínimo." }
             if !integer(item, "rest_sec", 0, 600) { return "O descanso precisa ser um número inteiro de 0 a 600 segundos." }
+            if item.fields["warmup_sets"] != nil && item.fields["warmup_sets"] != .null && !integer(item, "warmup_sets", 0, 5) { return "O aquecimento precisa ser um número inteiro de 0 a 5 séries." }
         }
         return nil
     }
