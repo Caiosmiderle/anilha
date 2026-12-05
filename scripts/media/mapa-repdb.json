@@ -167,6 +167,11 @@
     "rotacao-russa": "russian-twist",
     "canoa": "hollow-body-hold",
     "flexao-lateral-halter": "dumbbell-side-bend",
-    "abdominal-completo": "sit-ups"
+    "abdominal-completo": "sit-ups",
+    "crossover-polia-alta": null,
+    "crucifixo-declinado": "decline-db-fly",
+    "supino-declinado-smith": "smith-machine-decline-bench-press",
+    "paralelas-peito": "dips",
+    "paralelas-assistida": "assisted-dips"
   }
 }

@@ -1957,5 +1957,53 @@
     "licencaUrl": "https://github.com/RepDB/exercise-dataset/blob/main/LICENSE-DATA.md",
     "origem": "https://repdb.co",
     "atribuicao": "Exercise data by RepDB (repdb.co)"
+  },
+  "paralelas-peito": {
+    "frames": [
+      "https://ssuuvzgqtobnfvobvjcu.supabase.co/storage/v1/object/public/midia-exercicios/repdb/paralelas/inicio.webp",
+      "https://ssuuvzgqtobnfvobvjcu.supabase.co/storage/v1/object/public/midia-exercicios/repdb/paralelas/fim.webp"
+    ],
+    "fonte": "RepDB, versão gratuita",
+    "autor": "RepDB (Sergei Argutin)",
+    "licenca": "RepDB Free Tier License v1.0",
+    "licencaUrl": "https://github.com/RepDB/exercise-dataset/blob/main/LICENSE-DATA.md",
+    "origem": "https://repdb.co",
+    "atribuicao": "Exercise data by RepDB (repdb.co)"
+  },
+  "crucifixo-declinado": {
+    "frames": [
+      "https://ssuuvzgqtobnfvobvjcu.supabase.co/storage/v1/object/public/midia-exercicios/repdb/crucifixo-declinado/inicio.webp",
+      "https://ssuuvzgqtobnfvobvjcu.supabase.co/storage/v1/object/public/midia-exercicios/repdb/crucifixo-declinado/fim.webp"
+    ],
+    "fonte": "RepDB, versão gratuita",
+    "autor": "RepDB (Sergei Argutin)",
+    "licenca": "RepDB Free Tier License v1.0",
+    "licencaUrl": "https://github.com/RepDB/exercise-dataset/blob/main/LICENSE-DATA.md",
+    "origem": "https://repdb.co",
+    "atribuicao": "Exercise data by RepDB (repdb.co)"
+  },
+  "supino-declinado-smith": {
+    "frames": [
+      "https://ssuuvzgqtobnfvobvjcu.supabase.co/storage/v1/object/public/midia-exercicios/repdb/supino-declinado-smith/inicio.webp",
+      "https://ssuuvzgqtobnfvobvjcu.supabase.co/storage/v1/object/public/midia-exercicios/repdb/supino-declinado-smith/fim.webp"
+    ],
+    "fonte": "RepDB, versão gratuita",
+    "autor": "RepDB (Sergei Argutin)",
+    "licenca": "RepDB Free Tier License v1.0",
+    "licencaUrl": "https://github.com/RepDB/exercise-dataset/blob/main/LICENSE-DATA.md",
+    "origem": "https://repdb.co",
+    "atribuicao": "Exercise data by RepDB (repdb.co)"
+  },
+  "paralelas-assistida": {
+    "frames": [
+      "https://ssuuvzgqtobnfvobvjcu.supabase.co/storage/v1/object/public/midia-exercicios/repdb/paralelas-assistida/inicio.webp",
+      "https://ssuuvzgqtobnfvobvjcu.supabase.co/storage/v1/object/public/midia-exercicios/repdb/paralelas-assistida/fim.webp"
+    ],
+    "fonte": "RepDB, versão gratuita",
+    "autor": "RepDB (Sergei Argutin)",
+    "licenca": "RepDB Free Tier License v1.0",
+    "licencaUrl": "https://github.com/RepDB/exercise-dataset/blob/main/LICENSE-DATA.md",
+    "origem": "https://repdb.co",
+    "atribuicao": "Exercise data by RepDB (repdb.co)"
   }
 }

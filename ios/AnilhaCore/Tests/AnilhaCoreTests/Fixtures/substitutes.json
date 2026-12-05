@@ -2912,15 +2912,15 @@
         "reason": "Mesmo movimento, com halteres."
       },
       {
+        "id": "crossover-polia-alta",
+        "reason": "Mesmo movimento, na polia."
+      },
+      {
+        "id": "crucifixo-declinado",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
         "id": "supino-reto-barra",
-        "reason": "Mesmo músculo em outro movimento, com barra."
-      },
-      {
-        "id": "supino-reto-halteres",
-        "reason": "Mesmo músculo em outro movimento, com halteres."
-      },
-      {
-        "id": "supino-inclinado-barra",
         "reason": "Mesmo músculo em outro movimento, com barra."
       }
     ]
@@ -2939,6 +2939,10 @@
         "reason": "Mesmo movimento, com halteres."
       },
       {
+        "id": "crucifixo-declinado",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
         "id": "crucifixo-maquina",
         "reason": "Mesmo movimento, mas pede máquina."
       },
@@ -2947,16 +2951,12 @@
         "reason": "Mesmo movimento, mas pede polia."
       },
       {
+        "id": "crossover-polia-alta",
+        "reason": "Mesmo movimento, mas pede polia."
+      },
+      {
         "id": "supino-reto-halteres",
         "reason": "Mesmo músculo em outro movimento, com halteres."
-      },
-      {
-        "id": "supino-inclinado-halteres",
-        "reason": "Mesmo músculo em outro movimento, com halteres."
-      },
-      {
-        "id": "flexao-bracos",
-        "reason": "Mesmo músculo em outro movimento, com o peso do corpo."
       }
     ]
   },
@@ -3000,15 +3000,15 @@
         "reason": "Mesmo movimento, com halteres."
       },
       {
+        "id": "crossover-polia-alta",
+        "reason": "Mesmo movimento, na polia."
+      },
+      {
+        "id": "crucifixo-declinado",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
         "id": "supino-reto-barra",
-        "reason": "Mesmo músculo em outro movimento, com barra."
-      },
-      {
-        "id": "supino-reto-halteres",
-        "reason": "Mesmo músculo em outro movimento, com halteres."
-      },
-      {
-        "id": "supino-inclinado-barra",
         "reason": "Mesmo músculo em outro movimento, com barra."
       }
     ]
@@ -3031,20 +3031,20 @@
         "reason": "Mesmo movimento, com halteres."
       },
       {
+        "id": "crucifixo-declinado",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
         "id": "crossover",
+        "reason": "Mesmo movimento, mas pede polia."
+      },
+      {
+        "id": "crossover-polia-alta",
         "reason": "Mesmo movimento, mas pede polia."
       },
       {
         "id": "supino-reto-halteres",
         "reason": "Mesmo músculo em outro movimento, com halteres."
-      },
-      {
-        "id": "supino-inclinado-halteres",
-        "reason": "Mesmo músculo em outro movimento, com halteres."
-      },
-      {
-        "id": "flexao-bracos",
-        "reason": "Mesmo músculo em outro movimento, com o peso do corpo."
       }
     ]
   },
@@ -3088,15 +3088,15 @@
         "reason": "Mesmo movimento, com halteres."
       },
       {
+        "id": "crossover-polia-alta",
+        "reason": "Mesmo movimento, na polia."
+      },
+      {
+        "id": "crucifixo-declinado",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
         "id": "supino-reto-barra",
-        "reason": "Mesmo músculo em outro movimento, com barra."
-      },
-      {
-        "id": "supino-reto-halteres",
-        "reason": "Mesmo músculo em outro movimento, com halteres."
-      },
-      {
-        "id": "supino-inclinado-barra",
         "reason": "Mesmo músculo em outro movimento, com barra."
       }
     ]
@@ -3119,20 +3119,20 @@
         "reason": "Mesmo movimento, com halteres."
       },
       {
+        "id": "crucifixo-declinado",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
         "id": "crucifixo-maquina",
         "reason": "Mesmo movimento, mas pede máquina."
       },
       {
+        "id": "crossover-polia-alta",
+        "reason": "Mesmo movimento, mas pede polia."
+      },
+      {
         "id": "supino-reto-halteres",
         "reason": "Mesmo músculo em outro movimento, com halteres."
-      },
-      {
-        "id": "supino-inclinado-halteres",
-        "reason": "Mesmo músculo em outro movimento, com halteres."
-      },
-      {
-        "id": "flexao-bracos",
-        "reason": "Mesmo músculo em outro movimento, com o peso do corpo."
       }
     ]
   },
@@ -3264,15 +3264,15 @@
         "reason": "Mesmo movimento, na polia."
       },
       {
+        "id": "crossover-polia-alta",
+        "reason": "Mesmo movimento, na polia."
+      },
+      {
+        "id": "crucifixo-declinado",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
         "id": "supino-reto-barra",
-        "reason": "Mesmo músculo em outro movimento, com barra."
-      },
-      {
-        "id": "supino-reto-halteres",
-        "reason": "Mesmo músculo em outro movimento, com halteres."
-      },
-      {
-        "id": "supino-inclinado-barra",
         "reason": "Mesmo músculo em outro movimento, com barra."
       }
     ]
@@ -3291,6 +3291,10 @@
         "reason": "Mesmo movimento, com halteres."
       },
       {
+        "id": "crucifixo-declinado",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
         "id": "crucifixo-maquina",
         "reason": "Mesmo movimento, mas pede máquina."
       },
@@ -3299,16 +3303,12 @@
         "reason": "Mesmo movimento, mas pede polia."
       },
       {
+        "id": "crossover-polia-alta",
+        "reason": "Mesmo movimento, mas pede polia."
+      },
+      {
         "id": "supino-reto-halteres",
         "reason": "Mesmo músculo em outro movimento, com halteres."
-      },
-      {
-        "id": "supino-inclinado-halteres",
-        "reason": "Mesmo músculo em outro movimento, com halteres."
-      },
-      {
-        "id": "flexao-bracos",
-        "reason": "Mesmo músculo em outro movimento, com o peso do corpo."
       }
     ]
   },
@@ -4015,7 +4015,7 @@
     "exercise": "supino-chao-halteres",
     "options": {
       "excludeIds": [
-        "desenvolvimento-halteres-sentado"
+        "crossover-polia-alta"
       ],
       "available": [
         "maquina",
@@ -4028,6 +4028,446 @@
       ]
     },
     "expected": []
+  },
+  {
+    "exercise": "crossover-polia-alta",
+    "options": {},
+    "expected": [
+      {
+        "id": "crucifixo-halteres",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
+        "id": "crucifixo-maquina",
+        "reason": "Mesmo movimento, na máquina."
+      },
+      {
+        "id": "crossover",
+        "reason": "Mesmo movimento, na polia."
+      },
+      {
+        "id": "crucifixo-inclinado",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
+        "id": "crucifixo-declinado",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
+        "id": "supino-reto-barra",
+        "reason": "Mesmo músculo em outro movimento, com barra."
+      }
+    ]
+  },
+  {
+    "exercise": "crossover-polia-alta",
+    "options": {
+      "available": [
+        "halteres"
+      ],
+      "level": "iniciante"
+    },
+    "expected": [
+      {
+        "id": "crucifixo-halteres",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
+        "id": "crucifixo-inclinado",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
+        "id": "crucifixo-declinado",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
+        "id": "crucifixo-maquina",
+        "reason": "Mesmo movimento, mas pede máquina."
+      },
+      {
+        "id": "crossover",
+        "reason": "Mesmo movimento, mas pede polia."
+      },
+      {
+        "id": "supino-reto-halteres",
+        "reason": "Mesmo músculo em outro movimento, com halteres."
+      }
+    ]
+  },
+  {
+    "exercise": "crossover-polia-alta",
+    "options": {
+      "excludeIds": [
+        "crucifixo-declinado"
+      ],
+      "available": [
+        "maquina",
+        "polia"
+      ],
+      "level": "intermediario",
+      "spareJoints": [
+        "ombro",
+        "joelho"
+      ]
+    },
+    "expected": [
+      {
+        "id": "supino-chao-halteres",
+        "reason": "Mesmo músculo em outro movimento, mas pede halteres."
+      }
+    ]
+  },
+  {
+    "exercise": "crucifixo-declinado",
+    "options": {},
+    "expected": [
+      {
+        "id": "crucifixo-halteres",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
+        "id": "crucifixo-maquina",
+        "reason": "Mesmo movimento, na máquina."
+      },
+      {
+        "id": "crossover",
+        "reason": "Mesmo movimento, na polia."
+      },
+      {
+        "id": "crucifixo-inclinado",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
+        "id": "crossover-polia-alta",
+        "reason": "Mesmo movimento, na polia."
+      },
+      {
+        "id": "supino-reto-barra",
+        "reason": "Mesmo músculo em outro movimento, com barra."
+      }
+    ]
+  },
+  {
+    "exercise": "crucifixo-declinado",
+    "options": {
+      "available": [
+        "halteres"
+      ],
+      "level": "iniciante"
+    },
+    "expected": [
+      {
+        "id": "crucifixo-halteres",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
+        "id": "crucifixo-inclinado",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
+        "id": "crucifixo-maquina",
+        "reason": "Mesmo movimento, mas pede máquina."
+      },
+      {
+        "id": "crossover",
+        "reason": "Mesmo movimento, mas pede polia."
+      },
+      {
+        "id": "crossover-polia-alta",
+        "reason": "Mesmo movimento, mas pede polia."
+      },
+      {
+        "id": "supino-reto-halteres",
+        "reason": "Mesmo músculo em outro movimento, com halteres."
+      }
+    ]
+  },
+  {
+    "exercise": "crucifixo-declinado",
+    "options": {
+      "excludeIds": [
+        "supino-declinado-smith"
+      ],
+      "available": [
+        "maquina",
+        "polia"
+      ],
+      "level": "intermediario",
+      "spareJoints": [
+        "ombro",
+        "joelho"
+      ]
+    },
+    "expected": [
+      {
+        "id": "supino-chao-halteres",
+        "reason": "Mesmo músculo em outro movimento, mas pede halteres."
+      }
+    ]
+  },
+  {
+    "exercise": "supino-declinado-smith",
+    "options": {},
+    "expected": [
+      {
+        "id": "supino-reto-barra",
+        "reason": "Mesmo movimento, com barra."
+      },
+      {
+        "id": "supino-reto-halteres",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
+        "id": "supino-inclinado-barra",
+        "reason": "Mesmo movimento, com barra."
+      },
+      {
+        "id": "supino-inclinado-halteres",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
+        "id": "supino-declinado",
+        "reason": "Mesmo movimento, com barra."
+      },
+      {
+        "id": "supino-maquina",
+        "reason": "Mesmo movimento, na máquina."
+      }
+    ]
+  },
+  {
+    "exercise": "supino-declinado-smith",
+    "options": {
+      "available": [
+        "halteres"
+      ],
+      "level": "iniciante"
+    },
+    "expected": [
+      {
+        "id": "supino-reto-halteres",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
+        "id": "supino-inclinado-halteres",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
+        "id": "flexao-bracos",
+        "reason": "Mesmo movimento, com o peso do corpo."
+      },
+      {
+        "id": "supino-declinado-halteres",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
+        "id": "flexao-inclinada",
+        "reason": "Mesmo movimento, com o peso do corpo."
+      },
+      {
+        "id": "flexao-joelhos",
+        "reason": "Mesmo movimento, com o peso do corpo."
+      }
+    ]
+  },
+  {
+    "exercise": "supino-declinado-smith",
+    "options": {
+      "excludeIds": [
+        "paralelas-peito"
+      ],
+      "available": [
+        "maquina",
+        "polia"
+      ],
+      "level": "intermediario",
+      "spareJoints": [
+        "ombro",
+        "joelho"
+      ]
+    },
+    "expected": [
+      {
+        "id": "supino-chao-halteres",
+        "reason": "Mesmo movimento, mas pede halteres."
+      }
+    ]
+  },
+  {
+    "exercise": "paralelas-peito",
+    "options": {},
+    "expected": [
+      {
+        "id": "supino-reto-barra",
+        "reason": "Mesmo movimento, com barra."
+      },
+      {
+        "id": "supino-reto-halteres",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
+        "id": "supino-inclinado-barra",
+        "reason": "Mesmo movimento, com barra."
+      },
+      {
+        "id": "supino-inclinado-halteres",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
+        "id": "supino-declinado",
+        "reason": "Mesmo movimento, com barra."
+      },
+      {
+        "id": "supino-maquina",
+        "reason": "Mesmo movimento, na máquina."
+      }
+    ]
+  },
+  {
+    "exercise": "paralelas-peito",
+    "options": {
+      "available": [
+        "halteres"
+      ],
+      "level": "iniciante"
+    },
+    "expected": [
+      {
+        "id": "supino-reto-halteres",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
+        "id": "supino-inclinado-halteres",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
+        "id": "flexao-bracos",
+        "reason": "Mesmo movimento, com o peso do corpo."
+      },
+      {
+        "id": "supino-declinado-halteres",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
+        "id": "flexao-inclinada",
+        "reason": "Mesmo movimento, com o peso do corpo."
+      },
+      {
+        "id": "flexao-joelhos",
+        "reason": "Mesmo movimento, com o peso do corpo."
+      }
+    ]
+  },
+  {
+    "exercise": "paralelas-peito",
+    "options": {
+      "excludeIds": [
+        "paralelas-assistida"
+      ],
+      "available": [
+        "maquina",
+        "polia"
+      ],
+      "level": "intermediario",
+      "spareJoints": [
+        "ombro",
+        "joelho"
+      ]
+    },
+    "expected": [
+      {
+        "id": "supino-chao-halteres",
+        "reason": "Mesmo movimento, mas pede halteres."
+      }
+    ]
+  },
+  {
+    "exercise": "paralelas-assistida",
+    "options": {},
+    "expected": [
+      {
+        "id": "supino-reto-barra",
+        "reason": "Mesmo movimento, com barra."
+      },
+      {
+        "id": "supino-reto-halteres",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
+        "id": "supino-inclinado-barra",
+        "reason": "Mesmo movimento, com barra."
+      },
+      {
+        "id": "supino-inclinado-halteres",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
+        "id": "supino-declinado",
+        "reason": "Mesmo movimento, com barra."
+      },
+      {
+        "id": "supino-maquina",
+        "reason": "Mesmo movimento, na máquina."
+      }
+    ]
+  },
+  {
+    "exercise": "paralelas-assistida",
+    "options": {
+      "available": [
+        "halteres"
+      ],
+      "level": "iniciante"
+    },
+    "expected": [
+      {
+        "id": "supino-reto-halteres",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
+        "id": "supino-inclinado-halteres",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
+        "id": "flexao-bracos",
+        "reason": "Mesmo movimento, com o peso do corpo."
+      },
+      {
+        "id": "supino-declinado-halteres",
+        "reason": "Mesmo movimento, com halteres."
+      },
+      {
+        "id": "flexao-inclinada",
+        "reason": "Mesmo movimento, com o peso do corpo."
+      },
+      {
+        "id": "flexao-joelhos",
+        "reason": "Mesmo movimento, com o peso do corpo."
+      }
+    ]
+  },
+  {
+    "exercise": "paralelas-assistida",
+    "options": {
+      "excludeIds": [
+        "desenvolvimento-halteres-sentado"
+      ],
+      "available": [
+        "maquina",
+        "polia"
+      ],
+      "level": "intermediario",
+      "spareJoints": [
+        "ombro",
+        "joelho"
+      ]
+    },
+    "expected": [
+      {
+        "id": "supino-chao-halteres",
+        "reason": "Mesmo movimento, mas pede halteres."
+      }
+    ]
   },
   {
     "exercise": "desenvolvimento-halteres-sentado",

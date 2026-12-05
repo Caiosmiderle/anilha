@@ -4108,5 +4108,119 @@
       "atribuicao": "Exercise data by RepDB (repdb.co)"
     },
     "video": null
+  },
+  "crossover-polia-alta": {
+    "tips": [
+      "Polias no alto, um passo à frente do aparelho.",
+      "Cotovelos levemente dobrados e fixos.",
+      "Traga as mãos para baixo e para a frente, até perto do quadril.",
+      "Volte devagar até sentir o peito alongar."
+    ],
+    "errors": [
+      "Dobrar os cotovelos e virar um empurrão.",
+      "Inclinar o tronco demais para usar o peso do corpo."
+    ],
+    "media": null,
+    "video": null
+  },
+  "crucifixo-declinado": {
+    "tips": [
+      "Pés presos no banco declinado.",
+      "Halteres acima do peito, cotovelos levemente dobrados.",
+      "Abra os braços até sentir o peito alongar.",
+      "Feche como num abraço, sem bater os halteres."
+    ],
+    "errors": [
+      "Descer demais e forçar o ombro.",
+      "Dobrar os cotovelos e virar supino."
+    ],
+    "media": {
+      "frames": [
+        "https://ssuuvzgqtobnfvobvjcu.supabase.co/storage/v1/object/public/midia-exercicios/repdb/crucifixo-declinado/inicio.webp",
+        "https://ssuuvzgqtobnfvobvjcu.supabase.co/storage/v1/object/public/midia-exercicios/repdb/crucifixo-declinado/fim.webp"
+      ],
+      "fonte": "RepDB, versão gratuita",
+      "autor": "RepDB (Sergei Argutin)",
+      "licenca": "RepDB Free Tier License v1.0",
+      "licencaUrl": "https://github.com/RepDB/exercise-dataset/blob/main/LICENSE-DATA.md",
+      "origem": "https://repdb.co",
+      "atribuicao": "Exercise data by RepDB (repdb.co)"
+    },
+    "video": null
+  },
+  "supino-declinado-smith": {
+    "tips": [
+      "Banco declinado embaixo da barra do Smith.",
+      "A barra desce na parte baixa do peito.",
+      "Cotovelos a uns 45 graus do corpo.",
+      "Empurre até quase esticar os braços."
+    ],
+    "errors": [
+      "Banco no lugar errado e barra descendo no pescoço.",
+      "Quicar a barra no peito."
+    ],
+    "media": {
+      "frames": [
+        "https://ssuuvzgqtobnfvobvjcu.supabase.co/storage/v1/object/public/midia-exercicios/repdb/supino-declinado-smith/inicio.webp",
+        "https://ssuuvzgqtobnfvobvjcu.supabase.co/storage/v1/object/public/midia-exercicios/repdb/supino-declinado-smith/fim.webp"
+      ],
+      "fonte": "RepDB, versão gratuita",
+      "autor": "RepDB (Sergei Argutin)",
+      "licenca": "RepDB Free Tier License v1.0",
+      "licencaUrl": "https://github.com/RepDB/exercise-dataset/blob/main/LICENSE-DATA.md",
+      "origem": "https://repdb.co",
+      "atribuicao": "Exercise data by RepDB (repdb.co)"
+    },
+    "video": null
+  },
+  "paralelas-peito": {
+    "tips": [
+      "Tronco inclinado à frente e pernas um pouco para trás.",
+      "Cotovelos abrindo um pouco para os lados.",
+      "Desça até sentir o peito alongar, sem dor no ombro.",
+      "Empurre de volta até quase esticar os braços."
+    ],
+    "errors": [
+      "Descer demais e forçar a frente do ombro.",
+      "Ficar com o tronco reto, que leva o trabalho para o tríceps."
+    ],
+    "media": {
+      "frames": [
+        "https://ssuuvzgqtobnfvobvjcu.supabase.co/storage/v1/object/public/midia-exercicios/repdb/paralelas/inicio.webp",
+        "https://ssuuvzgqtobnfvobvjcu.supabase.co/storage/v1/object/public/midia-exercicios/repdb/paralelas/fim.webp"
+      ],
+      "fonte": "RepDB, versão gratuita",
+      "autor": "RepDB (Sergei Argutin)",
+      "licenca": "RepDB Free Tier License v1.0",
+      "licencaUrl": "https://github.com/RepDB/exercise-dataset/blob/main/LICENSE-DATA.md",
+      "origem": "https://repdb.co",
+      "atribuicao": "Exercise data by RepDB (repdb.co)"
+    },
+    "video": null
+  },
+  "paralelas-assistida": {
+    "tips": [
+      "Joelhos na plataforma, mãos nas barras paralelas.",
+      "Quanto mais peso na máquina, mais ela ajuda.",
+      "Desça inclinando o tronco à frente até o peito alongar.",
+      "Empurre de volta até quase esticar os braços."
+    ],
+    "errors": [
+      "Escolher ajuda demais e não sentir o peito.",
+      "Encolher os ombros na descida."
+    ],
+    "media": {
+      "frames": [
+        "https://ssuuvzgqtobnfvobvjcu.supabase.co/storage/v1/object/public/midia-exercicios/repdb/paralelas-assistida/inicio.webp",
+        "https://ssuuvzgqtobnfvobvjcu.supabase.co/storage/v1/object/public/midia-exercicios/repdb/paralelas-assistida/fim.webp"
+      ],
+      "fonte": "RepDB, versão gratuita",
+      "autor": "RepDB (Sergei Argutin)",
+      "licenca": "RepDB Free Tier License v1.0",
+      "licencaUrl": "https://github.com/RepDB/exercise-dataset/blob/main/LICENSE-DATA.md",
+      "origem": "https://repdb.co",
+      "atribuicao": "Exercise data by RepDB (repdb.co)"
+    },
+    "video": null
   }
 }

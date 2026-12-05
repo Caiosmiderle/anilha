@@ -826,6 +826,62 @@
       "archived": false
     },
     {
+      "id": "crossover-polia-alta",
+      "name": "Crossover de cima para baixo",
+      "primary_group": "peito",
+      "secondary_groups": [],
+      "muscles": [
+        "peito"
+      ],
+      "secondary_muscles": [
+        "ombro_anterior"
+      ],
+      "equipment": "polia",
+      "measure": "weight_reps",
+      "increment_kg": 2.5,
+      "joints": [
+        "ombro"
+      ],
+      "compound": false,
+      "bodyweight": false,
+      "pattern": "crucifixo",
+      "progression_hint": null,
+      "level": "iniciante",
+      "user_id": "fiction-today",
+      "updated_at": 0,
+      "deleted": false,
+      "note": null,
+      "builtin": true,
+      "archived": false
+    },
+    {
+      "id": "crucifixo-declinado",
+      "name": "Crucifixo declinado com halteres",
+      "primary_group": "peito",
+      "secondary_groups": [],
+      "muscles": [
+        "peito"
+      ],
+      "secondary_muscles": [],
+      "equipment": "halteres",
+      "measure": "weight_reps",
+      "increment_kg": 2,
+      "joints": [
+        "ombro"
+      ],
+      "compound": false,
+      "bodyweight": false,
+      "pattern": "crucifixo",
+      "progression_hint": null,
+      "level": "iniciante",
+      "user_id": "fiction-today",
+      "updated_at": 0,
+      "deleted": false,
+      "note": null,
+      "builtin": true,
+      "archived": false
+    },
+    {
       "id": "crucifixo-halteres",
       "name": "Crucifixo com halteres",
       "primary_group": "peito",
@@ -2534,6 +2590,74 @@
       "archived": false
     },
     {
+      "id": "paralelas-assistida",
+      "name": "Paralelas no gravitron",
+      "primary_group": "peito",
+      "secondary_groups": [
+        "bracos",
+        "ombros"
+      ],
+      "muscles": [
+        "peito",
+        "triceps"
+      ],
+      "secondary_muscles": [
+        "ombro_anterior"
+      ],
+      "equipment": "maquina",
+      "measure": "reps",
+      "increment_kg": 2.5,
+      "joints": [
+        "ombro",
+        "cotovelo"
+      ],
+      "compound": true,
+      "bodyweight": true,
+      "pattern": "empurrar_horizontal",
+      "progression_hint": "diminua a ajuda da máquina aos poucos",
+      "level": "iniciante",
+      "user_id": "fiction-today",
+      "updated_at": 0,
+      "deleted": false,
+      "note": null,
+      "builtin": true,
+      "archived": false
+    },
+    {
+      "id": "paralelas-peito",
+      "name": "Paralelas com o tronco à frente",
+      "primary_group": "peito",
+      "secondary_groups": [
+        "bracos",
+        "ombros"
+      ],
+      "muscles": [
+        "peito",
+        "triceps"
+      ],
+      "secondary_muscles": [
+        "ombro_anterior"
+      ],
+      "equipment": "barra_fixa",
+      "measure": "reps",
+      "increment_kg": 2.5,
+      "joints": [
+        "ombro",
+        "cotovelo"
+      ],
+      "compound": true,
+      "bodyweight": true,
+      "pattern": "empurrar_horizontal",
+      "progression_hint": "descida mais lenta, depois carga extra no cinto",
+      "level": "avancado",
+      "user_id": "fiction-today",
+      "updated_at": 0,
+      "deleted": false,
+      "note": null,
+      "builtin": true,
+      "archived": false
+    },
+    {
       "id": "passada",
       "name": "Passada com halteres",
       "primary_group": "pernas",
@@ -4021,6 +4145,39 @@
       "joints": [
         "ombro",
         "cotovelo"
+      ],
+      "compound": true,
+      "bodyweight": false,
+      "pattern": "empurrar_horizontal",
+      "progression_hint": null,
+      "level": "iniciante",
+      "user_id": "fiction-today",
+      "updated_at": 0,
+      "deleted": false,
+      "note": null,
+      "builtin": true,
+      "archived": false
+    },
+    {
+      "id": "supino-declinado-smith",
+      "name": "Supino declinado no Smith",
+      "primary_group": "peito",
+      "secondary_groups": [
+        "bracos"
+      ],
+      "muscles": [
+        "peito"
+      ],
+      "secondary_muscles": [
+        "triceps"
+      ],
+      "equipment": "maquina",
+      "measure": "weight_reps",
+      "increment_kg": 2.5,
+      "joints": [
+        "ombro",
+        "cotovelo",
+        "punho"
       ],
       "compound": true,
       "bodyweight": false,
@@ -7259,6 +7416,22 @@
             "warmup_sets": 0
           },
           {
+            "exercise_id": "crossover-polia-alta",
+            "sets": 3,
+            "target_min": 10,
+            "target_max": 15,
+            "rest_sec": 90,
+            "warmup_sets": 0
+          },
+          {
+            "exercise_id": "crucifixo-declinado",
+            "sets": 3,
+            "target_min": 10,
+            "target_max": 15,
+            "rest_sec": 90,
+            "warmup_sets": 0
+          },
+          {
             "exercise_id": "crucifixo-halteres",
             "sets": 3,
             "target_min": 10,
@@ -7273,17 +7446,9 @@
             "target_max": 15,
             "rest_sec": 90,
             "warmup_sets": 0
-          },
-          {
-            "exercise_id": "crucifixo-maquina",
-            "sets": 3,
-            "target_min": 10,
-            "target_max": 15,
-            "rest_sec": 90,
-            "warmup_sets": 0
           }
         ],
-        "summary": "Foco em peito: 6 exercícios.",
+        "summary": "Foco em peito: 7 exercícios.",
         "descriptions": [
           "Sai Tríceps na polia com corda",
           "Sai Remada baixa na polia",
@@ -7291,9 +7456,10 @@
           "Sai Prancha",
           "Sai Rosca direta com barra",
           "Entra Crossover na polia",
+          "Entra Crossover de cima para baixo",
+          "Entra Crucifixo declinado com halteres",
           "Entra Crucifixo com halteres",
-          "Entra Crucifixo inclinado com halteres",
-          "Entra Crucifixo na máquina"
+          "Entra Crucifixo inclinado com halteres"
         ]
       }
     },

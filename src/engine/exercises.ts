@@ -233,6 +233,12 @@ const LEVEL: Record<string, Level> = {
   'canoa': 'intermediario',
   'flexao-lateral-halter': 'iniciante',
   'abdominal-completo': 'iniciante',
+  // Peito inferior, 04/12/2026
+  'crossover-polia-alta': 'iniciante',
+  'crucifixo-declinado': 'iniciante',
+  'supino-declinado-smith': 'iniciante',
+  'paralelas-peito': 'avancado',
+  'paralelas-assistida': 'iniciante',
 };
 
 /** Built-in library (pt-BR). Ids are stable: never rename them. */
@@ -426,6 +432,27 @@ export const EXERCISES: ExerciseDef[] = [
   ex('supino-chao-halteres', 'Supino no chão com halteres', 'peito', {
     muscles: ['peito'], sec: ['triceps', 'ombro_anterior'], secGroups: ['bracos', 'ombros'],
     eq: 'halteres', pattern: 'empurrar_horizontal', joints: ['cotovelo'], compound: true,
+  }),
+
+  ex('crossover-polia-alta', 'Crossover de cima para baixo', 'peito', {
+    muscles: ['peito'], sec: ['ombro_anterior'], eq: 'polia', pattern: 'crucifixo', joints: ['ombro'],
+  }),
+  ex('crucifixo-declinado', 'Crucifixo declinado com halteres', 'peito', {
+    muscles: ['peito'], eq: 'halteres', pattern: 'crucifixo', joints: ['ombro'],
+  }),
+  ex('supino-declinado-smith', 'Supino declinado no Smith', 'peito', {
+    muscles: ['peito'], sec: ['triceps'], secGroups: ['bracos'], eq: 'maquina',
+    pattern: 'empurrar_horizontal', joints: ['ombro', 'cotovelo', 'punho'], compound: true,
+  }),
+  ex('paralelas-peito', 'Paralelas com o tronco à frente', 'peito', {
+    muscles: ['peito', 'triceps'], sec: ['ombro_anterior'], secGroups: ['bracos', 'ombros'],
+    eq: 'barra_fixa', pattern: 'empurrar_horizontal', joints: ['ombro', 'cotovelo'], compound: true,
+    measure: 'reps', bw: true, hint: 'descida mais lenta, depois carga extra no cinto',
+  }),
+  ex('paralelas-assistida', 'Paralelas no gravitron', 'peito', {
+    muscles: ['peito', 'triceps'], sec: ['ombro_anterior'], secGroups: ['bracos', 'ombros'],
+    eq: 'maquina', pattern: 'empurrar_horizontal', joints: ['ombro', 'cotovelo'], compound: true,
+    measure: 'reps', bw: true, hint: 'diminua a ajuda da máquina aos poucos',
   }),
 
   // Ombros

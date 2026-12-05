@@ -1033,6 +1033,120 @@
     "level": "iniciante"
   },
   {
+    "id": "crossover-polia-alta",
+    "name": "Crossover de cima para baixo",
+    "primary_group": "peito",
+    "muscles": [
+      "peito"
+    ],
+    "secondary_muscles": [
+      "ombro_anterior"
+    ],
+    "equipment": "polia",
+    "measure": "weight_reps",
+    "increment_kg": 2.5,
+    "bodyweight": false,
+    "progression_hint": null,
+    "pattern": "crucifixo",
+    "compound": false,
+    "joints": [
+      "ombro"
+    ],
+    "level": "iniciante"
+  },
+  {
+    "id": "crucifixo-declinado",
+    "name": "Crucifixo declinado com halteres",
+    "primary_group": "peito",
+    "muscles": [
+      "peito"
+    ],
+    "secondary_muscles": [],
+    "equipment": "halteres",
+    "measure": "weight_reps",
+    "increment_kg": 2,
+    "bodyweight": false,
+    "progression_hint": null,
+    "pattern": "crucifixo",
+    "compound": false,
+    "joints": [
+      "ombro"
+    ],
+    "level": "iniciante"
+  },
+  {
+    "id": "supino-declinado-smith",
+    "name": "Supino declinado no Smith",
+    "primary_group": "peito",
+    "muscles": [
+      "peito"
+    ],
+    "secondary_muscles": [
+      "triceps"
+    ],
+    "equipment": "maquina",
+    "measure": "weight_reps",
+    "increment_kg": 2.5,
+    "bodyweight": false,
+    "progression_hint": null,
+    "pattern": "empurrar_horizontal",
+    "compound": true,
+    "joints": [
+      "ombro",
+      "cotovelo",
+      "punho"
+    ],
+    "level": "iniciante"
+  },
+  {
+    "id": "paralelas-peito",
+    "name": "Paralelas com o tronco à frente",
+    "primary_group": "peito",
+    "muscles": [
+      "peito",
+      "triceps"
+    ],
+    "secondary_muscles": [
+      "ombro_anterior"
+    ],
+    "equipment": "barra_fixa",
+    "measure": "reps",
+    "increment_kg": 2.5,
+    "bodyweight": true,
+    "progression_hint": "descida mais lenta, depois carga extra no cinto",
+    "pattern": "empurrar_horizontal",
+    "compound": true,
+    "joints": [
+      "ombro",
+      "cotovelo"
+    ],
+    "level": "avancado"
+  },
+  {
+    "id": "paralelas-assistida",
+    "name": "Paralelas no gravitron",
+    "primary_group": "peito",
+    "muscles": [
+      "peito",
+      "triceps"
+    ],
+    "secondary_muscles": [
+      "ombro_anterior"
+    ],
+    "equipment": "maquina",
+    "measure": "reps",
+    "increment_kg": 2.5,
+    "bodyweight": true,
+    "progression_hint": "diminua a ajuda da máquina aos poucos",
+    "pattern": "empurrar_horizontal",
+    "compound": true,
+    "joints": [
+      "ombro",
+      "cotovelo"
+    ],
+    "level": "iniciante"
+  },
+  {
     "id": "desenvolvimento-halteres-sentado",
     "name": "Desenvolvimento com halteres sentado",
     "primary_group": "ombros",

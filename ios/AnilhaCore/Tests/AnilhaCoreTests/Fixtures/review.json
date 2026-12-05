@@ -3125,6 +3125,26 @@
       "name": "Supino no chão com halteres"
     },
     {
+      "id": "crossover-polia-alta",
+      "name": "Crossover de cima para baixo"
+    },
+    {
+      "id": "crucifixo-declinado",
+      "name": "Crucifixo declinado com halteres"
+    },
+    {
+      "id": "supino-declinado-smith",
+      "name": "Supino declinado no Smith"
+    },
+    {
+      "id": "paralelas-peito",
+      "name": "Paralelas com o tronco à frente"
+    },
+    {
+      "id": "paralelas-assistida",
+      "name": "Paralelas no gravitron"
+    },
+    {
       "id": "desenvolvimento-halteres-sentado",
       "name": "Desenvolvimento com halteres sentado"
     },
