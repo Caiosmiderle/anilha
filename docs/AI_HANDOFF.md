@@ -1,5 +1,12 @@
 # Registro entre Codex e Claude
 
+## Entrada separada para o C.A.I. Superapp, Claude, 06/12/2026
+
+- Pedido do Caio: juntar CRUNNING, Anilha e imacros num app só (repo novo `Caiosmiderle/cai-superapp`, os três como submódulos), com autorização dele para entrar direto na `main` dos três repos. Feito na branch `claude/superapp-entrada` e levado à `main`.
+- `@main` do app saiu de `ios/App/AnilhaApp.swift` para `ios/App/AnilhaMain.swift` (mesmo conteúdo); `ContaRaiz` deixou de ser `private` para o super app mostrá-la. Na extensão, o `@main` foi para `ios/Widgets/AnilhaWidgetsMain.swift`, que só repassa `AnilhaWidgets().body`.
+- `ContaStore`: com a flag `SUPERAPP` (só o super app define), o `CacheLeitura` usa `Application Support/anilha.store`, porque lá o banco padrão do SwiftData é do CRUNNING. Sem a flag, nada muda.
+- Validação: Swift não compila neste Windows; o CI `iOS` da branch confere que o app sozinho continua compilando. Revisão pelo Codex: **PENDENTE**.
+
 ## Pedidos do Waltér: importar plano, peito inferior, treino de X minutos, execução no chat, ficha nova no iPhone e dias forçados, Claude, 04/12/2026
 
 - Origem: pedidos registrados pelo Waltér (`agent_requests`), lidos com o OK do Caio. O único de fora (28/11) pedia para importar um plano escrito de 4 dias; o resto, do Caio.

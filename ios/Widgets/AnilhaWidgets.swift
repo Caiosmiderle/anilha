@@ -3,7 +3,8 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
-@main
+/// Sem `@main` (fica em AnilhaWidgetsMain.swift): o C.A.I. Superapp junta esta Live Activity
+/// com as dos outros apps numa extensão só.
 struct AnilhaWidgets: WidgetBundle {
     var body: some Widget {
         TreinoAoVivo()

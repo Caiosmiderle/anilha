@@ -1,22 +1,9 @@
 import AnilhaCore
 import SwiftUI
 
-/// Conta, treino offline e sincronização com as mesmas RPCs do PWA.
-@main
-struct AnilhaApp: App {
-    var body: some Scene {
-        WindowGroup {
-            #if DEBUG
-            if ModoDemo.solicitado { DemoView(tela: ModoDemo.tela) }
-            else { ContaRaiz() }
-            #else
-            ContaRaiz()
-            #endif
-        }
-    }
-}
-
-private struct ContaRaiz: View {
+/// Tela raiz do Anilha. O `@main` fica em AnilhaMain.swift para o C.A.I. Superapp (repo
+/// cai-superapp) mostrar esta mesma tela dentro dele.
+struct ContaRaiz: View {
     @State private var conta = ContaStore.compartilhada
     @State private var linkAberto = false
     @State private var linkFalhou: String?

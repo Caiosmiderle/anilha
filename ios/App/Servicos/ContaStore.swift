@@ -84,7 +84,13 @@ final class ContaStore {
             let url = Bundle.main.url(forResource: "exercises", withExtension: "json")
             guard let url else { throw ReadSync.Failure.invalidPage }
             catalogo = try JSONDecoder().decode([ReadRow].self, from: Data(contentsOf: url))
+            #if SUPERAPP
+            // No C.A.I. Superapp o banco padrão do SwiftData é do CRUNNING: o Anilha usa arquivo próprio.
+            try? FileManager.default.createDirectory(at: URL.applicationSupportDirectory, withIntermediateDirectories: true)
+            let local = try CacheLeitura(storeURL: URL.applicationSupportDirectory.appending(path: "anilha.store"))
+            #else
             let local = try CacheLeitura()
+            #endif
             cache = local
             // Check Keychain access before SDK's forgiving storage loader. Locked is not signed out.
             _ = try chaveiro.retrieve(key: "anilha-session")
