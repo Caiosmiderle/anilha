@@ -58,6 +58,19 @@ struct CartaoHoje: View {
                             .disabled(conta.ativa != nil)
                             .accessibilityLabel("Começar \(ficha.string("name") ?? "ficha")")
                         }
+                        Section {
+                            Button {
+                                guard owner == conta.dono, conta.ativa == nil else { folha = nil; return }
+                                conta.comecarEmBranco()
+                                if conta.sessaoAberta != nil { folha = nil }
+                            } label: {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Label("Treino em branco", systemImage: "plus")
+                                    Text("Adicione exercícios enquanto treina").font(.footnote).foregroundStyle(Tema.tintaSuave)
+                                }.frame(minHeight: 44)
+                            }
+                            .disabled(conta.ativa != nil)
+                        }
                         if let erro = conta.erro { Text(erro).foregroundStyle(Tema.perigo) }
                     }
                     .navigationTitle("Treinar outra ficha")

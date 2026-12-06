@@ -441,6 +441,15 @@ final class ContaStore {
             sessaoAberta = ativa?.id
         }
     }
+    /// "Treino em branco" do site: começa sem ficha e os exercícios entram durante o treino.
+    func comecarEmBranco() {
+        do { try recarregar() }
+        catch { erro = "Não foi possível abrir o treino salvo. Tente novamente antes de começar outro."; return }
+        if let ativa { sessaoAberta = ativa.id; return }
+        if gravar(Workout.startBlank(dados, today: LocalDay.today(), now: Date.now.timeIntervalSince1970 * 1000)) {
+            sessaoAberta = ativa?.id
+        }
+    }
     func rascunhoSalvo(_ setID: String) -> ReadRow? {
         guard let dono, let cache else { return nil }
         do { return try cache.rascunho(dono, set: setID) }

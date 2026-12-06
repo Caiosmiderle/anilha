@@ -167,7 +167,14 @@ public final class CacheLeitura {
             var written: [PushChange] = []
             for change in changes {
                 // profiles: modo retorno; exercises: exercício próprio criado no iPhone. Como no site.
-                guard ["day_overrides", "plans", "sessions", "session_items", "sets", "records", "routines", "routine_items", "body_logs", "profiles", "exercises"].contains(change.table), !change.row.id.isEmpty else { throw ReadSync.Failure.invalidPage }
+                guard ["day_overrides", "plans", "sessions", "session_items", "sets", "records", "routines", "routine_items", "body_logs", "pain_reports", "profiles", "exercises"].contains(change.table), !change.row.id.isEmpty else { throw ReadSync.Failure.invalidPage }
+                // Dor marcada no treino é dado de saúde: só com a permissão ligada, como no site.
+                if change.table == "pain_reports" || (change.table == "session_items" && change.row.string("pain_joint") != nil
+                    && beforeData.active("session_items").first(where: { $0.id == change.row.id })?.string("pain_joint") != change.row.string("pain_joint")) {
+                    guard History.healthOn(try metadados(dono)["consent"]),
+                          change.table != "pain_reports" || change.row.deleted || Workout.joints.contains(change.row.string("joint") ?? "")
+                    else { throw ReadSync.Failure.invalidPage }
+                }
                 if change.table == "day_overrides" {
                     try DayAdjustments.validate(change.row, health: History.healthOn(try metadados(dono)["consent"]))
                 }

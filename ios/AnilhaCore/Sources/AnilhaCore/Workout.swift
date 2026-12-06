@@ -226,8 +226,8 @@ public enum Workout {
             "rest_started_at": .null, "rest_duration_sec": .null])))
         return changes
     }
-    public static func skip(_ data: ReadData, item: ReadRow) -> [PushChange] {
-        [PushChange("session_items", item.changing(["status": .string("skipped"), "skip_reason": .null]))] +
+    public static func skip(_ data: ReadData, item: ReadRow, reason text: String? = nil) -> [PushChange] {
+        [PushChange("session_items", item.changing(["status": .string("skipped"), "skip_reason": reason(text)]))] +
         sets(data, item.id).filter { $0.number("completed_at") == nil }.map { PushChange("sets", $0.changing(["deleted": .bool(true)])) }
     }
     /// The warm-up goes with the first exercise actually done (a request of Caio): while no set of
@@ -323,7 +323,7 @@ public enum Workout {
                 PushChange("session_items", item.changing(["planned_sets": .number(max(0, (item.number("planned_sets") ?? 0) - 1))]))]
     }
     public static func substitute(_ data: ReadData, item: ReadRow, exercise: ReadRow, catalog: [ReadRow], today: String,
-                                  newID: () -> String = id) -> [PushChange] {
+                                  reason text: String? = nil, newID: () -> String = id) -> [PushChange] {
         guard item.string("exercise_id") != exercise.id else { return [] }
         let all = sets(data, item.id), done = all.filter { $0.number("completed_at") != nil }, pending = all.filter { $0.number("completed_at") == nil }
         var changes = pending.map { PushChange("sets", $0.changing(["deleted": .bool(true)])) }
@@ -335,7 +335,7 @@ public enum Workout {
             else { targetMin = exercise.string("primary_group") == "core" ? 12 : exercise.bool("compound") == true ? 8 : 10; targetMax = targetMin == 8 ? 12 : 15 }
         }
         var next = item.changing(["exercise_id": .string(exercise.id), "original_exercise_id": item.fields["original_exercise_id"] == .null ? item.fields["exercise_id"] ?? .null : item.fields["original_exercise_id"] ?? item.fields["exercise_id"] ?? .null,
-            "substitution_reason": .null, "target_min": .number(targetMin), "target_max": .number(targetMax), "warmup_sets": .number(0)])
+            "substitution_reason": reason(text), "target_min": .number(targetMin), "target_max": .number(targetMax), "warmup_sets": .number(0)])
         if !done.isEmpty {
             let position = item.number("position") ?? 0, session = item.string("session_id") ?? ""
             for sibling in items(data, session) where (sibling.number("position") ?? 0) > position {

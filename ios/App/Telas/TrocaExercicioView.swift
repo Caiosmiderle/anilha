@@ -8,8 +8,10 @@ struct TrocaExercicioView: View {
     let atual: ReadRow
     /// Exercícios que já estão no treino; o atual sempre fica de fora.
     let noTreino: [String]
-    let escolher: (ReadRow) -> Void
+    /// O exercício escolhido e o motivo (opcional), que entra nas próximas sugestões como no site.
+    let escolher: (ReadRow, String?) -> Void
     let cancelar: () -> Void
+    @State private var motivo: String?
     @State private var busca = ""
     @State private var grupoTodo = false
 
@@ -36,6 +38,24 @@ struct TrocaExercicioView: View {
 
     var body: some View {
         List {
+            if busca.isEmpty {
+                Section("Motivo, se quiser") {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(Workout.swapReasons, id: \.self) { texto in
+                                let marcado = motivo == texto
+                                Button { motivo = marcado ? nil : texto } label: {
+                                    Text(texto).font(.subheadline).padding(.horizontal, 12).frame(minHeight: 36)
+                                        .background(marcado ? Tema.marcaFundo : Tema.sutil, in: Capsule())
+                                        .overlay(Capsule().strokeBorder(marcado ? Tema.marcaForte : .clear))
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityAddTraits(marcado ? .isSelected : [])
+                            }
+                        }
+                    }
+                }
+            }
             if busca.isEmpty && !grupoTodo {
                 Section {
                     let lista = sugestoes
@@ -43,7 +63,7 @@ struct TrocaExercicioView: View {
                         Text("Nenhum substituto do mesmo grupo. Veja todos ou busque pelo nome.").foregroundStyle(Tema.tintaSuave)
                     }
                     ForEach(lista, id: \.exercise.id) { s in
-                        Button { escolher(s.exercise) } label: {
+                        Button { escolher(s.exercise, motivo) } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(s.exercise.string("name") ?? "Exercício").foregroundStyle(Tema.tinta)
                                 Text(s.reason).font(.footnote).foregroundStyle(Tema.tintaSuave)
@@ -59,7 +79,7 @@ struct TrocaExercicioView: View {
                     if grupoTodo && busca.isEmpty { Button("Voltar aos sugeridos") { grupoTodo = false } }
                     if outros.isEmpty { Text("Nenhum exercício encontrado.").foregroundStyle(Tema.tintaSuave) }
                     ForEach(outros) { e in
-                        Button { escolher(e) } label: {
+                        Button { escolher(e, motivo) } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(e.string("name") ?? "Exercício").foregroundStyle(Tema.tinta)
                                 if let musculos = descricaoMusculos(e) {

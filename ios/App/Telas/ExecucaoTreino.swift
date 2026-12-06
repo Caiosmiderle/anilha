@@ -1,5 +1,6 @@
 import AnilhaCore
 import SwiftUI
+import UIKit
 
 struct ExecucaoTreino: View {
     let conta: ContaStore
@@ -16,6 +17,8 @@ struct ExecucaoTreino: View {
     @State private var confirmarFim = false
     @State private var confirmarDescarte = false
     @State private var trocar: ReadRow?
+    @State private var pular: ReadRow?
+    @State private var folha: FolhaTreino?
     @State private var busca = ""
     @State private var erro: String?
     @State private var aviso: String?
@@ -52,6 +55,7 @@ struct ExecucaoTreino: View {
         return LocalDay.today()
     }
     private var lb: Bool { conta.dados.active("profiles").first?.string("unit") == "lb" }
+    private var dia: String { session.string("local_date") ?? LocalDay.today() }
     /// A mesma troca nos últimos 2 treinos desta ficha: oferece deixar de vez (regra do site).
     private var habito: SwapPrefs.Habit? {
         guard let routine = session.string("routine_id") else { return nil }
@@ -164,16 +168,59 @@ struct ExecucaoTreino: View {
             NavigationStack {
                 TrocaExercicioView(conta: conta, atual: exercises[alvo.string("exercise_id") ?? ""] ?? alvo,
                                    noTreino: items.compactMap { $0.string("exercise_id") },
-                                   escolher: { replacement in
+                                   escolher: { replacement, motivo in
                     if let live = items.first(where: { $0.id == alvo.id }),
                        conta.dados.active("sessions").contains(where: { $0.id == session.id && $0.string("status") == "active" }),
-                       conta.gravar(Workout.substitute(conta.dados, item: live, exercise: replacement, catalog: conta.catalogo, today: LocalDay.today())) {
+                       conta.gravar(Workout.substitute(conta.dados, item: live, exercise: replacement, catalog: conta.catalogo,
+                                                       today: LocalDay.today(), reason: motivo)) {
                         trocar = nil; selecionada = nil; rascunho = nil
                     }
                 }, cancelar: { trocar = nil })
             }
         }
+        .sheet(item: $folha) { folhaView($0) }
+        .confirmationDialog("Pular exercício?", isPresented: Binding(get: { pular != nil }, set: { if !$0 { pular = nil } }),
+                            titleVisibility: .visible, presenting: pular) { alvo in
+            ForEach(Workout.skipReasons, id: \.self) { motivo in Button(motivo) { pularItem(alvo, motivo: motivo) } }
+            Button("Pular sem motivo") { pularItem(alvo, motivo: nil) }
+            Button("Continuar no exercício", role: .cancel) {}
+        } message: { _ in Text("O motivo entra nas próximas sugestões.") }
     }
+
+    @ViewBuilder private func folhaView(_ f: FolhaTreino) -> some View {
+        switch f {
+        case .adicionar:
+            NavigationStack {
+                ExerciciosView(conta: conta, excluir: Set(items.compactMap { $0.string("exercise_id") }), aoEscolher: { ex in adicionar(ex) })
+                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fechar") { folha = nil } } }
+            }
+        case .digitar(let id):
+            DigitarSeries(conta: conta, sessionID: session.id, itemID: id, today: dia)
+        case .dor(let id):
+            MarcarDor(conta: conta, itemID: id, today: dia)
+        case .notaExercicio(let id):
+            NotaTreinoView(titulo: "Nota do exercício", inicial: items.first { $0.id == id }?.string("note"), limite: 500) { texto in
+                guard let item = items.first(where: { $0.id == id }) else { return false }
+                let changes = Workout.note("session_items", item, text: texto)
+                return changes.isEmpty || conta.gravar(changes)
+            }
+        case .notaSerie(let id):
+            NotaTreinoView(titulo: "Nota da série", inicial: allSets.first { $0.id == id }?.string("note"), limite: 300) { texto in
+                guard let set = allSets.first(where: { $0.id == id }) else { return false }
+                let changes = Workout.note("sets", set, text: texto)
+                return changes.isEmpty || conta.gravar(changes)
+            }
+        case .notaTreino:
+            NotaTreinoView(titulo: "Nota do treino", inicial: sessaoViva.string("note"), limite: 1000) { texto in
+                let changes = Workout.note("sessions", sessaoViva, text: texto)
+                return changes.isEmpty || conta.gravar(changes)
+            }
+        case .historico(let exerciseID):
+            HistoricoExercicioTreino(conta: conta, exerciseID: exerciseID, sessionID: session.id)
+        }
+    }
+    /// A sessão como está no cache agora (a nota não pode sobrescrever o descanso que mudou).
+    private var sessaoViva: ReadRow { conta.dados.active("sessions").first { $0.id == session.id } ?? session }
 
 
     private func avisoHabito(_ h: SwapPrefs.Habit) -> some View {
@@ -227,6 +274,8 @@ struct ExecucaoTreino: View {
                         }
                     }
                 }
+                Button("Adicionar exercício", systemImage: "plus") { folha = .adicionar }
+                Button("Nota do treino", systemImage: "note.text") { folha = .notaTreino }
                 Button("Concluir treino") { confirmarFim = true }
                 Button("Minimizar treino") { conta.sessaoAberta = nil; dismiss() }
                 Button("Descartar treino", systemImage: "trash", role: .destructive) { confirmarDescarte = true }
@@ -261,6 +310,10 @@ struct ExecucaoTreino: View {
                         if let dica { Text("Waltér: \(dica)").font(.subheadline).foregroundStyle(Tema.tintaSuave).accessibilityIdentifier("focus-hint") }
                         // The load advice is about work sets: none over the warm-up.
                         if let item, next?.string("kind") == "work" { sugestao(item, exercise: exercise) }
+                    } else if items.isEmpty {
+                        Text("Treino em branco").font(.title2)
+                        Text("Adicione os exercícios enquanto treina, ou digite as séries já feitas.")
+                            .font(.subheadline).foregroundStyle(Tema.tintaSuave)
                     } else {
                         Text("Tudo feito").font(.title2)
                         Text("\(done)").font(.system(size: tamanhoPrincipal, weight: .bold, design: .rounded))
@@ -339,29 +392,37 @@ struct ExecucaoTreino: View {
     }
 
     @ViewBuilder private func acoesExercicioAtivo(_ item: ReadRow) -> some View {
-        Button("Mais uma série", systemImage: "plus") {
-            _ = conta.gravar(Workout.addSet(conta.dados, item: item))
-        }
-        if Workout.sets(conta.dados, item.id).contains(where: { $0.number("completed_at") == nil }) {
-            Button("Uma série a menos", systemImage: "minus") {
-                if conta.gravar(Workout.removePendingSet(conta.dados, item: item)) { selecionada = nil }
+        Section {
+            Button("Fazer agora", systemImage: "arrow.up.to.line") {
+                _ = conta.gravar(comAquecimento(Workout.move(conta.dados, item: item, end: false)))
+            }
+            Button("Deixar para o fim", systemImage: "arrow.down.to.line") {
+                _ = conta.gravar(comAquecimento(Workout.move(conta.dados, item: item, end: true)))
+                selecionada = nil
+            }
+            Button("Trocar exercício", systemImage: "arrow.triangle.2.circlepath") {
+                trocar = item
+                busca = ""
             }
         }
-        Button("Trocar exercício") {
-            trocar = item
-            busca = ""
+        Section {
+            Button("Digitar séries", systemImage: "keyboard") { folha = .digitar(item.id) }
+            Button("Mais uma série", systemImage: "plus") {
+                _ = conta.gravar(Workout.addSet(conta.dados, item: item))
+            }
+            if Workout.sets(conta.dados, item.id).contains(where: { $0.number("completed_at") == nil }) {
+                Button("Uma série a menos", systemImage: "minus") {
+                    if conta.gravar(Workout.removePendingSet(conta.dados, item: item)) { selecionada = nil }
+                }
+            }
         }
-        Button("Deixar para o fim") {
-            _ = conta.gravar(comAquecimento(Workout.move(conta.dados, item: item, end: true)))
-            selecionada = nil
+        Section {
+            // Dor é dado de saúde: só com a permissão ligada, como no site.
+            if conta.saudePermitida { Button("Marcar dor", systemImage: "bandage") { folha = .dor(item.id) } }
+            Button("Nota do exercício", systemImage: "note.text") { folha = .notaExercicio(item.id) }
+            Button("Ver histórico", systemImage: "clock.arrow.circlepath") { folha = .historico(item.string("exercise_id") ?? "") }
         }
-        Button("Fazer agora") {
-            _ = conta.gravar(comAquecimento(Workout.move(conta.dados, item: item, end: false)))
-        }
-        Button("Pular exercício", role: .destructive) {
-            _ = conta.gravar(comAquecimento(Workout.skip(conta.dados, item: item)))
-            selecionada = nil
-        }
+        Button("Pular exercício", systemImage: "forward.end", role: .destructive) { pular = item }
     }
 
     @ViewBuilder private func sugestao(_ item: ReadRow, exercise: ReadRow) -> some View {
@@ -404,6 +465,15 @@ struct ExecucaoTreino: View {
                 Spacer(minLength: 0)
             }.frame(minHeight: 44).contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityLabel("\(kind) \(pos), \(resumoSerie(set, lb: lb)), \(completed ? "feita" : "ajustar")")
+        .contextMenu {
+            if completed {
+                Button("Desfazer série feita", systemImage: "arrow.uturn.backward") { desfazer(set) }
+            }
+            Button(set.string("kind") == "warmup" ? "Marcar como trabalho" : "Marcar como aquecimento", systemImage: "flame") {
+                _ = conta.gravar(Workout.toggleKind(conta.dados, set: set))
+            }
+            Button("Nota da série", systemImage: "note.text") { folha = .notaSerie(set.id) }
+        }
     }
 
     @ViewBuilder private var esforco: some View {
@@ -421,6 +491,9 @@ struct ExecucaoTreino: View {
                         }.buttonStyle(.plain).accessibilityAddTraits(set.number("rir") == Double(3 - index) ? .isSelected : [])
                     }
                 }.accessibilityElement(children: .contain).accessibilityLabel("Esforço da série")
+                Button("Desfazer série", systemImage: "arrow.uturn.backward") { desfazer(set) }
+                    .font(.footnote).frame(minHeight: 44)
+                    .accessibilityHint("Volta a série para por fazer")
             }
         }
     }
@@ -471,9 +544,20 @@ struct ExecucaoTreino: View {
         }
     }
     private var concluirTreino: some View {
-        Button { confirmarFim = true } label: {
-            Label("Concluir treino", systemImage: "checkmark").frame(maxWidth: .infinity)
-        }.buttonStyle(.principalAnilha).controlSize(.large)
+        VStack(spacing: 8) {
+            if items.isEmpty {
+                // Treino em branco: o primeiro exercício entra por aqui.
+                Button { folha = .adicionar } label: {
+                    Label("Adicionar exercício", systemImage: "plus").frame(maxWidth: .infinity)
+                }.buttonStyle(.principalAnilha).controlSize(.large)
+            } else {
+                Button { confirmarFim = true } label: {
+                    Label("Concluir treino", systemImage: "checkmark").frame(maxWidth: .infinity)
+                }.buttonStyle(.principalAnilha).controlSize(.large)
+                Button("Adicionar exercício", systemImage: "plus") { folha = .adicionar }
+                    .font(.subheadline).frame(minHeight: 44)
+            }
+        }
     }
     private func controlesDescanso(left: Int) -> some View {
         VStack(spacing: 12) {
@@ -510,6 +594,21 @@ struct ExecucaoTreino: View {
     private func comAquecimento(_ changes: [PushChange]) -> [PushChange] {
         guard !changes.isEmpty else { return changes }
         return Workout.withWarmup(conta.dados, changes, catalog: conta.catalogo, today: session.string("local_date") ?? LocalDay.today())
+    }
+    private func adicionar(_ exercise: ReadRow) {
+        let changes = Workout.addExercise(conta.dados, session: session.id, exercise: exercise, today: dia)
+        if !changes.isEmpty, conta.gravar(comAquecimento(changes)) { folha = nil; selecionada = nil }
+    }
+    private func pularItem(_ alvo: ReadRow, motivo: String?) {
+        guard let live = items.first(where: { $0.id == alvo.id }) else { return }
+        if conta.gravar(comAquecimento(Workout.skip(conta.dados, item: live, reason: motivo))) { selecionada = nil }
+    }
+    /// Série marcada por engano volta a ficar por fazer e vira a próxima.
+    private func desfazer(_ set: ReadRow) {
+        let changes = Workout.uncomplete(conta.dados, set: set)
+        guard !changes.isEmpty, conta.gravar(changes) else { return }
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        esforcoID = nil; rascunho = nil; selecionada = set.id
     }
     private func descartar() {
         let changes = Workout.deleteSession(conta.dados, session: session.id, catalog: conta.catalogo)
