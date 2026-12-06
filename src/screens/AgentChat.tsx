@@ -590,10 +590,10 @@ export default function AgentChat({
             rows={1}
             maxLength={4000}
             onKeyDown={(ev) => {
-              // Enter sends, Shift+Enter breaks the line. On a touch screen the return key
-              // keeps adding lines (a pasted or typed plan), and the button sends.
+              // Enter sends, Shift+Enter breaks the line. Only on a phone or tablet (no mouse
+              // or trackpad at all) the return key keeps adding lines and the button sends.
               if (ev.key !== 'Enter' || ev.shiftKey || ev.nativeEvent.isComposing) return;
-              if (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches)
+              if (typeof matchMedia === 'function' && !matchMedia('(any-pointer: fine)').matches)
                 return;
               ev.preventDefault();
               ev.currentTarget.form?.requestSubmit();
