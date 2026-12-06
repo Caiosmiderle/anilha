@@ -196,7 +196,8 @@ function proposePlan(i: Record<string, unknown>, c: AgentContext): ToolOutcome {
   if (typeof i.objetivo === 'string') draft.goal = i.objetivo as OnboardingParams['goal'];
   if (typeof i.nivel === 'string') draft.level = i.nivel as OnboardingParams['level'];
   if (typeof i.minutos === 'number') draft.minutes = i.minutos;
-  if (typeof i.forcar_dias === 'boolean') draft.force_gym_days = i.forcar_dias;
+  // true forces the person's number of days; false keeps what the profile has.
+  if (i.forcar_dias === true) draft.force_gym_days = true;
   // The split the way the screens choose it: the person's own, or the one that fits.
   const picked =
     !!c.params.split_style || typeof i.divisao === 'string' || typeof i.fichas === 'number';
@@ -327,7 +328,9 @@ function newFicha(i: Record<string, unknown>, c: AgentContext): ToolOutcome {
     // What the person wrote wins (an imported plan); otherwise the app's default.
     rest_sec:
       x.descanso_segundos ?? (EXERCISES_BY_ID.get(String(x.exercicio_id))?.compound ? 120 : 90),
-    ...(x.aquecimento != null ? { warmup_sets: x.aquecimento as number } : {}),
+    ...(x.aquecimento != null && x.aquecimento !== 0
+      ? { warmup_sets: x.aquecimento as number }
+      : {}),
   })) as ContextFicha['items'];
   const invalid = invalidItems(items);
   if (invalid) return failed(`Não foi: ${invalid}`);

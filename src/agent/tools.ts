@@ -95,11 +95,12 @@ export const AGENT_TOOLS: AgentTool[] = [
         type: 'integer',
         description: 'Tempo por treino, em minutos inteiros positivos. null se não muda.',
       }),
-      forcar_dias: orNull({
+      // Not nullable on purpose: strict tools allow at most 16 nullable or union parameters.
+      forcar_dias: {
         type: 'boolean',
         description:
-          'true quando a pessoa insiste no número de dias (o gerador costuma sugerir menos para descansar, e as fichas passam a revezar). null mantém a escolha atual.',
-      }),
+          'true quando a pessoa insiste no número de dias (o gerador costuma sugerir menos para descansar, e as fichas passam a revezar); false mantém a escolha atual.',
+      },
       motivo: { type: 'string', description: 'O que a pessoa pediu, numa frase.' },
     }),
   },
@@ -171,11 +172,11 @@ export const AGENT_TOOLS: AgentTool[] = [
             description:
               'Descanso entre séries, de 0 a 600 segundos, quando a pessoa disse; null usa o padrão do app.',
           }),
-          aquecimento: orNull({
+          aquecimento: {
             type: 'integer',
             enum: [0, 1, 2, 3, 4, 5],
-            description: 'Séries de aquecimento, de 0 a 5, quando a pessoa disse; null é nenhuma.',
-          }),
+            description: 'Séries de aquecimento, de 0 a 5, quando a pessoa disse; 0 é nenhuma.',
+          },
         }),
       },
       substitui_ficha_id: orNull({

@@ -211,7 +211,7 @@ public enum AgentChat {
                 "target_min": x["repeticoes_min"] ?? .null, "target_max": x["repeticoes_max"] ?? .null,
                 "rest_sec": (x["descanso_segundos"] == nil || x["descanso_segundos"] == .null) ? .number(compound ? 120 : 90) : x["descanso_segundos"]!,
             ]
-            if let w = x["aquecimento"], w != .null { fields["warmup_sets"] = w }
+            if let w = x["aquecimento"], w != .null, w != .number(0) { fields["warmup_sets"] = w }
             _ = row
             items.append(ReadRow(fields: fields))
         }

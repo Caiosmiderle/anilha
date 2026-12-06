@@ -10878,8 +10878,7 @@
                 "sets": 4,
                 "target_min": 12,
                 "target_max": 15,
-                "rest_sec": 60,
-                "warmup_sets": 0
+                "rest_sec": 60
               }
             ],
             "per_week": 1.5

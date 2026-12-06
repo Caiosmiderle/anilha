@@ -336,7 +336,7 @@ describe('propor_plano com o número de dias da pessoa', () => {
   const ctx = () => context({ ...mariana, returning: false, run_days: 0 });
 
   it('quando o gerador sugere menos dias, o Waltér fica sabendo e pode oferecer manter', () => {
-    const out = executeTool('propor_plano', { ...pedido, forcar_dias: null }, ctx());
+    const out = executeTool('propor_plano', { ...pedido, forcar_dias: false }, ctx());
     const plan = (out.proposal as { plan: { gym_per_week: number } }).plan;
     expect(plan.gym_per_week).toBe(4);
     expect(out.result).toContain('A pessoa pediu 5 dias e o gerador sugeriu 4');
