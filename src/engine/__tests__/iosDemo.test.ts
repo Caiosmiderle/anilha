@@ -65,7 +65,8 @@ describe('fixture pública da apresentação SwiftUI', () => {
   it('isola a entrada Debug antes da raiz que abre a conta', () => {
     expect(source.startsWith('#if DEBUG')).toBe(true);
     expect(source.trimEnd().endsWith('#endif')).toBe(true);
-    const app = readFileSync(new URL('../../../ios/App/AnilhaApp.swift', import.meta.url), 'utf8');
+    // O @main fica em AnilhaMain.swift desde a entrada separada para o C.A.I. Superapp.
+    const app = readFileSync(new URL('../../../ios/App/AnilhaMain.swift', import.meta.url), 'utf8');
     expect(app).toContain('if ModoDemo.solicitado { DemoView');
     expect(app).toContain('#else\n            ContaRaiz()');
     expect(source).toContain('arguments.contains("-demo")');
