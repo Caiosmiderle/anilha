@@ -1,5 +1,14 @@
 # Registro entre Codex e Claude
 
+## Treino deitado, token do CRUNNING pela conta e Botão de Ação no C.A.I., Claude, 06/12/2026
+
+- Pedido do Caio: "no Anilha faz sentido a tela ficar de lado durante o treino" (o resto em pé) e o Botão de Ação marcar "Série feita" e começar o descanso. Branch `claude/ios-treino-deitado`, a partir da `main` 40873cb.
+- Orientação: `OrientacaoTreino` (Servicos) guarda a máscara; `ExecucaoTreino` libera deitado ao aparecer e devolve em pé ao sumir; `AnilhaMain.swift` ganhou um delegate que responde ao iOS; `project.yml` passa a declarar retrato e paisagem no iPhone. No C.A.I. quem responde é o delegate do casco, pela `AnilhaEntrada.orientacoes`.
+- Tela do treino deitada (`verticalSizeClass == .compact`): cabeçalho e números à esquerda, controles (descanso, editor, Série feita) numa coluna de 340 pt à direita. Em pé, nada muda (os controles saíram para `controles(resting:left:)`).
+- `ContaStore.gerarTokenCrunning()`: a RPC `crunning_generate_token` com a sessão logada (revoga o token anterior, como o botão do site). Só o C.A.I. chama, uma vez, quando o CRUNNING ainda não tem token.
+- O Botão de Ação mora no C.A.I. (`Casco/Atalhos.swift`); do Anilha usa `LiveWorkout.snapshot` + `registrarPelaTelaBloqueada`, o caminho do botão da Live Activity.
+- Validação: `iosDemo.test.ts` passa no Windows; Swift no CI desta branch. Revisão pelo Codex: **PENDENTE**.
+
 ## Treino no iPhone com as ações do site, Claude, 06/12/2026
 
 - Pedido do Caio (vídeo do C.A.I.): o treino no iPhone tinha menos opções que o do PWA ("desfazer um exercício, trocar, criar um novo do zero"). Branch `claude/ios-treino-paridade`, a partir da `main` 86a97ab.

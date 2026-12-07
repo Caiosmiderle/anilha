@@ -441,6 +441,18 @@ final class ContaStore {
             sessaoAberta = ativa?.id
         }
     }
+    /// C.A.I. Superapp: gera o token da troca com o CRUNNING pela conta já logada (a mesma RPC do
+    /// botão "Gerar token" do site, que revoga o anterior). O token não fica guardado aqui.
+    func gerarTokenCrunning() async -> String? {
+        guard let dono, let cliente, !limpezaPendente else { return nil }
+        struct Resposta: Decodable, Sendable { let token: String }
+        do {
+            let session = try await cliente.auth.session
+            guard session.user.id.uuidString.lowercased() == dono, self.dono == dono else { return nil }
+            let resposta: Resposta = try await rpc("crunning_generate_token", body: Data("{}".utf8), token: session.accessToken)
+            return resposta.token.hasPrefix("anl_") ? resposta.token : nil
+        } catch { return nil }
+    }
     /// "Treino em branco" do site: começa sem ficha e os exercícios entram durante o treino.
     func comecarEmBranco() {
         do { try recarregar() }

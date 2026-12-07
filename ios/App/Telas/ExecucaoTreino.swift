@@ -8,6 +8,8 @@ struct ExecucaoTreino: View {
     let jogoInicial: RestCardGame?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var fase
+    /// iPhone deitado (só o C.A.I. libera girar, e só durante o treino): números à esquerda, botões à direita.
+    @Environment(\.verticalSizeClass) private var alturaClasse
     @State private var foco: Bool
     @State private var ajustar = false
     @State private var selecionada: String?
@@ -98,26 +100,36 @@ struct ExecucaoTreino: View {
             let end = Workout.restEnd(session)
             let left = max(0, Int(ceil(((end ?? now) - now) / 1000)))
             let resting = left > 0
-            VStack(spacing: 0) {
-                cabecalho(now: now)
-                if let habito { avisoHabito(habito) }
-                if foco { centro(resting: resting, left: left) }
-                else { lista }
-            }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                VStack(spacing: 12) {
-                    if let erro = erro ?? conta.erro { Text(erro).font(.footnote).foregroundStyle(Tema.perigo) }
-                    if !foco { esforco }
-                    if resting {
-                        if !foco { Text(relogioTreino(Double(left))).font(.largeTitle.bold()).monospacedDigit().accessibilityLabel("Descanso, \(left) segundos") }
-                        controlesDescanso(left: left)
-                    } else if !foco || ajustar {
-                        if next != nil { editor }
-                        else { concluirTreino }
-                    } else { acoesFoco }
+            Group {
+                if alturaClasse == .compact {
+                    HStack(spacing: 0) {
+                        VStack(spacing: 0) {
+                            cabecalho(now: now)
+                            if foco { centro(resting: resting, left: left) }
+                            else { lista }
+                        }
+                        ScrollView {
+                            controles(resting: resting, left: left)
+                                .padding(16)
+                        }
+                        .scrollBounceBehavior(.basedOnSize)
+                        .frame(width: 340)
+                        .frame(maxHeight: .infinity)
+                        .background(Tema.superficie)
+                    }
+                } else {
+                    VStack(spacing: 0) {
+                        cabecalho(now: now)
+                        if let habito { avisoHabito(habito) }
+                        if foco { centro(resting: resting, left: left) }
+                        else { lista }
+                    }
+                    .safeAreaInset(edge: .bottom, spacing: 0) {
+                        controles(resting: resting, left: left)
+                            .padding(16).frame(maxWidth: .infinity)
+                            .background(Tema.superficie)
+                    }
                 }
-                .padding(16).frame(maxWidth: .infinity)
-                .background(Tema.superficie)
             }
             .onChange(of: context.date, initial: true) { _, _ in atualizarDescanso(now: now) }
             .onChange(of: end) { _, _ in atualizarDescanso(now: Date.now.timeIntervalSince1970 * 1000) }
@@ -137,6 +149,8 @@ struct ExecucaoTreino: View {
         .onChange(of: fase) { _, value in
             if value == .active { atualizarDescanso(now: Date.now.timeIntervalSince1970 * 1000) }
         }
+        .onAppear { OrientacaoTreino.treinoAberto(true) }
+        .onDisappear { OrientacaoTreino.treinoAberto(false) }
         .task {
             atualizarDescanso(now: Date.now.timeIntervalSince1970 * 1000)
             // O aviso de fim de descanso só chega com a permissão: pede ao abrir o treino (uma vez só).
@@ -222,6 +236,20 @@ struct ExecucaoTreino: View {
     /// A sessão como está no cache agora (a nota não pode sobrescrever o descanso que mudou).
     private var sessaoViva: ReadRow { conta.dados.active("sessions").first { $0.id == session.id } ?? session }
 
+
+    @ViewBuilder private func controles(resting: Bool, left: Int) -> some View {
+        VStack(spacing: 12) {
+            if let erro = erro ?? conta.erro { Text(erro).font(.footnote).foregroundStyle(Tema.perigo) }
+            if !foco { esforco }
+            if resting {
+                if !foco { Text(relogioTreino(Double(left))).font(.largeTitle.bold()).monospacedDigit().accessibilityLabel("Descanso, \(left) segundos") }
+                controlesDescanso(left: left)
+            } else if !foco || ajustar {
+                if next != nil { editor }
+                else { concluirTreino }
+            } else { acoesFoco }
+        }
+    }
 
     private func avisoHabito(_ h: SwapPrefs.Habit) -> some View {
         let de = exercises[h.original]?.string("name") ?? "este exercício"
