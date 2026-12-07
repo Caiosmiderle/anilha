@@ -167,7 +167,12 @@ public final class CacheLeitura {
             var written: [PushChange] = []
             for change in changes {
                 // profiles: modo retorno; exercises: exercício próprio criado no iPhone. Como no site.
-                guard ["day_overrides", "plans", "sessions", "session_items", "sets", "records", "routines", "routine_items", "body_logs", "pain_reports", "profiles", "exercises"].contains(change.table), !change.row.id.isEmpty else { throw ReadSync.Failure.invalidPage }
+                guard ["day_overrides", "plans", "sessions", "session_items", "sets", "records", "routines", "routine_items", "body_logs", "pain_reports", "profiles", "exercises", "runs"].contains(change.table), !change.row.id.isEmpty else { throw ReadSync.Failure.invalidPage }
+                // Cardio (runs): as regras do banco, e as corridas do CRUNNING ficam como vieram.
+                if change.table == "runs" {
+                    if beforeData.tables["runs"]?.first(where: { $0.id == change.row.id })?.string("source") == "crunning" { throw Cardio.Problem.notYours }
+                    try Cardio.validate(change.row)
+                }
                 // Dor marcada no treino é dado de saúde: o relato só com a permissão ligada, como no site.
                 // (O `pain_joint` do item vai junto no mesmo lote; sem permissão o servidor zera os dois.)
                 if change.table == "pain_reports", !change.row.deleted {

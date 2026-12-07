@@ -20,11 +20,8 @@ struct HistoryEntry: Identifiable {
                 grupo: ["sky": "costas", "peach": "peito", "lime": "pernas", "lavender": "ombros", "pink": "bracos"][Planning.splits.first { $0.id == row.string("split_key") }?.pastel ?? ""])
         }
         let runs = data.active("runs").map { row in
-            let activity = row.string("activity") ?? "corrida"
-            let names = ["bike": "Bike", "natacao": "Natação", "eliptico": "Elíptico", "outro": "Outro cardio"]
-            let runNames = ["leve": "leve", "longo": "longa", "intervalado": "de qualidade"]
-            let source = row.string("source") == "crunning" ? " do CRUNNING" : ""
-            let title = (activity == "corrida" ? "Corrida \(runNames[row.string("run_type") ?? "leve"] ?? "leve")" : names[activity] ?? activity.capitalized) + source
+            let source = row.string("source") == "crunning" ? " do CRUNNING" : row.string("strava_id") != nil ? " do Strava" : ""
+            let title = Cardio.name(row) + source
             return HistoryEntry(id: "run:\(row.id)", date: row.string("local_date") ?? "",
                 order: 0, title: title,
                 detail: resumoCardio(row), corrida: true, concluido: true, grupo: nil)
@@ -94,7 +91,7 @@ struct HistoricoView: View {
     }
     @ViewBuilder private func linha(_ entry: HistoryEntry) -> some View {
         if entry.corrida {
-            NavigationLink { DetalheCardioHistorico(entry: entry) } label: { HistoricoLinha(entry: entry) }.buttonStyle(.plain)
+            NavigationLink { DetalheCardioHistorico(conta: conta, entry: entry) } label: { HistoricoLinha(entry: entry) }.buttonStyle(.plain)
         } else {
             Button { conta.sessaoAberta = String(entry.id.dropFirst("session:".count)) } label: { HistoricoLinha(entry: entry) }.buttonStyle(.plain)
         }
@@ -102,10 +99,32 @@ struct HistoricoView: View {
 }
 
 private struct DetalheCardioHistorico: View {
+    let conta: ContaStore
     let entry: HistoryEntry
+    @State private var editar = false
+    @Environment(\.dismiss) private var voltar
+    /// A linha de agora (some depois de apagada); as do CRUNNING se editam no CRUNNING.
+    private var linha: ReadRow? { conta.dados.active("runs").first { "run:\($0.id)" == entry.id } }
     var body: some View {
-        ScrollView { HistoricoLinha(entry: entry).padding(20).cartao().padding(20) }
-            .background { FundoAnilha() }.navigationTitle(entry.title)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                HistoricoLinha(entry: entry).padding(20).cartao()
+                if let nota = linha?.string("note") { Text(nota).foregroundStyle(Tema.tintaSuave) }
+                if linha?.string("source") == "crunning" {
+                    Text("Veio do CRUNNING: para mudar, edite a corrida por lá.").font(.footnote).foregroundStyle(Tema.tintaSuave)
+                }
+            }.padding(20)
+        }
+        .background { FundoAnilha() }.navigationTitle(entry.title)
+        .toolbar {
+            if let linha, linha.string("source") != "crunning" {
+                ToolbarItem(placement: .primaryAction) { Button("Editar") { editar = true } }
+            }
+        }
+        .sheet(isPresented: $editar) {
+            NavigationStack { FolhaCardio(conta: conta, existente: linha) { editar = false } }.tint(Tema.acao)
+        }
+        .onChange(of: linha == nil) { _, sumiu in if sumiu { voltar() } }
     }
 }
 

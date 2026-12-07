@@ -1,5 +1,14 @@
 # Registro entre Codex e Claude
 
+## Cardio no iPhone e relógio do treino sem redesenhar a tela, Claude, 07/12/2026
+
+- Branch `claude/cardio-iphone`, levada à `main` com a autorização do Caio para o C.A.I. Pedidos dele: registrar cardio feito fora pelo iPhone, como o site faz, e o treino estava "bugado" (vídeo: o menu "…" pulava aberto e o app fechou sozinho ao abrir o menu).
+- `AnilhaCore/Cardio.swift`: tipos de `engine/cardio.ts`, `parseDuration` do RunSheet, `save`/`delete` de `ops.ts` (saveRun/deleteRun) com os recordes de corrida recalculados no mesmo lote (`runMilestones` e `recomputeRunRecords`), `validate` com as regras da tabela `runs` (migrações 1, 9 e 21). As linhas com `source = crunning` ficam só leitura, como no site. `fromStrava` mapeia `sport_type` do Strava, mas **nada lê o Strava**: o CRUNNING só envia ao Strava porque a política da API proíbe dados do Strava em IA, e o Waltér leria esses cardios. Testes em `CardioTests.swift`.
+- `AnilhaCache`: `runs` entra no que o iPhone grava, com `Cardio.validate` e recusa de linha do CRUNNING.
+- Telas: `CardioView.swift` (FolhaCardio: tipo, dia, tempo, distância quando o esporte tem, tipo da corrida, esforço, nota). "Registrar cardio" no cartão de hoje; no histórico, o detalhe de um cardio tem Editar (apagar dentro da folha). Títulos do histórico por `Cardio.name` (caminhada, remo e escada não tinham nome).
+- `ExecucaoTreino`: a tela inteira estava dentro de um `TimelineView` de 1 s, com o menu do treino junto; agora só `RelogioTreino` e `ContagemDescanso` andam a cada segundo e o fim do descanso vem de `.task(id: end)`. `RestGameState.update` é chamado no início, no fim e ao voltar para o app, não mais a cada segundo.
+- Validação: Swift só no CI. Revisão pelo Codex: **PENDENTE**. Não testado no aparelho.
+
 ## Treino deitado, token do CRUNNING pela conta e Botão de Ação no C.A.I., Claude, 06/12/2026
 
 - Pedido do Caio: "no Anilha faz sentido a tela ficar de lado durante o treino" (o resto em pé) e o Botão de Ação marcar "Série feita" e começar o descanso. Branch `claude/ios-treino-deitado`, a partir da `main` 40873cb.

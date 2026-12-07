@@ -24,6 +24,10 @@ struct CartaoHoje: View {
                 Button { abrir("fichas") } label: { Label("Treinar outra ficha", systemImage: "rectangle.stack") }
                     .buttonStyle(.glass).frame(minHeight: 44)
                     .accessibilityLabel("Treinar outra ficha")
+                // Cardio feito fora (bike, elíptico, natação...), como o "Registrar cardio" do site.
+                Button { abrir("cardio") } label: { Label("Registrar cardio", systemImage: "heart.circle") }
+                    .buttonStyle(.glass).frame(minHeight: 44)
+                    .accessibilityLabel("Registrar cardio")
             }
             if let erro = conta.erro { Text(erro).foregroundStyle(Tema.perigo) }
         }
@@ -75,6 +79,8 @@ struct CartaoHoje: View {
                     }
                     .navigationTitle("Treinar outra ficha")
                     .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fechar") { folha = nil } } }
+                } else if folha == "cardio" {
+                    FolhaCardio(conta: conta) { folha = nil }
                 } else if let folha {
                     EscolhaAjusteDia(conta: conta, today: today, kind: folha, owner: owner) { self.folha = nil }
                 }

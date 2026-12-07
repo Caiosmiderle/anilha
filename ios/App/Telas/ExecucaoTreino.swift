@@ -25,6 +25,8 @@ struct ExecucaoTreino: View {
     @State private var erro: String?
     @State private var aviso: String?
     @State private var jogos = RestGameState()
+    /// Há descanso correndo (Workout.restEnd no futuro); muda no início e no fim, não a cada segundo.
+    @State private var descansando = false
     @AppStorage("anilha.jogoDescanso") private var jogoPreferido = RestCardGame.blackjack.rawValue
     @AppStorage("anilha.trocaHabitoNao") private var habitoNao = ""
     @ScaledMetric(relativeTo: .largeTitle) private var tamanhoPrincipal: CGFloat = 76
@@ -95,21 +97,21 @@ struct ExecucaoTreino: View {
     }
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-            let now = context.date.timeIntervalSince1970 * 1000
-            let end = Workout.restEnd(session)
-            let left = max(0, Int(ceil(((end ?? now) - now) / 1000)))
-            let resting = left > 0
-            Group {
+        // Só os relógios andam a cada segundo (RelogioTreino e ContagemDescanso). Antes a tela
+        // inteira era refeita todo segundo, com o menu "…" junto: ele pulava aberto e podia fechar
+        // o app. O fim do descanso troca a tela por uma espera (.task(id: end)), não por um relógio.
+        let end = Workout.restEnd(session)
+        let resting = descansando
+        Group {
                 if alturaClasse == .compact {
                     HStack(spacing: 0) {
                         VStack(spacing: 0) {
-                            cabecalho(now: now)
-                            if foco { centro(resting: resting, left: left) }
+                            cabecalho
+                            if foco { centro(resting: resting, end: end) }
                             else { lista }
                         }
                         ScrollView {
-                            controles(resting: resting, left: left)
+                            controles(resting: resting, end: end)
                                 .padding(16)
                         }
                         .scrollBounceBehavior(.basedOnSize)
@@ -119,21 +121,19 @@ struct ExecucaoTreino: View {
                     }
                 } else {
                     VStack(spacing: 0) {
-                        cabecalho(now: now)
+                        cabecalho
                         if let habito { avisoHabito(habito) }
-                        if foco { centro(resting: resting, left: left) }
+                        if foco { centro(resting: resting, end: end) }
                         else { lista }
                     }
                     .safeAreaInset(edge: .bottom, spacing: 0) {
-                        controles(resting: resting, left: left)
+                        controles(resting: resting, end: end)
                             .padding(16).frame(maxWidth: .infinity)
                             .background(Tema.superficie)
                     }
                 }
             }
-            .onChange(of: context.date, initial: true) { _, _ in atualizarDescanso(now: now) }
-            .onChange(of: end) { _, _ in atualizarDescanso(now: Date.now.timeIntervalSince1970 * 1000) }
-        }
+        .task(id: end) { await esperarDescanso(end) }
         .background(Tema.fundo)
         .toolbar(.hidden, for: .navigationBar)
         .sensoryFeedback(.success, trigger: jogos.ready) { _, ready in ready }
@@ -147,7 +147,10 @@ struct ExecucaoTreino: View {
             esforcoID = nil
         }
         .onChange(of: fase) { _, value in
-            if value == .active { atualizarDescanso(now: Date.now.timeIntervalSince1970 * 1000) }
+            guard value == .active else { return }
+            let agora = Date.now.timeIntervalSince1970 * 1000
+            descansando = (Workout.restEnd(session) ?? 0) > agora
+            atualizarDescanso(now: agora)
         }
         .onAppear { OrientacaoTreino.treinoAberto(true) }
         .onDisappear { OrientacaoTreino.treinoAberto(false) }
@@ -237,13 +240,24 @@ struct ExecucaoTreino: View {
     private var sessaoViva: ReadRow { conta.dados.active("sessions").first { $0.id == session.id } ?? session }
 
 
-    @ViewBuilder private func controles(resting: Bool, left: Int) -> some View {
+    /// Descansando até `end`: liga agora e desliga sozinho no fim (ou quando o fim muda: +15 s, pular).
+    private func esperarDescanso(_ end: Double?) async {
+        let agora = Date.now.timeIntervalSince1970 * 1000
+        atualizarDescanso(now: agora)
+        guard let end, end > agora else { descansando = false; return }
+        descansando = true
+        do { try await Task.sleep(for: .milliseconds(Int(end - agora) + 50)) } catch { return }
+        descansando = false
+        atualizarDescanso(now: Date.now.timeIntervalSince1970 * 1000)
+    }
+
+    @ViewBuilder private func controles(resting: Bool, end: Double?) -> some View {
         VStack(spacing: 12) {
             if let erro = erro ?? conta.erro { Text(erro).font(.footnote).foregroundStyle(Tema.perigo) }
             if !foco { esforco }
             if resting {
-                if !foco { Text(relogioTreino(Double(left))).font(.largeTitle.bold()).monospacedDigit().accessibilityLabel("Descanso, \(left) segundos") }
-                controlesDescanso(left: left)
+                if !foco { ContagemDescanso(fim: end) { Text(relogioTreino(Double($0))).font(.largeTitle.bold()).monospacedDigit().accessibilityLabel("Descanso, \($0) segundos") } }
+                controlesDescanso(end: end)
             } else if !foco || ajustar {
                 if next != nil { editor }
                 else { concluirTreino }
@@ -278,13 +292,11 @@ struct ExecucaoTreino: View {
         .padding(.horizontal, 16).padding(.top, 8)
         .accessibilityElement(children: .contain)
     }
-    private func cabecalho(now: Double) -> some View {
+    private var cabecalho: some View {
         HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(session.string("title") ?? "Treino").font(.headline).fixedSize(horizontal: false, vertical: true)
-                Text(relogioTreino((now - (session.number("started_at") ?? now)) / 1000))
-                    .font(.largeTitle.bold()).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
-                    .accessibilityLabel("Tempo de treino").accessibilityValue(relogioTreino((now - (session.number("started_at") ?? now)) / 1000))
+                RelogioTreino(inicio: session.number("started_at"))
                 if !foco { Text("\(done) séries feitas").font(.caption).foregroundStyle(Tema.tintaSuave) }
             }
             Spacer(minLength: 0)
@@ -318,15 +330,17 @@ struct ExecucaoTreino: View {
         } message: { Text(aviso ?? "") }
     }
 
-    private func centro(resting: Bool, left: Int) -> some View {
+    private func centro(resting: Bool, end: Double?) -> some View {
         GeometryReader { geometry in
             ScrollView {
                 VStack(spacing: 20) {
                     if resting {
                         Text("Descanso").font(.title2).foregroundStyle(Tema.tintaSuave)
-                        Text(relogioTreino(Double(left))).font(.system(size: tamanhoPrincipal, weight: .bold, design: .rounded))
-                            .monospacedDigit().lineLimit(1).minimumScaleFactor(0.3)
-                            .accessibilityLabel("Descanso, \(left) segundos")
+                        ContagemDescanso(fim: end) { left in
+                            Text(relogioTreino(Double(left))).font(.system(size: tamanhoPrincipal, weight: .bold, design: .rounded))
+                                .monospacedDigit().lineLimit(1).minimumScaleFactor(0.3)
+                                .accessibilityLabel("Descanso, \(left) segundos")
+                        }
                         if let exercise { Text("Próxima: \(exercise.string("name") ?? "Exercício")\(what.map { ", \($0)" } ?? "")").font(.subheadline).foregroundStyle(Tema.tintaSuave) }
                     } else if let exercise, next != nil {
                         if jogos.ready { Text("Próxima série").font(.headline).foregroundStyle(Tema.marcaForte) }
@@ -587,7 +601,7 @@ struct ExecucaoTreino: View {
             }
         }
     }
-    private func controlesDescanso(left: Int) -> some View {
+    private func controlesDescanso(end: Double?) -> some View {
         VStack(spacing: 12) {
             HStack(spacing: 8) {
                 Button { mudarDescanso(-15) } label: {
@@ -600,8 +614,10 @@ struct ExecucaoTreino: View {
                     Text("Pular").lineLimit(1).minimumScaleFactor(0.5).frame(maxWidth: .infinity)
                 }
             }.buttonStyle(.glass).controlSize(.large).font(.subheadline)
-            ProgressView(value: Double(left), total: max(Double(left), session.number("rest_duration_sec") ?? 90))
-                .accessibilityLabel("Tempo de descanso restante").accessibilityValue("\(left) segundos")
+            ContagemDescanso(fim: end) { left in
+                ProgressView(value: Double(left), total: max(Double(left), session.number("rest_duration_sec") ?? 90))
+                    .accessibilityLabel("Tempo de descanso restante").accessibilityValue("\(left) segundos")
+            }
             Button("Jogar uma mão") { abrirJogo(RestCardGame(rawValue: jogoPreferido) ?? .blackjack) }
                 .font(.subheadline).frame(minHeight: 44)
         }
@@ -723,4 +739,30 @@ private func resumoSerieCompacto(_ set: ReadRow, lb: Bool) -> String {
     let value = set.number("seconds") ?? set.number("reps")
     let amount = value.map { "\(Int($0))\(set.number("seconds") != nil ? " s" : "")" } ?? "Anotar"
     return set.number("load_kg").map { "\(formatarCarga($0, lb: lb)) x \(amount)" } ?? amount
+}
+
+/// O tempo de treino, o único texto do cabeçalho que muda a cada segundo.
+private struct RelogioTreino: View {
+    let inicio: Double?
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            let agora = context.date.timeIntervalSince1970 * 1000
+            let texto = relogioTreino((agora - (inicio ?? agora)) / 1000)
+            Text(texto)
+                .font(.largeTitle.bold()).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
+                .accessibilityLabel("Tempo de treino").accessibilityValue(texto)
+        }
+    }
+}
+
+/// Segundos que faltam de descanso, refeitos a cada segundo só dentro desta caixa.
+private struct ContagemDescanso<Conteudo: View>: View {
+    let fim: Double?
+    @ViewBuilder let conteudo: (Int) -> Conteudo
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            let agora = context.date.timeIntervalSince1970 * 1000
+            conteudo(max(0, Int(ceil(((fim ?? agora) - agora) / 1000))))
+        }
+    }
 }
