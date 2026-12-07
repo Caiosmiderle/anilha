@@ -7,7 +7,8 @@
 - `AnilhaCache`: `runs` entra no que o iPhone grava, com `Cardio.validate` e recusa de linha do CRUNNING.
 - Telas: `CardioView.swift` (FolhaCardio: tipo, dia, tempo, distância quando o esporte tem, tipo da corrida, esforço, nota). "Registrar cardio" no cartão de hoje; no histórico, o detalhe de um cardio tem Editar (apagar dentro da folha). Títulos do histórico por `Cardio.name` (caminhada, remo e escada não tinham nome).
 - `ExecucaoTreino`: a tela inteira estava dentro de um `TimelineView` de 1 s, com o menu do treino junto; agora só `RelogioTreino` e `ContagemDescanso` andam a cada segundo e o fim do descanso vem de `.task(id: end)`. `RestGameState.update` é chamado no início, no fim e ao voltar para o app, não mais a cada segundo.
-- Validação: Swift só no CI. Revisão pelo Codex: **PENDENTE**. Não testado no aparelho.
+- Diferença do site: no iPhone "1h05" é 1 hora e 5 minutos; o `parseDuration` do RunSheet troca o "h" por ":" e lê 1 min 5 s. Corrigir no site também (decidir com o Caio).
+- Validação: Swift só no CI (o primeiro run pegou o "1h05" acima). Revisão pelo Codex: **PENDENTE**. Não testado no aparelho.
 
 ## Treino deitado, token do CRUNNING pela conta e Botão de Ação no C.A.I., Claude, 06/12/2026
 

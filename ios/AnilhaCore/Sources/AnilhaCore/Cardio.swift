@@ -53,11 +53,18 @@ public enum Cardio {
         "\(name(row)) de \(distanceText(row) ?? "\(Int(((row.number("duration_sec") ?? 0) / 60).rounded())) min")"
     }
 
-    /// RunSheet parseDuration: "45" (min), "45:30", "1:05:00", "1h05".
+    /// RunSheet parseDuration: "45" (min), "45:30", "1:05:00"; e "1h05" como 1 hora e 5 minutos.
     public static func parseDuration(_ text: String) -> Int? {
-        var t = text.trimmingCharacters(in: .whitespaces).lowercased()
-        if let h = t.range(of: "h") { t.replaceSubrange(h, with: ":") }
-        t = t.replacingOccurrences(of: "min", with: "")
+        var t = text.trimmingCharacters(in: .whitespaces).lowercased().replacingOccurrences(of: "min", with: "")
+        // "1h05" e "1h" são horas e minutos. (O site troca o h por ":" e lê 1:05 como minuto e segundo.)
+        if let h = t.range(of: "h") {
+            let horas = Double(t[..<h.lowerBound].trimmingCharacters(in: .whitespaces))
+            let resto = t[h.upperBound...].trimmingCharacters(in: .whitespaces)
+            let minutos = resto.isEmpty ? 0 : Double(resto)
+            guard let horas, let minutos, horas >= 0, minutos >= 0 else { return nil }
+            let total = (horas * 3600 + minutos * 60).rounded()
+            return total > 0 && total <= 172_800 ? Int(total) : nil
+        }
         guard !t.isEmpty else { return nil }
         let parts = t.split(separator: ":", omittingEmptySubsequences: false).map { Double($0.trimmingCharacters(in: .whitespaces)) }
         guard parts.allSatisfy({ $0 != nil && $0! >= 0 && $0!.isFinite }) else { return nil }

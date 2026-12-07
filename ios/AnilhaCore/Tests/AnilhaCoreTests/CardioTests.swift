@@ -18,6 +18,7 @@ final class CardioTests: XCTestCase {
         XCTAssertEqual(Cardio.parseDuration("45:30"), 2730)
         XCTAssertEqual(Cardio.parseDuration("1:05:00"), 3900)
         XCTAssertEqual(Cardio.parseDuration("1h05"), 3900)
+        XCTAssertEqual(Cardio.parseDuration("1h"), 3600)
         XCTAssertEqual(Cardio.parseDuration("30min"), 1800)
         XCTAssertNil(Cardio.parseDuration(""))
         XCTAssertNil(Cardio.parseDuration("meia hora"))
