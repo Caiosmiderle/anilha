@@ -143,20 +143,27 @@ public enum Cardio {
         if k.id == "corrida", km == nil { throw Problem.distance }
         if let km, km > 300 { throw Problem.distance }
         let note = (input.note ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        var fields = existing?.fields ?? [:]
-        fields.merge([
-            "id": .string(input.id ?? newID()), "deleted": .bool(false), "local_date": .string(input.localDate),
-            "distance_km": km.map(JSONValue.number) ?? .null,
-            "activity": k.id == "corrida" ? .null : .string(k.id),
-            "duration_sec": .number(Double(input.durationSec)),
-            "run_type": .string(k.id == "corrida" && ["leve", "longo", "intervalado"].contains(input.runType) ? input.runType : "leve"),
-            "rpe": input.rpe.map { .number(Double(min(10, max(1, $0)))) } ?? .null,
-            "note": note.isEmpty ? .null : .string(String(note.prefix(500))),
-            "source": .string(existing?.string("source") ?? (input.externalID == nil ? "manual" : "import")),
-            "external_id": input.externalID.map { .string(String($0.prefix(120))) } ?? existing?.fields["external_id"] ?? .null,
-        ]) { _, new in new }
+        // Um campo por linha: o dicionário literal inteiro estourava o tempo do verificador de tipos.
+        var fields: [String: JSONValue] = existing?.fields ?? [:]
+        let corrida = k.id == "corrida"
+        let runType = corrida && ["leve", "longo", "intervalado"].contains(input.runType) ? input.runType : "leve"
+        let source = existing?.string("source") ?? (input.externalID == nil ? "manual" : "import")
+        fields["id"] = .string(input.id ?? newID())
+        fields["deleted"] = .bool(false)
+        fields["local_date"] = .string(input.localDate)
+        fields["distance_km"] = km.map { JSONValue.number($0) } ?? JSONValue.null
+        fields["activity"] = corrida ? JSONValue.null : JSONValue.string(k.id)
+        fields["duration_sec"] = .number(Double(input.durationSec))
+        fields["run_type"] = .string(runType)
+        if let rpe = input.rpe { fields["rpe"] = .number(Double(min(10, max(1, rpe)))) } else { fields["rpe"] = .null }
+        fields["note"] = note.isEmpty ? JSONValue.null : JSONValue.string(String(note.prefix(500)))
+        fields["source"] = .string(source)
+        if let external = input.externalID { fields["external_id"] = .string(String(external.prefix(120))) }
+        else if fields["external_id"] == nil { fields["external_id"] = .null }
         if let s = input.stravaID { fields["strava_id"] = .string(s) }
-        if fields["started_at"] == nil || fields["started_at"] == .null { fields["started_at"] = input.startedAt.map(JSONValue.number) ?? .null }
+        if fields["started_at"] == nil || fields["started_at"] == JSONValue.null {
+            if let started = input.startedAt { fields["started_at"] = .number(started) } else { fields["started_at"] = .null }
+        }
         let row = ReadRow(fields: fields)
         try validate(row, today: today)
         var after = data
@@ -184,9 +191,15 @@ public enum Cardio {
         var reached = Set<Double>()
         func add(_ kind: String, _ label: String, _ run: ReadRow, _ km: Double) {
             let id = "run:\(kind):\(label):\(run.id)"
-            out[id] = ReadRow(fields: ["id": .string(id), "deleted": .bool(false), "exercise_id": .null, "exercise_name": .string(label),
-                                       "kind": .string(kind), "value": .number((km * 100).rounded() / 100), "unit": .string("km"),
-                                       "local_date": run.fields["local_date"] ?? .null, "session_id": .null, "run_id": .string(run.id)])
+            var f: [String: JSONValue] = ["id": .string(id), "deleted": .bool(false), "exercise_id": .null]
+            f["exercise_name"] = .string(label)
+            f["kind"] = .string(kind)
+            f["value"] = .number((km * 100).rounded() / 100)
+            f["unit"] = .string("km")
+            f["local_date"] = run.fields["local_date"] ?? JSONValue.null
+            f["session_id"] = .null
+            f["run_id"] = .string(run.id)
+            out[id] = ReadRow(fields: f)
         }
         for r in runs {
             let km = r.number("distance_km") ?? 0
