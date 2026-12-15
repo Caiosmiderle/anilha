@@ -1,5 +1,6 @@
 import AnilhaCore
 import SwiftUI
+import UIKit
 
 /// Tela raiz do Anilha. O `@main` fica em AnilhaMain.swift para o C.A.I. Superapp (repo
 /// cai-superapp) mostrar esta mesma tela dentro dele.
@@ -10,6 +11,10 @@ struct ContaRaiz: View {
     @State private var fichaAberta: String?
     @State private var confirmarSaida = false
     @State private var walterAberto = false
+    /// O dia de hoje das abas Hoje e Plano. Muda à meia-noite, ao mudar fuso ou relógio e ao voltar
+    /// para o app; antes era um TimelineView que redesenhava as duas abas inteiras a cada minuto
+    /// (com menus e navegação dentro, o que já derrubou o app no relógio do treino).
+    @State private var hoje = LocalDay.today()
     @AppStorage(Aparencia.chave) private var aparencia = Aparencia.sistema.rawValue
     @Environment(\.scenePhase) private var fase
 
@@ -33,18 +38,10 @@ struct ContaRaiz: View {
                 // Quatro abas, decisão do Caio (app híbrido): Hoje, Plano, Histórico e Você.
                 TabView {
                     Tab("Hoje", systemImage: "sun.max") {
-                        NavigationStack {
-                            TimelineView(.periodic(from: .now, by: 60)) { context in
-                                HojeView(conta: conta, today: LocalDay.today(context.date))
-                            }
-                        }
+                        NavigationStack { HojeView(conta: conta, today: hoje) }
                     }
                     Tab("Plano", systemImage: "calendar") {
-                        NavigationStack {
-                            TimelineView(.periodic(from: .now, by: 60)) { context in
-                                PlanoView(conta: conta, today: LocalDay.today(context.date))
-                            }
-                        }
+                        NavigationStack { PlanoView(conta: conta, today: hoje) }
                     }
                     Tab("Histórico", systemImage: "clock.arrow.circlepath") {
                         NavigationStack { HistoricoView(conta: conta) }
@@ -84,8 +81,12 @@ struct ContaRaiz: View {
         .task { await conta.abrir() }
         .onChange(of: fase) { _, fase in
             if fase == .active {
+                atualizarHoje()
                 Task { await conta.atualizar() }
             }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            atualizarHoje()
         }
         .sheet(item: Binding(get: { fichaAberta.map { SessaoApresentada(id: $0) } },
                              set: { fichaAberta = $0?.id })) { ficha in
@@ -121,6 +122,11 @@ private struct SessaoApresentada: Identifiable { let id: String }
 
 extension ContaRaiz {
     /// Link do CRUNNING: abre o treino feito ou a ficha, se já estiverem neste iPhone.
+    private func atualizarHoje() {
+        let agora = LocalDay.today()
+        if agora != hoje { hoje = agora }
+    }
+
     fileprivate func abrir(_ link: LinkAnilha) {
         guard conta.dono != nil else {
             linkFalhou = "Entre na sua conta e toque no link de novo."
