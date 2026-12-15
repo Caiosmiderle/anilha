@@ -9,6 +9,7 @@ struct TreinoView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var confirmarApagar = false
     @State private var corrigindo: ReadRow?
+    @State private var compartilhando = false
     private var session: ReadRow? { conta.dados.active("sessions").first { $0.id == sessionID } }
 
     var body: some View {
@@ -25,6 +26,14 @@ struct TreinoView: View {
                             SeloAnilha(texto: "Treino concluído", icone: "checkmark.circle.fill")
                             Text("Seu treino, registrado").font(.title.bold())
                             Text("Planejado e feito por exercício").font(.subheadline)
+                            if ShareCard.make(conta.dados, sessionID: sessionID, catalog: conta.catalogo)?.workSets ?? 0 > 0 {
+                                Button { compartilhando = true } label: {
+                                    Label("Compartilhar treino", systemImage: "square.and.arrow.up")
+                                        .frame(maxWidth: .infinity, minHeight: 44)
+                                }
+                                .buttonStyle(.glass)
+                                .accessibilityHint("Monta uma imagem do treino no tamanho de story")
+                            }
                         }.listRowBackground(Tema.superficie)
                         CartaoAnaliseTreino(conta: conta, sessionID: sessionID)
                         ForEach(Workout.items(conta.dados, sessionID)) { item in
@@ -64,6 +73,11 @@ struct TreinoView: View {
                                 .accessibilityHint("Pede confirmação antes de apagar")
                         }.listRowBackground(Tema.superficie)
                         Button("Voltar") { dismiss() }.buttonStyle(.glass)
+                    }
+                    .sheet(isPresented: $compartilhando) {
+                        if let card = ShareCard.make(conta.dados, sessionID: sessionID, catalog: conta.catalogo) {
+                            CompartilharTreino(card: card)
+                        }
                     }
                     .sheet(item: $corrigindo) { set in
                         CorrigirSerie(conta: conta, set: set, measure: conta.dados.exercises(catalog: conta.catalogo)[set.string("exercise_id") ?? ""]?.string("measure") ?? "weight_reps")

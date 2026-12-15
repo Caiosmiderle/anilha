@@ -50,6 +50,9 @@ final class ContaStore {
     private(set) var chatStage: String?
     private(set) var chatError: String?
     var chatFull: Bool { chatHistory.count >= 32 }
+    /// Conversas anteriores com o Waltér, guardadas só neste iPhone (ConversasWalter).
+    private(set) var conversas: [ConversaWalter] = []
+    private(set) var conversaAtual: String?
 
     /// A mesma conta para as telas e para o botão "Série feita" da tela bloqueada, que roda no
     /// app em segundo plano (às vezes sem nenhuma tela aberta).
@@ -114,6 +117,7 @@ final class ContaStore {
                 dono = session.user.id.uuidString.lowercased()
                 try local.preparar(dono!)
                 try local.limparChat(dono!)
+                conversas = ConversasWalter.ler(dono!)
                 try recarregar()
                 atualizadoEm = try local.cursor(dono!).atualizadoEm
                 Task { await atualizar() }
@@ -159,6 +163,7 @@ final class ContaStore {
             dono = session.user.id.uuidString.lowercased()
             try cache.preparar(dono!)
             dados = ReadData(); atualizadoEm = nil
+            conversas = ConversasWalter.ler(dono!); conversaAtual = nil
             await atualizar()
         } catch { erro = "Não deu para entrar. O código pode ter expirado. Confira a conexão e tente de novo." }
     }
@@ -683,8 +688,52 @@ final class ContaStore {
         catch { erro = "Não deu para voltar: os dados podem ter mudado depois deste ajuste." }
     }
 
+    /// Começa outra conversa. A atual continua em Conversas anteriores.
+    func novaConversa() {
+        chatEpoch = UUID(); chatHistory = []; chatEntries = []; chatContext = nil; chatStage = nil; chatError = nil
+        conversaAtual = nil
+    }
+    /// Volta a uma conversa guardada: dá para ler e continuar. Propostas de antes de fechar o app
+    /// não podem mais ser salvas (o app só guarda a proposta enquanto está aberto).
+    func abrirConversa(_ id: String) {
+        guard chatStage == nil, let conversa = conversas.first(where: { $0.id == id }) else { return }
+        chatEpoch = UUID(); chatContext = nil; chatError = nil
+        chatHistory = conversa.history
+        chatEntries = conversa.entries.map { entry in
+            entry.changing(["cards": AgentChat.rows(entry.array("cards").map { card in
+                analises["chat:\(card.id)"] == nil && !["saved", "refused", "undone"].contains(card.string("status") ?? "")
+                    ? card.changing(["unavailable": .bool(true)]) : card
+            })])
+        }
+        conversaAtual = id
+    }
+    func apagarConversa(_ id: String) {
+        guard let dono else { return }
+        if conversaAtual == id { novaConversa() }
+        conversas.removeAll { $0.id == id }
+        ConversasWalter.gravar(conversas, dono: dono)
+    }
+    /// Guarda a conversa aberta, com a decisão de cada proposta, para reabrir depois.
+    private func guardarConversa() {
+        guard let dono, !chatEntries.isEmpty else { return }
+        let id = conversaAtual ?? Workout.id()
+        let entries = chatEntries.map { entry in
+            entry.changing(["cards": AgentChat.rows(entry.array("cards").map { card in
+                analises["chat:\(card.id)"]?.string("status").map { card.changing(["status": .string($0)]) } ?? card
+            })])
+        }
+        let antes = conversas.first { $0.id == id }
+        let conversa = ConversaWalter(id: id, inicio: antes?.inicio ?? .now, atualizada: .now,
+                                      titulo: ConversasWalter.titulo(entries), entries: entries, history: chatHistory)
+        conversas = [conversa] + conversas.filter { $0.id != id }
+        conversaAtual = id
+        ConversasWalter.gravar(conversas, dono: dono)
+    }
+    /// Apaga tudo do chat: a conversa aberta, as guardadas e as propostas.
     func limparChat() {
         chatEpoch = UUID(); chatHistory = []; chatEntries = []; chatContext = nil; chatStage = nil; chatError = nil
+        conversaAtual = nil; conversas = []
+        if let dono { ConversasWalter.apagar(dono) }
         if let dono, let cache {
             do { try cache.limparChat(dono); analises = analises.filter { !$0.key.hasPrefix("chat:") } }
             catch { chatError = "Não foi possível limpar as propostas guardadas. Tente novamente." }
@@ -752,6 +801,7 @@ final class ContaStore {
             chatHistory = result.messages; chatContext = version
             chatEntries += [ReadRow(fields: ["id": .string(Workout.id()), "role": .string("user"), "text": .string(AgentChat.displayText(text))]),
                 ReadRow(fields: ["id": .string(Workout.id()), "role": .string("assistant"), "text": .string(result.text), "cards": AgentChat.rows(cards)])]
+            guardarConversa()
             try recarregar()
         } catch {
             guard geracao == epoch, dono == owner, chatEpoch == turn else { return }
@@ -765,6 +815,7 @@ final class ContaStore {
         do {
             try cache.decidirChat(id, action: action, dono: dono, catalog: catalogo, today: LocalDay.today())
             try recarregar(); chatContext = nil; chatError = nil
+            guardarConversa()
             Task { await atualizar() }
         } catch { chatError = "Não foi possível mudar a ficha. Ela pode ter mudado depois da proposta. Suas edições foram preservadas." }
     }

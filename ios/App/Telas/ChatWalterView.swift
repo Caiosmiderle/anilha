@@ -8,6 +8,7 @@ struct ChatWalterView: View {
     var demonstracao = false
     var fechar: (() -> Void)? = nil
     @State private var draft = ""
+    @State private var vendoConversas = false
     @FocusState private var escrevendo: Bool
     private var busy: Bool { conta.chatStage != nil }
     private let respostas = ["Quero trocar um exercício", "Diminuir o descanso de uma ficha", "Onde vejo meu progresso?"]
@@ -20,7 +21,7 @@ struct ChatWalterView: View {
                         Text("Seu parceiro de treino. O que você quer mudar? Revise a proposta antes de salvar.")
                             .font(.body).foregroundStyle(Tema.tinta)
                         if !demonstracao {
-                            Text("O Waltér recebe seu perfil de treino, fichas e volume semanal. Articulações a poupar só vão com sua permissão de saúde. Nada muda sem Salvar. Plano novo fica em Plano > Plano novo. A conversa fica neste aparelho até você limpar ou fechar o app, com o mesmo limite diário do site.")
+                            Text("O Waltér recebe seu perfil de treino, fichas e volume semanal. Articulações a poupar só vão com sua permissão de saúde. Nada muda sem Salvar. Plano novo fica em Plano > Plano novo. Suas conversas ficam guardadas só neste iPhone, em Conversas anteriores, e saem quando você apaga ou sai da conta. O limite diário é o mesmo do site.")
                                 .font(.footnote).foregroundStyle(Tema.tintaSuave)
                         }
                         if !busy {
@@ -37,10 +38,26 @@ struct ChatWalterView: View {
                                 }
                             }.accessibilityElement(children: .contain).accessibilityLabel("Sugestões de pedido")
                         }
+                        if !demonstracao && !conta.conversas.isEmpty {
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text("Conversas anteriores").font(.headline).padding(.bottom, 6)
+                                ForEach(conta.conversas.prefix(3)) { conversa in
+                                    Button { conta.abrirConversa(conversa.id) } label: { LinhaConversa(conversa: conversa) }
+                                        .buttonStyle(.plain).disabled(busy)
+                                    Divider()
+                                }
+                                if conta.conversas.count > 3 {
+                                    Button("Ver todas (\(conta.conversas.count))") { vendoConversas = true }
+                                        .font(.subheadline.weight(.medium)).frame(minHeight: 44)
+                                }
+                            }
+                            .padding(.horizontal, Tema.Espaco.e4).padding(.vertical, 12)
+                            .background(Tema.superficie, in: RoundedRectangle(cornerRadius: Tema.Raio.lg))
+                        }
                     } else {
                         HStack {
-                            Button("Nova conversa") { conta.limparChat(); draft = "" }.disabled(busy)
-                            Text("O que você salvou continua no plano.").foregroundStyle(Tema.tintaSuave)
+                            Button("Nova conversa") { conta.novaConversa(); draft = "" }.disabled(busy)
+                            Text("Esta fica em Conversas anteriores.").foregroundStyle(Tema.tintaSuave)
                         }.font(.footnote)
                     }
                     ForEach(conta.chatEntries) { entry in mensagem(entry) }
@@ -91,6 +108,9 @@ struct ChatWalterView: View {
             }
         }
         .background { FundoAnilha() }
+        .sheet(isPresented: $vendoConversas) {
+            ConversasAnteriores(conta: conta) { draft = "" }
+        }
         .navigationTitle("Waltér").navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .toolbar {
@@ -98,6 +118,13 @@ struct ChatWalterView: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Button { escrevendo = false; fechar() } label: { Image(systemName: "chevron.down") }
                         .accessibilityLabel("Minimizar conversa com Waltér")
+                }
+            }
+            if !demonstracao {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { escrevendo = false; vendoConversas = true } label: { Image(systemName: "clock.arrow.circlepath") }
+                        .accessibilityLabel("Conversas anteriores")
+                        .disabled(busy)
                 }
             }
             ToolbarItem(placement: .principal) {
@@ -148,7 +175,8 @@ struct ChatWalterView: View {
     }
     @ViewBuilder private func proposta(_ card: ReadRow) -> some View {
         let saved = conta.analises["chat:\(card.id)"]
-        let status = saved?.string("status") ?? "proposed"
+        // Reaberta de outra vez que o app esteve aberto: vale o que ficou guardado na conversa.
+        let status = saved?.string("status") ?? card.string("status") ?? "proposed"
         let unavailable = card.bool("unavailable") == true
         VStack(alignment: .leading, spacing: 12) {
             if card.string("kind") == "execucao" {
@@ -175,7 +203,9 @@ struct ChatWalterView: View {
                     Button("Recusar") { conta.decidirChat(card.id, action: "refuse") }.buttonStyle(.glass).disabled(busy)
                 } else if status == "saved" {
                     Text("Salvo neste iPhone").font(.subheadline.weight(.semibold))
-                    Button("Desfazer") { conta.decidirChat(card.id, action: "undo") }.buttonStyle(.glass).disabled(busy)
+                    if saved != nil {
+                        Button("Desfazer") { conta.decidirChat(card.id, action: "undo") }.buttonStyle(.glass).disabled(busy)
+                    }
                 } else { Text(status == "undone" ? "Alteração desfeita" : "Proposta recusada").font(.footnote) }
             } else {
                 Text(AgentChat.displayText(card.string("text") ?? AgentChat.siteNotice)).font(.subheadline)
@@ -230,5 +260,68 @@ struct ChatWalterView: View {
     }
     private func nomeVolume(_ group: String) -> String {
         ["costas": "Costas", "peito": "Peito", "ombros": "Ombros", "biceps": "Bíceps", "triceps": "Tríceps", "quadriceps": "Quadríceps", "posteriores": "Posteriores", "panturrilha": "Panturrilha", "core": "Abdômen"][group] ?? group
+    }
+}
+
+private struct LinhaConversa: View {
+    let conversa: ConversaWalter
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(conversa.titulo).font(.subheadline.weight(.medium)).foregroundStyle(Tema.tinta).lineLimit(2)
+                Text(conversa.atualizada.formatted(.relative(presentation: .named)))
+                    .font(.caption).foregroundStyle(Tema.tintaSuave)
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Tema.tintaSuave)
+        }
+        .frame(minHeight: 52).contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Todas as conversas guardadas neste iPhone: tocar abre, arrastar apaga.
+private struct ConversasAnteriores: View {
+    let conta: ContaStore
+    let aoAbrir: () -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var apagarTodas = false
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if conta.conversas.isEmpty {
+                    Text("Nenhuma conversa guardada ainda. Depois do primeiro pedido, ela aparece aqui.")
+                        .foregroundStyle(Tema.tintaSuave)
+                }
+                ForEach(conta.conversas) { conversa in
+                    Button { conta.abrirConversa(conversa.id); aoAbrir(); dismiss() } label: {
+                        HStack {
+                            LinhaConversa(conversa: conversa)
+                            if conversa.id == conta.conversaAtual {
+                                Text("Aberta").font(.caption.weight(.semibold)).foregroundStyle(Tema.marca)
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .swipeActions {
+                        Button("Apagar", role: .destructive) { conta.apagarConversa(conversa.id) }
+                    }
+                }
+                if !conta.conversas.isEmpty {
+                    Section {
+                        Button("Apagar todas as conversas", role: .destructive) { apagarTodas = true }
+                    } footer: {
+                        Text("Ficam só neste iPhone. Saem também quando você sai da conta ou tira a permissão de saúde.")
+                    }
+                }
+            }
+            .navigationTitle("Conversas anteriores").navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fechar") { dismiss() } } }
+            .confirmationDialog("Apagar todas as conversas?", isPresented: $apagarTodas, titleVisibility: .visible) {
+                Button("Apagar todas", role: .destructive) { conta.limparChat(); dismiss() }
+                Button("Manter", role: .cancel) {}
+            } message: { Text("O que você já salvou no plano continua. Não dá para desfazer.") }
+        }
     }
 }
