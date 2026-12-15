@@ -1,5 +1,15 @@
 # Registro entre Codex e Claude
 
+## Superior e inferior com 4 fichas a partir de 3 dias, Claude, 15/12/2026
+
+- Pedido do Caio: com 3 dias, superior e inferior virava A, B, A, com a mesma ficha de superior duas vezes na semana.
+- `fichasFor` passa a aceitar 2 ou 4 fichas em superior e inferior (`upperLowerCount`). Com 3 dias ou mais, a sugestão é 4: a semana faz A, B, C e a seguinte continua. Qualquer outro número, como o 3 dos planos antigos, cai na sugestão. Com foco em pernas e até 3 dias, dá para pedir a segunda ficha de parte de cima (3 ou 4).
+- `fichaChoices` diz as opções e a sugestão de cada divisão. A pergunta "Quantas fichas?" aparece em superior e inferior, com a sugestão no rótulo. `pickSplit` faz a divisão nova começar na sugestão dela, para o 4 de superior e inferior não virar A a D em grupos (o e2e `fichas.spec` pegou isso).
+- `suggestedSplit` devolve 4 fichas para superior e inferior. Waltér: `fichas` aceita 2; sem `divisao`, 2 é superior e inferior e 3 a 5 seguem sendo grupos. Contagem fora das opções da divisão é recusada.
+- iPhone: `PlanoNovoView` ganhou o seletor para superior e inferior, e `AgentChat.swift` usa 4 no contexto. Só chega com IPA novo. O gerador do iPhone é o `plan-engine.js` regenerado.
+- Testes: 1045 unitários, e2e `fichas`, `foco`, `perfil-treino` e `prova`, tsc, check-text, `generate-ios --check`.
+- Falta: publicar o site e a função `agente` (descrição e enum de `fichas` mudaram) com o OK do Caio.
+
 ## Cardio no iPhone e relógio do treino sem redesenhar a tela, Claude, 07/12/2026
 
 - Branch `claude/cardio-iphone`, levada à `main` com a autorização do Caio para o C.A.I. Pedidos dele: registrar cardio feito fora pelo iPhone, como o site faz, e o treino estava "bugado" (vídeo: o menu "…" pulava aberto e o app fechou sozinho ao abrir o menu).

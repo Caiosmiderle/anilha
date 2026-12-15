@@ -302,7 +302,9 @@ export function fichasFor(
     // Upper and lower with more legs: two days each from 4 days, so the legs lead and the
     // upper body still grows instead of only holding.
     if (gymDays >= 5) return ['anterior', 'superiores', 'posterior', 'superiores_b', 'gluteos'];
-    if (gymDays >= 4) return ['anterior', 'superiores', 'posterior_gluteos', 'superiores_b'];
+    // Up to 3 days the person may ask for a second upper ficha, so the upper days alternate.
+    if (gymDays >= 4 || fichas === 4)
+      return ['anterior', 'superiores', 'posterior_gluteos', 'superiores_b'];
     return ['anterior', 'superiores', 'posterior_gluteos'];
   }
   if (focus === 'pernas' && style === 'grupos') {
@@ -315,7 +317,7 @@ export function fichasFor(
     case 'corpo_inteiro':
       return ['corpo_inteiro_a', 'corpo_inteiro_b'];
     case 'superior_inferior':
-      return gymDays >= 4
+      return upperLowerCount(fichas, gymDays) === 4
         ? ['superior_a', 'inferior_a', 'superior_b', 'inferior_b']
         : ['superior_a', 'inferior_a'];
     default:
@@ -323,6 +325,36 @@ export function fichasFor(
       if (fichas === 4) return ['peito_triceps', 'costas_biceps', 'perna', 'ombro_abdomen'];
       return ['peito_triceps', 'costas_biceps', 'perna'];
   }
+}
+
+/**
+ * Upper and lower in 2 fichas (A and B) or 4 (upper A, lower A, upper B, lower B). From 3
+ * days the suggestion is 4: with 2, the third day repeats the first ficha in the same week.
+ * Any other count (3 is what older plans kept) takes the suggestion.
+ */
+function upperLowerCount(fichas: number, gymDays: number): 2 | 4 {
+  if (fichas === 2 || fichas === 4) return fichas;
+  return gymDays >= 3 ? 4 : 2;
+}
+
+/**
+ * The counts the person may pick for a split and the one suggested. Empty: the split has a
+ * fixed number of fichas, so the screens hide the question.
+ */
+export function fichaChoices(
+  style: SplitStyle,
+  gymDays: number,
+  focus: TrainingFocus = 'equilibrado',
+): { options: number[]; suggested: number } {
+  if (style === 'grupos') return { options: [3, 4, 5], suggested: focus === 'pernas' ? 4 : 3 };
+  if (style === 'superior_inferior') {
+    if (focus === 'pernas')
+      return gymDays <= 3
+        ? { options: [3, 4], suggested: 3 }
+        : { options: [], suggested: gymDays >= 5 ? 5 : 4 };
+    return { options: [2, 4], suggested: upperLowerCount(0, gymDays) };
+  }
+  return { options: [], suggested: 2 };
 }
 
 export type FocusGroup = Exclude<TrainingFocus, 'equilibrado'>;
@@ -374,8 +406,7 @@ export function suggestedSplit(
   }
   if (focus === 'pernas' && gymDays >= 3) return { style: 'grupos', fichas: 4 };
   if (gymDays <= 3) return { style: 'corpo_inteiro', fichas: 2 };
-  // The count only matters for muscle groups: switching there starts at A to C.
-  return { style: 'superior_inferior', fichas: 3 };
+  return { style: 'superior_inferior', fichas: 4 };
 }
 
 /**
@@ -469,6 +500,10 @@ function rotationReasons(
   } else {
     out.push(`Uma ficha por dia de academia: ${week}.`);
   }
+  if (style === 'superior_inferior' && focus !== 'pernas' && f === 2 && gymDays >= 3)
+    out.push(
+      'Com 2 fichas, a mesma ficha volta na mesma semana. Com 4, a parte de cima e a de baixo alternam entre A e B.',
+    );
   out.push('Faltou um dia? O app sugere a próxima ficha, sem pular nenhuma.');
   return out;
 }

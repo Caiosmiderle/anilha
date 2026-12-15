@@ -7,7 +7,14 @@ import { addDays, weekday } from '../dates';
 import { EXERCISES_BY_ID } from '../exercises';
 import { exerciseFocus, orderByGroup } from '../focus';
 import { EXAMPLE_PARAMS } from '../fixtures/exampleWeek';
-import { fichasFor, generatePlan, projectRotation, suggestedSplit } from '../generator';
+import {
+  fichaChoices,
+  fichasFor,
+  generatePlan,
+  projectRotation,
+  suggestedSplit,
+  withSplit,
+} from '../generator';
 import type { SessionSummary } from '../recommend';
 import { lastFicha, recommendDay, rotationQueue } from '../recommend';
 import { fichaLetter, fichaName, SPLITS, splitHasLegs } from '../taxonomy';
@@ -67,16 +74,53 @@ describe('fichas de cada divisão', () => {
     ]);
   });
 
-  it('superior e inferior ganha variações A e B a partir de 4 dias', () => {
-    expect(fichasFor('superior_inferior', 3, 3)).toEqual(['superior_a', 'inferior_a']);
-    expect(fichasFor('superior_inferior', 3, 4)).toHaveLength(4);
+  it('superior e inferior: A e B até 2 dias, A, B, C e D a partir de 3, ou o que a pessoa escolher', () => {
+    expect(fichasFor('superior_inferior', 3, 2)).toEqual(['superior_a', 'inferior_a']);
+    expect(fichasFor('superior_inferior', 3, 3)).toEqual([
+      'superior_a',
+      'inferior_a',
+      'superior_b',
+      'inferior_b',
+    ]);
+    expect(fichasFor('superior_inferior', 2, 3)).toEqual(['superior_a', 'inferior_a']);
+    expect(fichasFor('superior_inferior', 4, 2)).toHaveLength(4);
+    expect(fichasFor('superior_inferior', 4, 3, 'pernas')).toEqual([
+      'anterior',
+      'superiores',
+      'posterior_gluteos',
+      'superiores_b',
+    ]);
+    expect(fichasFor('superior_inferior', 3, 3, 'pernas')).toHaveLength(3);
+  });
+
+  it('3 dias de superior e inferior: nenhuma ficha repete na mesma semana', () => {
+    const plan = generatePlan(
+      withSplit(
+        { ...BASE, gym_days: 3, run_days: 0, split_style: 'superior_inferior', fichas: 3 },
+        true,
+      ),
+    );
+    const week = plan.days.filter((d) => d.kind === 'gym').map((d) => d.split_key);
+    expect(week).toEqual(['superior_a', 'inferior_a', 'superior_b']);
+    expect(plan.reasons.join(' ')).toContain('a seguinte começa da próxima ficha');
+  });
+
+  it('a escolha de fichas depende da divisão', () => {
+    expect(fichaChoices('superior_inferior', 3)).toEqual({ options: [2, 4], suggested: 4 });
+    expect(fichaChoices('superior_inferior', 2)).toEqual({ options: [2, 4], suggested: 2 });
+    expect(fichaChoices('superior_inferior', 3, 'pernas')).toEqual({
+      options: [3, 4],
+      suggested: 3,
+    });
+    expect(fichaChoices('superior_inferior', 4, 'pernas').options).toEqual([]);
+    expect(fichaChoices('corpo_inteiro', 3).options).toEqual([]);
   });
 
   it('sugestão equilibrada: corpo inteiro até 3 dias, superior e inferior com 4 ou mais', () => {
     expect(suggestedSplit(2)).toEqual({ style: 'corpo_inteiro', fichas: 2 });
     expect(suggestedSplit(3)).toEqual({ style: 'corpo_inteiro', fichas: 2 });
-    expect(suggestedSplit(4)).toEqual({ style: 'superior_inferior', fichas: 3 });
-    expect(suggestedSplit(5)).toEqual({ style: 'superior_inferior', fichas: 3 });
+    expect(suggestedSplit(4)).toEqual({ style: 'superior_inferior', fichas: 4 });
+    expect(suggestedSplit(5)).toEqual({ style: 'superior_inferior', fichas: 4 });
   });
 
   it('a semana segue a ordem do rodízio e a seguinte continua de onde parou', () => {

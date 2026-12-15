@@ -2874,7 +2874,7 @@ var AnilhaPlanEngine = (function(exports) {
 				"superiores_b",
 				"gluteos"
 			];
-			if (gymDays >= 4) return [
+			if (gymDays >= 4 || fichas === 4) return [
 				"anterior",
 				"superiores",
 				"posterior_gluteos",
@@ -2908,7 +2908,7 @@ var AnilhaPlanEngine = (function(exports) {
 		}
 		switch (style) {
 			case "corpo_inteiro": return ["corpo_inteiro_a", "corpo_inteiro_b"];
-			case "superior_inferior": return gymDays >= 4 ? [
+			case "superior_inferior": return upperLowerCount(fichas, gymDays) === 4 ? [
 				"superior_a",
 				"inferior_a",
 				"superior_b",
@@ -2934,6 +2934,15 @@ var AnilhaPlanEngine = (function(exports) {
 					"perna"
 				];
 		}
+	}
+	/**
+	* Upper and lower in 2 fichas (A and B) or 4 (upper A, lower A, upper B, lower B). From 3
+	* days the suggestion is 4: with 2, the third day repeats the first ficha in the same week.
+	* Any other count (3 is what older plans kept) takes the suggestion.
+	*/
+	function upperLowerCount(fichas, gymDays) {
+		if (fichas === 2 || fichas === 4) return fichas;
+		return gymDays >= 3 ? 4 : 2;
 	}
 	/** The groups that weigh more in each focus. */
 	const FOCUS_GROUPS = {
@@ -2986,7 +2995,7 @@ var AnilhaPlanEngine = (function(exports) {
 		};
 		return {
 			style: "superior_inferior",
-			fichas: 3
+			fichas: 4
 		};
 	}
 	/**
@@ -3067,6 +3076,7 @@ var AnilhaPlanEngine = (function(exports) {
 			out.push(`Com ${gymDays} dias e ${f} fichas, elas giram: ${week}. Na semana seguinte continua de onde parou: ${next}.`);
 		} else if (gymDays < f) out.push(`Com ${gymDays} ${plural(gymDays, "dia", "dias")} e ${f} fichas, a semana faz ${week} e a seguinte começa da próxima ficha.`);
 		else out.push(`Uma ficha por dia de academia: ${week}.`);
+		if (style === "superior_inferior" && focus !== "pernas" && f === 2 && gymDays >= 3) out.push("Com 2 fichas, a mesma ficha volta na mesma semana. Com 4, a parte de cima e a de baixo alternam entre A e B.");
 		out.push("Faltou um dia? O app sugere a próxima ficha, sem pular nenhuma.");
 		return out;
 	}

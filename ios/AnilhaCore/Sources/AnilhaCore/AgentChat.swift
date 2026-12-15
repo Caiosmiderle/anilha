@@ -25,7 +25,7 @@ public enum AgentChat {
         if params.string("split_style") == nil {
             let days = params.number("gym_days") ?? 0, legs = focuses(params).contains("pernas"), older = params.string("age_range") == "60+"
             let style = legs && !older && days >= 3 ? "grupos" : days <= 3 ? "corpo_inteiro" : "superior_inferior"
-            let count = legs && older ? (days <= 3 ? 2 : 4) : legs && days >= 3 ? 4 : days <= 3 ? 2 : 3
+            let count = legs && older ? (days <= 3 ? 2 : 4) : legs && days >= 3 ? 4 : days <= 3 ? 2 : 4
             params.fields["split_style"] = .string(style); params.fields["fichas"] = .number(Double(count))
         }
         let fichas = data.routines.map { r in

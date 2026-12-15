@@ -10,13 +10,14 @@ import { joinPt, plural } from '../../engine/format';
 import {
   type GeneratedPlan,
   FOCUS_LABEL,
+  fichaChoices,
   fichasFor,
   focusesOf,
   splitFocus,
   suggestedSplit,
 } from '../../engine/generator';
 import { RACE_DISTANCES } from '../../engine/race';
-import { ALL_EQUIPMENT, EQUIPMENT_LABEL } from '../../engine/taxonomy';
+import { ALL_EQUIPMENT, EQUIPMENT_LABEL, FICHA_LETTERS } from '../../engine/taxonomy';
 import type {
   AgeRange,
   Equipment,
@@ -603,6 +604,11 @@ export function SplitQuestion({
   const legs = splitFocus(p) === 'pernas';
   const suggested = suggestedSplit(p.gym_days, splitFocus(p));
   const badge = (s: SplitStyle) => (suggested.style === s ? 'Sugerido' : undefined);
+  const choices = p.split_style
+    ? fichaChoices(p.split_style, p.gym_days, splitFocus(p))
+    : { options: [], suggested: 0 };
+  // The count in use: the picked one when the split allows it, else the suggestion.
+  const count = plan?.rules.rotation?.length ?? choices.suggested;
   const weekLine = plan?.reasons.find(
     (r) => r.includes('giram') || r.includes('Uma ficha') || r.includes('a seguinte começa'),
   );
@@ -643,7 +649,12 @@ export function SplitQuestion({
                   badge: badge('superior_inferior'),
                   extra: (
                     <FichaPills
-                      rotation={fichasFor('superior_inferior', 0, p.gym_days, 'pernas')}
+                      rotation={fichasFor(
+                        'superior_inferior',
+                        p.split_style === 'superior_inferior' ? (p.fichas ?? 0) : 0,
+                        p.gym_days,
+                        'pernas',
+                      )}
                     />
                   ),
                 },
@@ -666,9 +677,17 @@ export function SplitQuestion({
                 {
                   value: 'superior_inferior',
                   title: SPLIT_LABEL.superior_inferior,
-                  text: 'Parte de cima num dia, pernas e abdômen no outro. Bom para 4 dias ou mais.',
+                  text: 'Parte de cima num dia, pernas e abdômen no outro. Com 4 fichas, cada uma alterna entre A e B.',
                   badge: badge('superior_inferior'),
-                  extra: <FichaPills rotation={fichasFor('superior_inferior', 0, p.gym_days)} />,
+                  extra: (
+                    <FichaPills
+                      rotation={fichasFor(
+                        'superior_inferior',
+                        p.split_style === 'superior_inferior' ? (p.fichas ?? 0) : 0,
+                        p.gym_days,
+                      )}
+                    />
+                  ),
                 },
                 {
                   value: 'grupos',
@@ -688,17 +707,18 @@ export function SplitQuestion({
               ]
         }
       />
-      {p.split_style === 'grupos' ? (
+      {choices.options.length ? (
         <div className="stack-sm">
-          <span className="hb-label">Quantas fichas?</span>
+          <span className="hb-label">
+            Quantas fichas? Sugerido: A a {FICHA_LETTERS[choices.suggested - 1]}
+          </span>
           <Segmented
             label="Quantas fichas"
-            value={p.fichas ?? 3}
-            options={[
-              { value: 3, label: 'A a C' },
-              { value: 4, label: 'A a D' },
-              { value: 5, label: 'A a E' },
-            ]}
+            value={count}
+            options={choices.options.map((n) => ({
+              value: n,
+              label: `A a ${FICHA_LETTERS[n - 1]}`,
+            }))}
             onChange={onFichas}
           />
         </div>
@@ -712,14 +732,18 @@ export function SplitQuestion({
   );
 }
 
-/** Picking a split by hand: muscle groups keep at least 3 fichas, 4 with the legs focus. */
+/**
+ * Picking a split by hand: muscle groups keep at least 3 fichas, 4 with the legs focus; the
+ * other splits start at their suggested count.
+ */
 export function pickSplit(x: OnboardingParams, style: SplitStyle): OnboardingParams {
   return {
     ...x,
     split_style: style,
+    // Another split's count means nothing here: a new split starts at its suggestion.
     fichas:
-      style === 'grupos'
+      style === 'grupos' && x.split_style === 'grupos'
         ? Math.min(5, Math.max(splitFocus(x) === 'pernas' ? 4 : 3, x.fichas ?? 3))
-        : x.fichas,
+        : fichaChoices(style, x.gym_days, splitFocus(x)).suggested,
   };
 }

@@ -67,6 +67,50 @@ describe('agente: propor_plano refaz o plano como as telas', () => {
   });
 });
 
+describe('agente: fichas de superior e inferior', () => {
+  const ask = {
+    foco: null,
+    dias_academia: null,
+    divisao: null,
+    fichas: null,
+    objetivo: null,
+    nivel: null,
+    minutos: null,
+  };
+  it('4 fichas com a divisão junto: superior A e B, inferior A e B', () => {
+    const out = runAgentTool(
+      'propor_plano',
+      {
+        ...ask,
+        foco: null,
+        dias_academia: 3,
+        divisao: 'superior_inferior',
+        fichas: 4,
+        motivo: 'Não quer repetir a ficha.',
+      },
+      context(withSplit(mariana, false)),
+    );
+    expect(out).toMatch(
+      /Superior A, Ficha B: Inferior A, Ficha C: Superior B, Ficha D: Inferior B/,
+    );
+  });
+
+  it('2 fichas sozinho é superior e inferior; 2 por grupos não existe', () => {
+    const out = runAgentTool(
+      'propor_plano',
+      { ...ask, foco: null, fichas: 2, motivo: 'AB.' },
+      context(withSplit(mariana, false)),
+    );
+    expect(out).toMatch(/Fichas: Ficha A: Superior A, Ficha B: Inferior A\./);
+    const bad = runAgentTool(
+      'propor_plano',
+      { ...ask, foco: null, divisao: 'grupos', fichas: 2, motivo: 'x' },
+      context(withSplit(mariana, false)),
+    );
+    expect(bad).toMatch(/aceita 3, 4 e 5 fichas/);
+  });
+});
+
 describe('gerador: foco em pernas nunca some', () => {
   it('sem divisão definida, o foco em pernas usa a divisão sugerida para ele', () => {
     const even = generatePlan(mariana);
@@ -301,7 +345,8 @@ describe('agente: só oferece mudanças que podem ser salvas no banco', () => {
     { dias_academia: 0 },
     { dias_academia: 7 },
     { dias_academia: 2.5 },
-    { fichas: 2 },
+    { fichas: 1 },
+    { divisao: 'grupos', fichas: 2 },
     { fichas: 6 },
     { minutos: 0 },
     { minutos: -10 },

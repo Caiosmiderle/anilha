@@ -1,5 +1,13 @@
 import { EXERCISES_BY_ID } from '../engine/exercises';
-import { generatePlan, volumeLabel, withSplit, type GeneratedPlan } from '../engine/generator';
+import {
+  fichaChoices,
+  generatePlan,
+  splitFocus,
+  volumeLabel,
+  withSplit,
+  type GeneratedPlan,
+} from '../engine/generator';
+import { joinPt } from '../engine/format';
 import { weekRisks, weeklyVolume, type Risk, type WeeklyFicha } from '../engine/risks';
 import { rankSubstitutes } from '../engine/substitute';
 import type { OnboardingParams, TrainingFocus, VolumeGroup } from '../engine/types';
@@ -179,8 +187,8 @@ const weekly = (fichas: ContextFicha[]): WeeklyFicha[] =>
 function proposePlan(i: Record<string, unknown>, c: AgentContext): ToolOutcome {
   if (i.dias_academia != null && !integerIn(i.dias_academia, 1, 6))
     return failed('Não foi: escolha de 1 a 6 dias de academia por semana.');
-  if (i.fichas != null && !integerIn(i.fichas, 3, 5))
-    return failed('Não foi: a divisão por grupos pode ter 3, 4 ou 5 fichas.');
+  if (i.fichas != null && !integerIn(i.fichas, 2, 5))
+    return failed('Não foi: escolha de 2 a 5 fichas.');
   if (i.minutos != null && !integerIn(i.minutos, 1, Number.MAX_SAFE_INTEGER))
     return failed('Não foi: o tempo por treino precisa ser um número inteiro positivo de minutos.');
   const draft: OnboardingParams = { ...c.params };
@@ -190,8 +198,25 @@ function proposePlan(i: Record<string, unknown>, c: AgentContext): ToolOutcome {
     draft.split_style = i.divisao as OnboardingParams['split_style'];
   if (typeof i.fichas === 'number') {
     draft.fichas = i.fichas;
-    // ABC, ABCD and ABCDE are fichas by muscle group.
-    if (typeof i.divisao !== 'string') draft.split_style = 'grupos';
+    // A count alone is ABC to ABCDE by group, as people say it; 2 only exists in upper and lower.
+    if (typeof i.divisao !== 'string')
+      draft.split_style = i.fichas === 2 ? 'superior_inferior' : 'grupos';
+  }
+  if (draft.split_style) {
+    const choices = fichaChoices(draft.split_style, draft.gym_days, splitFocus(draft));
+    if (
+      typeof i.fichas === 'number' &&
+      choices.options.length &&
+      !choices.options.includes(i.fichas)
+    )
+      return failed(`Não foi: essa divisão aceita ${joinPt(choices.options.map(String))} fichas.`);
+    // A new split without a count starts at its suggestion, as on the screens.
+    if (
+      typeof i.divisao === 'string' &&
+      typeof i.fichas !== 'number' &&
+      i.divisao !== c.params.split_style
+    )
+      draft.fichas = choices.suggested;
   }
   if (typeof i.objetivo === 'string') draft.goal = i.objetivo as OnboardingParams['goal'];
   if (typeof i.nivel === 'string') draft.level = i.nivel as OnboardingParams['level'];

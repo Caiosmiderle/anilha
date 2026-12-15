@@ -182,8 +182,11 @@ struct PlanoNovoView: View {
             Picker("Divisão dos treinos", selection: Binding(get: { splitPicked ? params.string("split_style") ?? "auto" : "auto" }, set: { value in
                 splitPicked = value != "auto"
                 if splitPicked {
+                    let anterior = params.string("split_style")
                     params.fields["split_style"] = .string(value)
-                    if value == "grupos" { params.fields["fichas"] = .number(min(5, max(focos.contains("pernas") ? 4 : 3, params.number("fichas") ?? 3))) }
+                    // A new split starts at its own suggestion; the other split's count means nothing here.
+                    if value == "grupos" { params.fields["fichas"] = .number(anterior == "grupos" ? min(5, max(focos.contains("pernas") ? 4 : 3, params.number("fichas") ?? 3)) : (focos.contains("pernas") ? 4 : 3)) }
+                    if value == "superior_inferior", let sugerido = fichasSuperiorInferior?.sugerido { params.fields["fichas"] = .number(Double(sugerido)) }
                 } else { params.fields.removeValue(forKey: "split_style") }
             })) {
                 Text("Sugerida pelo motor").tag("auto")
@@ -195,6 +198,17 @@ struct PlanoNovoView: View {
                 Picker("Quantas fichas", selection: inteiro("fichas", fallback: 3)) {
                     Text("A a C").tag(3); Text("A a D").tag(4); Text("A a E").tag(5)
                 }
+            }
+            if params.string("split_style") == "superior_inferior", let escolha = fichasSuperiorInferior {
+                Picker("Quantas fichas", selection: Binding(get: {
+                    let atual = Int(params.number("fichas") ?? 0)
+                    return escolha.opcoes.contains(atual) ? atual : escolha.sugerido
+                }, set: { params.fields["fichas"] = .number(Double($0)) })) {
+                    ForEach(escolha.opcoes, id: \.self) { n in
+                        Text(n == 2 ? "A e B" : n == 3 ? "A a C" : "A a D").tag(n)
+                    }
+                }
+                Text("Sugerido: \(escolha.sugerido) fichas. Com 4, a parte de cima e a de baixo alternam entre A e B.").font(.footnote).foregroundStyle(Tema.tintaSuave)
             }
             Text("A prévia mostra as fichas, a rotação e os motivos da divisão.").font(.footnote).foregroundStyle(Tema.tintaSuave)
         }
@@ -317,6 +331,13 @@ struct PlanoNovoView: View {
     private func texto(_ key: String, fallback: String = "") -> Binding<String> {
         Binding(get: { params.string(key) ?? fallback }, set: { params.fields[key] = $0.isEmpty ? .null : .string($0) })
     }
+    /// Same rule as fichaChoices in src/engine/generator.ts; nil when the count is fixed.
+    private var fichasSuperiorInferior: (opcoes: [Int], sugerido: Int)? {
+        let dias = Int(params.number("gym_days") ?? 0)
+        if focos.contains("pernas") { return dias <= 3 ? ([3, 4], 3) : nil }
+        return ([2, 4], dias >= 3 ? 4 : 2)
+    }
+
     private func inteiro(_ key: String, fallback: Int) -> Binding<Int> {
         Binding(get: { Int(params.number(key) ?? Double(fallback)) }, set: { params.fields[key] = .number(Double($0)) })
     }

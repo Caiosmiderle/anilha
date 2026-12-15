@@ -5335,7 +5335,7 @@
           "force_gym_days": false,
           "time": "18:00",
           "split_style": "superior_inferior",
-          "fichas": 3
+          "fichas": 4
         },
         "fichas": [
           {
@@ -5397,7 +5397,7 @@
         "health": false,
         "returnMode": false
       },
-      "text": "Pessoa: Rafa. Objetivo: ganhar massa. Nível: intermediario. 5 dias de academia por semana, 45 min por treino.\nFoco: equilibrado. Divisão: superior_inferior, 3 fichas.\nGênero informado: feminino.\nModo retorno: desligado. Dados de saúde: não permitidos.\n\nFichas em uso:\n- ficha_id a, \"Peito\": supino-reto-barra (Supino reto com barra) 3x8-12, descanso 90 s; triceps-corda (Tríceps na polia com corda) 3x10-15, descanso 60 s\n- ficha_id b, \"Perna\": agachamento-livre (Agachamento livre com barra) 6x8-12, descanso 120 s\n- ficha_id own, \"Extra\": rosca-direta (Rosca direta com barra) 3x10-15, descanso 90 s\n\nSéries por semana no plano: peito 4.5, tríceps 4.5, quadríceps 9, bíceps 0."
+      "text": "Pessoa: Rafa. Objetivo: ganhar massa. Nível: intermediario. 5 dias de academia por semana, 45 min por treino.\nFoco: equilibrado. Divisão: superior_inferior, 4 fichas.\nGênero informado: feminino.\nModo retorno: desligado. Dados de saúde: não permitidos.\n\nFichas em uso:\n- ficha_id a, \"Peito\": supino-reto-barra (Supino reto com barra) 3x8-12, descanso 90 s; triceps-corda (Tríceps na polia com corda) 3x10-15, descanso 60 s\n- ficha_id b, \"Perna\": agachamento-livre (Agachamento livre com barra) 6x8-12, descanso 120 s\n- ficha_id own, \"Extra\": rosca-direta (Rosca direta com barra) 3x10-15, descanso 90 s\n\nSéries por semana no plano: peito 4.5, tríceps 4.5, quadríceps 9, bíceps 0."
     },
     {
       "name": "context-5",

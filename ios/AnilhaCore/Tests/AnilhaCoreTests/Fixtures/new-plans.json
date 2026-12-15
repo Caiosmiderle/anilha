@@ -1476,7 +1476,7 @@
         "returning": false,
         "time": "18:30",
         "split_style": "superior_inferior",
-        "fichas": 3
+        "fichas": 4
       },
       "expected": {
         "gym_per_week": 5,
@@ -7046,7 +7046,7 @@
         "returning": false,
         "time": "18:30",
         "split_style": "superior_inferior",
-        "fichas": 3
+        "fichas": 4
       },
       "generated": {
         "gym_per_week": 5,
@@ -7555,7 +7555,7 @@
               "returning": false,
               "time": "18:30",
               "split_style": "superior_inferior",
-              "fichas": 3
+              "fichas": 4
             },
             "reasons": [
               "Superior e inferior em 4 fichas: A superior a, B inferior a, C superior b e D inferior b.",
@@ -8173,7 +8173,7 @@
               "returning": false,
               "time": "18:30",
               "split_style": "superior_inferior",
-              "fichas": 3
+              "fichas": 4
             },
             "user_id": "fiction-plan",
             "updated_at": 100

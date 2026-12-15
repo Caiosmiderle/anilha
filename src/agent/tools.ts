@@ -77,9 +77,9 @@ export const AGENT_TOOLS: AgentTool[] = [
       }),
       fichas: orNull({
         type: 'integer',
-        enum: [3, 4, 5],
+        enum: [2, 3, 4, 5],
         description:
-          'Quantas fichas na divisão por grupos: ABC é 3, ABCD é 4, ABCDE é 5. Os dias por semana não mudam junto. null se não muda.',
+          'Quantas fichas. Por grupos: ABC é 3, ABCD é 4, ABCDE é 5. Superior e inferior: 2 (superior A e inferior A) ou 4 (superior A e B, inferior A e B), com foco em pernas 3 ou 4 até 3 dias. Fichas sem divisão vira divisão por grupos, então para superior e inferior mande divisao junto. Os dias por semana não mudam junto. null se não muda.',
       }),
       objetivo: orNull({
         type: 'string',

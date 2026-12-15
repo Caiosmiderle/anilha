@@ -25,6 +25,25 @@ async function byGroups(page: Page) {
   await walkTo(page, 'Seu plano da semana');
 }
 
+test('superior e inferior em 3 dias: 4 fichas sugeridas, nenhuma repete na semana', async ({
+  page,
+}) => {
+  await login(page, uniqueEmail('sup-inf'));
+  await toSplitStep(page, 3);
+  const upperLower = page.getByRole('radio', { name: /^Superior e inferior/ });
+  await upperLower.click();
+  await expect(page.getByText('Quantas fichas? Sugerido: A a D')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'A a D' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(upperLower).toContainText('Superior B');
+  await expect(page.getByText(/a semana faz A, B, C e a seguinte/)).toBeVisible();
+  await shot(page, '73-superior-inferior', true);
+
+  // Two fichas on purpose: the same ficha comes back in the week.
+  await page.getByRole('button', { name: 'A a B' }).click();
+  await expect(upperLower).not.toContainText('Superior B');
+  await expect(page.getByText(/elas giram: A, B, A./)).toBeVisible();
+});
+
 test('divisão: sugestão equilibrada, ou por grupo muscular em fichas que giram', async ({
   page,
 }) => {

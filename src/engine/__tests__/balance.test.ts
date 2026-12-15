@@ -51,7 +51,7 @@ const sum = (v: Partial<Record<string, number>>, gs: readonly string[]) =>
 describe('sem foco, a semana é equilibrada', () => {
   it('a divisão sugerida deixa a ficha A, B, C (dois dias de cima para um de perna)', () => {
     expect(suggestedSplit(3)).toEqual({ style: 'corpo_inteiro', fichas: 2 });
-    expect(suggestedSplit(4)).toEqual({ style: 'superior_inferior', fichas: 3 });
+    expect(suggestedSplit(4)).toEqual({ style: 'superior_inferior', fichas: 4 });
     // The old default, for the record: legs had well under half of the upper body.
     const old = plan({ split_style: 'grupos', fichas: 3 });
     expect(sum(old.volume, LOWER) / sum(old.volume, UPPER)).toBeLessThan(0.45);
