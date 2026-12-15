@@ -458,6 +458,24 @@ final class ContaStore {
             return resposta.token.hasPrefix("anl_") ? resposta.token : nil
         } catch { return nil }
     }
+    /// Apagar conta e dados, como DeleteAccountSheet no site: a conta e tudo dela somem do servidor
+    /// e, em seguida, deste iPhone (sair). Não dá para desfazer; a tela pede "APAGAR" antes.
+    func apagarConta() async -> Bool {
+        guard let dono, let cliente, !limpezaPendente, !ocupado else { return false }
+        guard online else { erro = "Precisa de internet para apagar a conta."; return false }
+        struct Resposta: Decodable, Sendable { let ok: Bool }
+        do {
+            let session = try await cliente.auth.session
+            guard session.user.id.uuidString.lowercased() == dono, self.dono == dono else { return false }
+            let resposta: Resposta = try await rpc("delete_account", body: Data("{}".utf8), token: session.accessToken)
+            guard resposta.ok else { throw ReadSync.Failure.invalidPage }
+        } catch {
+            erro = "Não deu para apagar a conta agora. Confira a conexão e tente de novo."
+            return false
+        }
+        await sair()
+        return true
+    }
     /// "Treino em branco" do site: começa sem ficha e os exercícios entram durante o treino.
     func comecarEmBranco() {
         do { try recarregar() }
