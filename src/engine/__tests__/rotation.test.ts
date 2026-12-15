@@ -113,7 +113,10 @@ describe('fichas de cada divisão', () => {
       suggested: 3,
     });
     expect(fichaChoices('superior_inferior', 4, 'pernas').options).toEqual([]);
-    expect(fichaChoices('corpo_inteiro', 3).options).toEqual([]);
+    expect(fichaChoices('corpo_inteiro', 3)).toEqual({ options: [2, 3], suggested: 3 });
+    expect(fichaChoices('corpo_inteiro', 2).suggested).toBe(2);
+    expect(fichaChoices('grupos', 4).suggested).toBe(4);
+    expect(fichaChoices('grupos', 6).suggested).toBe(5);
   });
 
   it('sugestão equilibrada: corpo inteiro até 3 dias, superior e inferior com 4 ou mais', () => {
@@ -341,5 +344,77 @@ describe('ordem do treino e região trabalhada', () => {
       'stiff',
       'mesa-flexora',
     ]);
+  });
+});
+
+describe('auditoria da divisão, 15/12/2026', () => {
+  const ids = (p: Partial<OnboardingParams>) =>
+    new Map(
+      generatePlan({ ...BASE, run_days: 0, minutes: 60, ...p }).routines.map((r) => [
+        r.split_key,
+        r.items.map((i) => i.exercise_id),
+      ]),
+    );
+
+  it('corpo inteiro em 3 fichas: a C traz outra variação de cada movimento', () => {
+    const plan = generatePlan({
+      ...BASE,
+      run_days: 0,
+      gym_days: 3,
+      split_style: 'corpo_inteiro',
+      fichas: 3,
+    });
+    expect(plan.rules.rotation).toEqual(['corpo_inteiro_a', 'corpo_inteiro_b', 'corpo_inteiro_c']);
+    const [a, b, c] = plan.routines.map((r) => new Set(r.items.map((i) => i.exercise_id)));
+    expect([...(c as Set<string>)].filter((x) => a?.has(x) || b?.has(x))).toEqual([]);
+    expect(plan.routines[2]?.name).toBe('Ficha C: Corpo inteiro C');
+  });
+
+  it('ficha única de cima ou de baixo cobre todos os movimentos', () => {
+    const f = ids({ gym_days: 2, split_style: 'superior_inferior', fichas: 2 });
+    const upper = f.get('superior_a') ?? [];
+    expect(upper.some((x) => EXERCISES_BY_ID.get(x)?.pattern === 'puxar_vertical')).toBe(true);
+    expect(upper.some((x) => EXERCISES_BY_ID.get(x)?.pattern === 'puxar_horizontal')).toBe(true);
+    expect(upper).toContain('elevacao-lateral');
+    expect(f.get('inferior_a')).toContain('cadeira-extensora');
+    // With a B in the rotation, upper A keeps its own slots.
+    expect(
+      ids({ gym_days: 4, split_style: 'superior_inferior', fichas: 4 }).get('superior_a'),
+    ).not.toContain('elevacao-lateral');
+  });
+
+  it('ficha que repete na semana perde séries antes de perder exercícios', () => {
+    const plan = generatePlan({
+      ...BASE,
+      run_days: 0,
+      minutes: 60,
+      gym_days: 4,
+      split_style: 'grupos',
+      fichas: 3,
+      focus: ['pernas'],
+    });
+    for (const r of plan.routines) expect(r.items.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('foco em pernas com duas fichas de cima: Parte de cima A e B', () => {
+    const plan = generatePlan({
+      ...BASE,
+      run_days: 0,
+      gym_days: 3,
+      split_style: 'superior_inferior',
+      fichas: 4,
+      focus: ['pernas'],
+    });
+    expect(plan.routines.map((r) => r.name)).toContain('Ficha B: Parte de cima A');
+    expect(plan.reasons.join(' ')).toContain('B parte de cima A');
+    const single = generatePlan({
+      ...BASE,
+      run_days: 0,
+      gym_days: 3,
+      split_style: 'superior_inferior',
+      fichas: 3,
+      focus: ['pernas'],
+    });
+    expect(single.routines.map((r) => r.name)).toContain('Ficha B: Parte de cima');
   });
 });

@@ -185,7 +185,8 @@ struct PlanoNovoView: View {
                     let anterior = params.string("split_style")
                     params.fields["split_style"] = .string(value)
                     // A new split starts at its own suggestion; the other split's count means nothing here.
-                    if value == "grupos" { params.fields["fichas"] = .number(anterior == "grupos" ? min(5, max(focos.contains("pernas") ? 4 : 3, params.number("fichas") ?? 3)) : (focos.contains("pernas") ? 4 : 3)) }
+                    if value == "grupos" { params.fields["fichas"] = .number(anterior == "grupos" ? min(5, max(focos.contains("pernas") ? 4 : 3, params.number("fichas") ?? 3)) : (focos.contains("pernas") ? 4 : min(5, max(3, Int(params.number("gym_days") ?? 3))))) }
+                    if value == "corpo_inteiro" { params.fields["fichas"] = .number(2) }
                     if value == "superior_inferior", let sugerido = fichasSuperiorInferior?.sugerido { params.fields["fichas"] = .number(Double(sugerido)) }
                 } else { params.fields.removeValue(forKey: "split_style") }
             })) {
@@ -197,6 +198,14 @@ struct PlanoNovoView: View {
             if params.string("split_style") == "grupos" {
                 Picker("Quantas fichas", selection: inteiro("fichas", fallback: 3)) {
                     Text("A a C").tag(3); Text("A a D").tag(4); Text("A a E").tag(5)
+                }
+            }
+            if params.string("split_style") == "corpo_inteiro" {
+                Picker("Quantas fichas", selection: Binding(get: { Int(params.number("fichas") ?? 2) == 3 ? 3 : 2 }, set: { params.fields["fichas"] = .number(Double($0)) })) {
+                    Text("A e B").tag(2); Text("A a C").tag(3)
+                }
+                if (params.number("gym_days") ?? 0) >= 3 {
+                    Text("Sugerido: A a C. Com 2 fichas, a ficha A volta na mesma semana; com a C, cada treino traz outra variação e o volume da semana é o mesmo.").font(.footnote).foregroundStyle(Tema.tintaSuave)
                 }
             }
             if params.string("split_style") == "superior_inferior", let escolha = fichasSuperiorInferior {

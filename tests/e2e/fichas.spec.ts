@@ -44,6 +44,25 @@ test('superior e inferior em 3 dias: 4 fichas sugeridas, nenhuma repete na seman
   await expect(page.getByText(/elas giram: A, B, A./)).toBeVisible();
 });
 
+test('corpo inteiro em 3 dias: o app oferece uma ficha C', async ({ page }) => {
+  await login(page, uniqueEmail('corpo-c'));
+  await toSplitStep(page, 3);
+  // The suggestion alone does not open the offer; the count question already says C.
+  await expect(page.getByText('Quantas fichas? Sugerido: A a C')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('radio', { name: /^Superior e inferior/ }).click();
+  await page.getByRole('radio', { name: /^Corpo inteiro/ }).click();
+  const offer = page.getByRole('dialog', { name: 'Quer uma ficha C?' });
+  await expect(offer).toBeVisible();
+  await shot(page, '74-ficha-c', true);
+  await offer.getByRole('button', { name: 'Usar A, B e C' }).click();
+  await expect(offer).toBeHidden();
+  await expect(page.getByRole('radio', { name: /^Corpo inteiro/ })).toContainText(
+    'Corpo inteiro C',
+  );
+  await expect(page.getByText(/Uma ficha por dia de academia: A, B, C/)).toBeVisible();
+});
+
 test('divisão: sugestão equilibrada, ou por grupo muscular em fichas que giram', async ({
   page,
 }) => {
@@ -69,17 +88,22 @@ test('divisão: sugestão equilibrada, ou por grupo muscular em fichas que giram
   await expect(upperLower).toHaveAttribute('aria-checked', 'true');
   await expect(upperLower).toContainText('Sugerido');
 
-  // Muscle groups by hand: A to C, the week shows A, B, C, A, B.
+  // Muscle groups by hand with 5 days: A to E, one ficha per day, arms get their own.
   const grupos = page.getByRole('radio', { name: /^Por grupo muscular/ });
   await grupos.click();
   await expect(grupos).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByText('Quantas fichas? Sugerido: A a E')).toBeVisible();
+  await expect(grupos).toContainText('Braços');
+  await expect(page.getByText(/Uma ficha por dia de academia/)).toBeVisible();
+
+  // A to C on purpose: the week shows A, B, C, A, B.
+  await page.getByRole('button', { name: 'A a C' }).click();
   await expect(grupos).toContainText('Peito e tríceps');
   await expect(page.getByText(/elas giram: A, B, C, A, B/)).toBeVisible();
   await shot(page, '70-divisao', true);
 
-  // Five fichas, A to E: arms get their own day.
+  // Back to A to E for the plan below.
   await page.getByRole('button', { name: 'A a E' }).click();
-  await expect(grupos).toContainText('Braços');
 
   // Gender is optional: the button says so.
   await walkTo(page, 'Como você se identifica?');

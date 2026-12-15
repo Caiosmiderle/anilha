@@ -4,7 +4,7 @@
  * one line what the answer is for.
  */
 import { Building2, House, Moon, SlidersHorizontal, Warehouse } from 'lucide-react';
-import type { Dispatch, SetStateAction } from 'react';
+import { useState, type Dispatch, type SetStateAction } from 'react';
 import { addDays, onWeekday, WEEKDAY_SHORT } from '../../engine/dates';
 import { joinPt, plural } from '../../engine/format';
 import {
@@ -31,6 +31,7 @@ import type {
   TrainingFocus,
 } from '../../engine/types';
 import {
+  Button,
   Choices,
   ErrorText,
   Icon,
@@ -39,6 +40,7 @@ import {
   TextField,
   Widget,
 } from '../../ui/primitives';
+import { Sheet } from '../../ui/overlays';
 import { FichaPills, OptionCards, WeekStrip } from './planVisuals';
 
 type SetParams = Dispatch<SetStateAction<OnboardingParams>>;
@@ -609,6 +611,14 @@ export function SplitQuestion({
     : { options: [], suggested: 0 };
   // The count in use: the picked one when the split allows it, else the suggestion.
   const count = plan?.rules.rotation?.length ?? choices.suggested;
+  // Full body picked by hand with 3 days or more: offer a C, so A does not come back in the
+  // same week. "Manter" keeps A and B; the count question stays there to change later.
+  const [offer, setOffer] = useState(false);
+  const offerC = offer && p.split_style === 'corpo_inteiro' && count === 2;
+  const pick = (s: SplitStyle) => {
+    setOffer(s === 'corpo_inteiro' && p.gym_days >= 3);
+    onPick(s);
+  };
   const weekLine = plan?.reasons.find(
     (r) => r.includes('giram') || r.includes('Uma ficha') || r.includes('a seguinte começa'),
   );
@@ -617,7 +627,7 @@ export function SplitQuestion({
       <OptionCards<SplitStyle>
         label="Divisão dos treinos"
         value={p.split_style ?? null}
-        onChange={onPick}
+        onChange={pick}
         options={
           legs
             ? [
@@ -663,7 +673,15 @@ export function SplitQuestion({
                   title: 'Corpo inteiro com mais perna',
                   text: 'Pernas e glúteos em todo treino, com a parte de cima junto. Bom para 1 a 2 dias.',
                   badge: badge('corpo_inteiro'),
-                  extra: <FichaPills rotation={fichasFor('corpo_inteiro', 0, p.gym_days)} />,
+                  extra: (
+                    <FichaPills
+                      rotation={fichasFor(
+                        'corpo_inteiro',
+                        p.split_style === 'corpo_inteiro' ? (p.fichas ?? 2) : 2,
+                        p.gym_days,
+                      )}
+                    />
+                  ),
                 },
               ]
             : [
@@ -672,7 +690,15 @@ export function SplitQuestion({
                   title: SPLIT_LABEL.corpo_inteiro,
                   text: 'Um pouco de tudo em cada treino, a semana equilibrada. Bom para 1 a 3 dias.',
                   badge: badge('corpo_inteiro'),
-                  extra: <FichaPills rotation={fichasFor('corpo_inteiro', 0, p.gym_days)} />,
+                  extra: (
+                    <FichaPills
+                      rotation={fichasFor(
+                        'corpo_inteiro',
+                        p.split_style === 'corpo_inteiro' ? (p.fichas ?? 2) : 2,
+                        p.gym_days,
+                      )}
+                    />
+                  ),
                 },
                 {
                   value: 'superior_inferior',
@@ -723,6 +749,33 @@ export function SplitQuestion({
           />
         </div>
       ) : null}
+      <Sheet
+        open={offerC}
+        onClose={() => setOffer(false)}
+        title="Quer uma ficha C?"
+        actions={
+          <>
+            <Button
+              variant="primary"
+              onClick={() => {
+                setOffer(false);
+                onFichas(3);
+              }}
+            >
+              Usar A, B e C
+            </Button>
+            <Button variant="ghost" onClick={() => setOffer(false)}>
+              Manter A e B
+            </Button>
+          </>
+        }
+      >
+        <p>
+          Com {p.gym_days} dias e 2 fichas, a ficha A volta na mesma semana. Com uma ficha C, cada
+          treino traz outra variação de agachamento, supino e remada, e o volume da semana é o
+          mesmo.
+        </p>
+      </Sheet>
       {plan ? (
         <Widget title="Sua semana" sub={weekLine}>
           <WeekStrip days={plan.days} rotation={plan.rules.rotation} />
@@ -733,8 +786,8 @@ export function SplitQuestion({
 }
 
 /**
- * Picking a split by hand: muscle groups keep at least 3 fichas, 4 with the legs focus; the
- * other splits start at their suggested count.
+ * Picking a split by hand: muscle groups keep at least 3 fichas, 4 with the legs focus;
+ * upper and lower start at its suggestion, full body at A and B (the split question offers C).
  */
 export function pickSplit(x: OnboardingParams, style: SplitStyle): OnboardingParams {
   return {
@@ -744,6 +797,8 @@ export function pickSplit(x: OnboardingParams, style: SplitStyle): OnboardingPar
     fichas:
       style === 'grupos' && x.split_style === 'grupos'
         ? Math.min(5, Math.max(splitFocus(x) === 'pernas' ? 4 : 3, x.fichas ?? 3))
-        : fichaChoices(style, x.gym_days, splitFocus(x)).suggested,
+        : style === 'corpo_inteiro'
+          ? 2
+          : fichaChoices(style, x.gym_days, splitFocus(x)).suggested,
   };
 }

@@ -1923,6 +1923,24 @@ var AnilhaPlanEngine = (function(exports) {
 			],
 			pastel: "neutral"
 		},
+		corpo_inteiro_c: {
+			key: "corpo_inteiro_c",
+			label: "Corpo inteiro C",
+			groups: [
+				"pernas",
+				"peito",
+				"costas",
+				"ombros"
+			],
+			muscles: [
+				"quadriceps",
+				"gluteos",
+				"peito",
+				"costas",
+				"ombro_posterior"
+			],
+			pastel: "neutral"
+		},
 		superior_a: {
 			key: "superior_a",
 			label: "Superior A",
@@ -2127,6 +2145,14 @@ var AnilhaPlanEngine = (function(exports) {
 	function splitLabel(key) {
 		return key ? SPLITS[key].label : "Treino livre";
 	}
+	/**
+	* The label inside a rotation: the legs-focus upper body is "Parte de cima A" when a B
+	* comes in the same rotation, so the two read as a pair.
+	*/
+	function splitLabelIn(rotation, key) {
+		if (key === "superiores" && rotation?.includes("superiores_b")) return "Parte de cima A";
+		return splitLabel(key);
+	}
 	function splitHasLegs(key) {
 		return key ? SPLITS[key].groups.includes("pernas") : false;
 	}
@@ -2140,7 +2166,7 @@ var AnilhaPlanEngine = (function(exports) {
 	/** "Ficha B: Costas e bíceps" in a rotation, the plain label otherwise. */
 	function fichaName(rotation, split) {
 		const letter = fichaLetter(rotation, split);
-		return letter ? `Ficha ${letter}: ${splitLabel(split)}` : splitLabel(split);
+		return letter ? `Ficha ${letter}: ${splitLabelIn(rotation, split)}` : splitLabelIn(rotation, split);
 	}
 	//#endregion
 	//#region src/engine/focus.ts
@@ -2317,6 +2343,74 @@ var AnilhaPlanEngine = (function(exports) {
 		["triceps-frances", "triceps-corda"],
 		["face-pull", "crucifixo-inverso"]
 	];
+	/**
+	* The only upper ficha of the week (upper and lower in 2, or the legs focus with one upper
+	* day): every movement fits, and the lateral raise comes before the overhead press, since
+	* the bench already works the front of the shoulder.
+	*/
+	const UPPER_ALONE = [
+		[
+			"supino-reto-barra",
+			"supino-reto-halteres",
+			"supino-maquina",
+			"flexao-bracos"
+		],
+		[
+			"puxada-frente",
+			"barra-fixa",
+			"puxada-supinada"
+		],
+		[
+			"remada-curvada",
+			"remada-unilateral",
+			"remada-maquina",
+			"remada-invertida"
+		],
+		["elevacao-lateral", "elevacao-lateral-polia"],
+		[
+			"triceps-polia",
+			"triceps-corda",
+			"mergulho-banco"
+		],
+		["rosca-direta", "rosca-alternada"],
+		["desenvolvimento-halteres-sentado", "desenvolvimento-maquina"],
+		["crucifixo-inverso", "face-pull"]
+	];
+	/** The only lower ficha of the week: squat, hinge, knee extension and curl before the rest. */
+	const LOWER_ALONE = [
+		[
+			"agachamento-livre",
+			"leg-press-45",
+			"agachamento-smith",
+			"agachamento-goblet"
+		],
+		[
+			"stiff",
+			"stiff-halteres",
+			"elevacao-pelvica"
+		],
+		["cadeira-extensora", "passada"],
+		["cadeira-flexora", "mesa-flexora"],
+		["panturrilha-em-pe", "panturrilha-halter"],
+		["prancha", "dead-bug"],
+		[
+			"leg-press-45",
+			"hack-squat",
+			"agachamento-bulgaro"
+		]
+	];
+	const UPPER_SPLITS = /* @__PURE__ */ new Set(["superior_a", "superiores"]);
+	/**
+	* Upper A, the legs-focus upper body or lower A with no B in the rotation: the week's only
+	* ficha of that kind takes the slots that cover every movement.
+	*/
+	function aloneInRotation(split, rotation) {
+		if (!rotation) return false;
+		if (split === "superior_a") return !rotation.includes("superior_b");
+		if (split === "superiores") return !rotation.includes("superiores_b");
+		if (split === "inferior_a") return !rotation.includes("inferior_b");
+		return false;
+	}
 	/** Candidate exercises per slot, best first. */
 	const SLOTS = {
 		costas_biceps: [
@@ -2525,6 +2619,38 @@ var AnilhaPlanEngine = (function(exports) {
 			["rosca-martelo", "rosca-polia"],
 			["triceps-frances", "triceps-corda"],
 			["elevacao-pernas-cadeira", "dead-bug"]
+		],
+		corpo_inteiro_c: [
+			[
+				"agachamento-bulgaro",
+				"hack-squat",
+				"agachamento-smith",
+				"agachamento-goblet"
+			],
+			[
+				"supino-reto-halteres",
+				"supino-maquina",
+				"flexao-bracos"
+			],
+			[
+				"remada-baixa",
+				"remada-maquina",
+				"remada-unilateral",
+				"remada-invertida"
+			],
+			[
+				"elevacao-pelvica",
+				"swing-kettlebell",
+				"stiff-halteres"
+			],
+			["face-pull", "crucifixo-inverso"],
+			["dead-bug", "prancha"],
+			["rosca-alternada", "rosca-direta"],
+			[
+				"triceps-corda",
+				"mergulho-banco",
+				"triceps-polia"
+			]
 		],
 		superior_a: UPPER_A,
 		superior_b: UPPER_B,
@@ -2809,6 +2935,30 @@ var AnilhaPlanEngine = (function(exports) {
 	};
 	/** Full body with the legs focus: two lower-body exercises up front, glutes every time. */
 	const FULL_BODY_LEGS = {
+		corpo_inteiro_c: [
+			[
+				"hack-squat",
+				"agachamento-smith",
+				"agachamento-goblet",
+				"leg-press-45"
+			],
+			["elevacao-pelvica", "swing-kettlebell"],
+			[
+				"remada-baixa",
+				"remada-maquina",
+				"remada-unilateral",
+				"remada-invertida"
+			],
+			[
+				"supino-reto-halteres",
+				"supino-maquina",
+				"flexao-bracos"
+			],
+			["cadeira-extensora", "passada"],
+			["mesa-flexora", "cadeira-flexora"],
+			["cadeira-abdutora"],
+			["dead-bug", "prancha"]
+		],
 		corpo_inteiro_a: [
 			[
 				"agachamento-livre",
@@ -2907,7 +3057,11 @@ var AnilhaPlanEngine = (function(exports) {
 			];
 		}
 		switch (style) {
-			case "corpo_inteiro": return ["corpo_inteiro_a", "corpo_inteiro_b"];
+			case "corpo_inteiro": return fichas === 3 ? [
+				"corpo_inteiro_a",
+				"corpo_inteiro_b",
+				"corpo_inteiro_c"
+			] : ["corpo_inteiro_a", "corpo_inteiro_b"];
 			case "superior_inferior": return upperLowerCount(fichas, gymDays) === 4 ? [
 				"superior_a",
 				"inferior_a",
@@ -3064,12 +3218,15 @@ var AnilhaPlanEngine = (function(exports) {
 	function rotationReasons(style, rotation, gymDays, focus = "equilibrado") {
 		const f = rotation.length;
 		const letters = FICHA_LETTERS.slice(0, f).split("");
-		const list = joinPt(rotation.map((s, i) => `${letters[i]} ${SPLITS[s].label.toLowerCase()}`));
+		const list = joinPt(rotation.map((s, i) => {
+			const label = splitLabelIn(rotation, s);
+			return `${letters[i]} ${label.charAt(0).toLowerCase()}${label.slice(1)}`;
+		}));
 		const out = [];
 		if (focus === "pernas" && style !== "corpo_inteiro") out.push(`${f} fichas: ${list}.`);
 		else if (style === "grupos") out.push(`${f} fichas, uma por grupo muscular: ${list}.`);
 		else if (style === "superior_inferior") out.push(`Superior e inferior em ${f} fichas: ${list}.`);
-		else out.push(`Corpo inteiro em 2 fichas: ${list}. Cada grupo treina em todo treino.`);
+		else out.push(`Corpo inteiro em ${f} fichas: ${list}. Cada grupo treina em todo treino.`);
 		const week = projectRotation(rotation, gymDays).map((s) => letters[rotation.indexOf(s)]).join(", ");
 		if (gymDays > f) {
 			const next = projectRotation(rotation, gymDays, gymDays).map((s) => letters[rotation.indexOf(s)]).join(", ");
@@ -3194,14 +3351,14 @@ var AnilhaPlanEngine = (function(exports) {
 	* opening lift (so they survive a short session) and get 4 sets instead of 3; abs focus
 	* adds core where the ficha has none. Nothing else is taken out.
 	*/
-	function pickRoutine(split, p, count, focusGroups = /* @__PURE__ */ new Set()) {
+	function pickRoutine(split, p, count, focusGroups = /* @__PURE__ */ new Set(), alone = false) {
 		const used = /* @__PURE__ */ new Set();
 		const out = [];
 		const opts = {
 			available: p.equipment,
 			spareJoints: p.spare_joints
 		};
-		let slots = (focusesOf(p).includes("pernas") ? FULL_BODY_LEGS[split] : void 0) ?? SLOTS[split];
+		let slots = (alone && UPPER_SPLITS.has(split) ? UPPER_ALONE : void 0) ?? (alone && split === "inferior_a" ? LOWER_ALONE : void 0) ?? (focusesOf(p).includes("pernas") ? FULL_BODY_LEGS[split] : void 0) ?? SLOTS[split];
 		if (focusGroups.has("core") && slots.length && !slots.some((c) => slotGroup(c) === "core")) slots = [...slots, CORE_SLOT];
 		if (focusGroups.size && slots.length > 1) {
 			const [first, ...rest] = slots;
@@ -3433,14 +3590,17 @@ var AnilhaPlanEngine = (function(exports) {
 		if (rotation) for (const s of rotation) occurrences.set(s, gymDays / rotation.length);
 		else for (const s of splits) occurrences.set(s, (occurrences.get(s) ?? 0) + 1);
 		const picked = /* @__PURE__ */ new Map();
-		for (const s of uniqueSplits) picked.set(s, pickRoutine(s, p, count, boosted));
+		for (const s of uniqueSplits) picked.set(s, pickRoutine(s, p, count, boosted, aloneInRotation(s, rotation)));
 		if (focusGroups.size) {
 			const even = {
 				...p,
 				focus: ["equilibrado"]
 			};
-			const evenSplits = rotation && style ? fichasFor(style, fichaCount, gymDays) : uniqueSplits;
-			keepEveryGroup(picked, new Set(evenSplits.flatMap((s) => pickRoutine(s, even, count)).map((x) => volumeGroupOf(x.e))), new Map(uniqueSplits.map((s) => [s, [...pickRoutine(s, even, count), ...pickRoutine(s, p, 99)]])), focusGroups);
+			const evenRotation = rotation && style ? fichasFor(style, fichaCount, gymDays) : null;
+			keepEveryGroup(picked, new Set((evenRotation ?? uniqueSplits).flatMap((s) => pickRoutine(s, even, count, void 0, aloneInRotation(s, evenRotation))).map((x) => volumeGroupOf(x.e))), new Map(uniqueSplits.map((s) => {
+				const alone = aloneInRotation(s, rotation);
+				return [s, [...pickRoutine(s, even, count, void 0, alone), ...pickRoutine(s, p, 99, void 0, alone)]];
+			})), focusGroups);
 		}
 		const volume = () => {
 			const v = /* @__PURE__ */ new Map();
@@ -3457,9 +3617,10 @@ var AnilhaPlanEngine = (function(exports) {
 			const over = [...volume().entries()].find(([g, n]) => n > capFor(g));
 			if (!over) break;
 			const [group] = over;
+			const trimmable = [...picked.values()].some((list) => list.some((it) => volumeGroupOf(it.e) === group && it.sets > 2));
 			let target = null;
 			for (const [split, list] of picked) list.forEach((it, index) => {
-				if (volumeGroupOf(it.e) !== group) return;
+				if (volumeGroupOf(it.e) !== group || trimmable && it.sets <= 2) return;
 				if (!target || it.slot > target.slot || it.slot === target.slot && it.sets > (picked.get(target.split)?.[target.index]?.sets ?? 0)) target = {
 					split,
 					index,

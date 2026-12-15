@@ -36,6 +36,12 @@
     "pastel": "neutral"
   },
   {
+    "id": "corpo_inteiro_c",
+    "name": "Corpo inteiro C",
+    "legs": true,
+    "pastel": "neutral"
+  },
+  {
     "id": "superior_a",
     "name": "Superior A",
     "legs": false,

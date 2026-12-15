@@ -314,7 +314,7 @@
           }
         ],
         "reasons": [
-          "Corpo inteiro em 2 fichas: A corpo inteiro a e B corpo inteiro b. Cada grupo treina em todo treino.",
+          "Corpo inteiro em 2 fichas: A corpo inteiro A e B corpo inteiro B. Cada grupo treina em todo treino.",
           "Com 3 dias e 2 fichas, elas giram: A, B, A. Na semana seguinte continua de onde parou: B, A, B.",
           "Faltou um dia? O app sugere a próxima ficha, sem pular nenhuma.",
           "Se a ficha de perna cair na véspera de corrida forte (intervalado, longão ou importante no CRUNNING), o app sugere a ficha seguinte e perna fica para o próximo treino. Antes de corrida leve, a perna fica.",
@@ -495,7 +495,7 @@
           }
         ],
         "reasons": [
-          "Corpo inteiro em 2 fichas: A corpo inteiro a e B corpo inteiro b. Cada grupo treina em todo treino.",
+          "Corpo inteiro em 2 fichas: A corpo inteiro A e B corpo inteiro B. Cada grupo treina em todo treino.",
           "Com 1 dia e 2 fichas, a semana faz A e a seguinte começa da próxima ficha.",
           "Faltou um dia? O app sugere a próxima ficha, sem pular nenhuma.",
           "30 min cabem 3 exercícios de 3 séries, um grupo por vez e o composto antes do isolado.",
@@ -726,7 +726,7 @@
         ],
         "reasons": [
           "Foco em abdômen: os exercícios desses grupos têm 4 séries, entram primeiro quando o tempo é curto e o teto da semana sobe 4 séries. Os outros grupos seguem no plano.",
-          "Corpo inteiro em 2 fichas: A corpo inteiro a e B corpo inteiro b. Cada grupo treina em todo treino.",
+          "Corpo inteiro em 2 fichas: A corpo inteiro A e B corpo inteiro B. Cada grupo treina em todo treino.",
           "Uma ficha por dia de academia: A, B.",
           "Faltou um dia? O app sugere a próxima ficha, sem pular nenhuma.",
           "Se a ficha de perna cair na véspera de corrida forte (intervalado, longão ou importante no CRUNNING), o app sugere a ficha seguinte e perna fica para o próximo treino. Antes de corrida leve, a perna fica.",
@@ -886,7 +886,7 @@
               },
               {
                 "exercise_id": "leg-press-45",
-                "sets": 3,
+                "sets": 2,
                 "target_min": 8,
                 "target_max": 12,
                 "rest_sec": 120,
@@ -904,7 +904,7 @@
               },
               {
                 "exercise_id": "cadeira-extensora",
-                "sets": 3,
+                "sets": 2,
                 "target_min": 12,
                 "target_max": 15,
                 "rest_sec": 90,
@@ -921,7 +921,7 @@
                 "reason": null
               }
             ],
-            "reason": "5 exercícios, 14 séries de trabalho."
+            "reason": "5 exercícios, 12 séries de trabalho."
           },
           {
             "split_key": "superiores",
@@ -937,7 +937,7 @@
                 "reason": "Abre o treino com aquecimento: 1 série de 10, com 40% da carga de trabalho."
               },
               {
-                "exercise_id": "remada-curvada",
+                "exercise_id": "puxada-frente",
                 "sets": 3,
                 "target_min": 8,
                 "target_max": 12,
@@ -946,11 +946,11 @@
                 "reason": null
               },
               {
-                "exercise_id": "desenvolvimento-halteres-sentado",
+                "exercise_id": "elevacao-lateral",
                 "sets": 3,
-                "target_min": 8,
-                "target_max": 12,
-                "rest_sec": 120,
+                "target_min": 12,
+                "target_max": 15,
+                "rest_sec": 90,
                 "warmup_sets": 0,
                 "reason": null
               },
@@ -981,7 +981,7 @@
             "items": [
               {
                 "exercise_id": "stiff",
-                "sets": 3,
+                "sets": 2,
                 "target_min": 8,
                 "target_max": 12,
                 "rest_sec": 120,
@@ -990,7 +990,16 @@
               },
               {
                 "exercise_id": "cadeira-flexora",
-                "sets": 3,
+                "sets": 2,
+                "target_min": 12,
+                "target_max": 15,
+                "rest_sec": 90,
+                "warmup_sets": 0,
+                "reason": null
+              },
+              {
+                "exercise_id": "mesa-flexora",
+                "sets": 2,
                 "target_min": 12,
                 "target_max": 15,
                 "rest_sec": 90,
@@ -1005,9 +1014,18 @@
                 "rest_sec": 120,
                 "warmup_sets": 0,
                 "reason": null
+              },
+              {
+                "exercise_id": "agachamento-bulgaro",
+                "sets": 2,
+                "target_min": 8,
+                "target_max": 12,
+                "rest_sec": 120,
+                "warmup_sets": 0,
+                "reason": null
               }
             ],
-            "reason": "3 exercícios, 8 séries de trabalho."
+            "reason": "5 exercícios, 10 séries de trabalho."
           },
           {
             "split_key": "gluteos",
@@ -1015,7 +1033,7 @@
             "items": [
               {
                 "exercise_id": "elevacao-pelvica",
-                "sets": 3,
+                "sets": 2,
                 "target_min": 8,
                 "target_max": 12,
                 "rest_sec": 120,
@@ -1024,10 +1042,19 @@
               },
               {
                 "exercise_id": "cadeira-abdutora",
-                "sets": 3,
+                "sets": 2,
                 "target_min": 12,
                 "target_max": 15,
                 "rest_sec": 90,
+                "warmup_sets": 0,
+                "reason": null
+              },
+              {
+                "exercise_id": "stiff-halteres",
+                "sets": 2,
+                "target_min": 8,
+                "target_max": 12,
+                "rest_sec": 120,
                 "warmup_sets": 0,
                 "reason": null
               },
@@ -1041,7 +1068,7 @@
                 "reason": null
               }
             ],
-            "reason": "3 exercícios, 9 séries de trabalho."
+            "reason": "4 exercícios, 9 séries de trabalho."
           }
         ],
         "reasons": [
@@ -1063,8 +1090,8 @@
           "core": 3,
           "peito": 3,
           "costas": 3,
-          "ombros": 3,
           "biceps": 3,
+          "ombros": 3,
           "triceps": 3,
           "posteriores": 14
         },
@@ -1248,7 +1275,7 @@
           },
           {
             "split_key": "superiores",
-            "name": "Ficha B: Parte de cima",
+            "name": "Ficha B: Parte de cima A",
             "items": [
               {
                 "exercise_id": "supino-reto-barra",
@@ -1406,7 +1433,7 @@
         "reasons": [
           "Foco em pernas e glúteos: anterior, posterior e glúteos têm fichas próprias, e a parte de cima tem a sua. O primeiro treino já é de perna.",
           "A parte de cima treina 2 vezes por semana: a perna lidera e o resto do corpo ainda cresce.",
-          "4 fichas: A anterior de coxa, B parte de cima, C posterior e glúteos e D parte de cima b.",
+          "4 fichas: A anterior de coxa, B parte de cima A, C posterior e glúteos e D parte de cima B.",
           "Uma ficha por dia de academia: A, B, C, D.",
           "Faltou um dia? O app sugere a próxima ficha, sem pular nenhuma.",
           "Se a ficha de perna cair na véspera de corrida forte (intervalado, longão ou importante no CRUNNING), o app sugere a ficha seguinte e perna fica para o próximo treino. Antes de corrida leve, a perna fica.",
@@ -1842,7 +1869,7 @@
           }
         ],
         "reasons": [
-          "Superior e inferior em 4 fichas: A superior a, B inferior a, C superior b e D inferior b.",
+          "Superior e inferior em 4 fichas: A superior A, B inferior A, C superior B e D inferior B.",
           "Com 5 dias e 4 fichas, elas giram: A, B, C, D, A. Na semana seguinte continua de onde parou: B, C, D, A, B.",
           "Faltou um dia? O app sugere a próxima ficha, sem pular nenhuma.",
           "90 min cabem 9 exercícios de 3 séries, um grupo por vez e o composto antes do isolado.",
@@ -2648,7 +2675,7 @@
           }
         ],
         "reasons": [
-          "Corpo inteiro em 2 fichas: A corpo inteiro a e B corpo inteiro b. Cada grupo treina em todo treino.",
+          "Corpo inteiro em 2 fichas: A corpo inteiro A e B corpo inteiro B. Cada grupo treina em todo treino.",
           "Uma ficha por dia de academia: A, B.",
           "Faltou um dia? O app sugere a próxima ficha, sem pular nenhuma.",
           "Academia na segunda e na sexta, nos dias que você escolheu.",
@@ -2764,7 +2791,7 @@
           {
             "weekday": 4,
             "kind": "gym",
-            "split_key": "corpo_inteiro_a",
+            "split_key": "corpo_inteiro_c",
             "run_type": null,
             "time": "18:30"
           },
@@ -2787,7 +2814,8 @@
           "no_legs_before_run": true,
           "rotation": [
             "corpo_inteiro_a",
-            "corpo_inteiro_b"
+            "corpo_inteiro_b",
+            "corpo_inteiro_c"
           ]
         },
         "routines": [
@@ -2858,12 +2886,46 @@
               }
             ],
             "reason": "3 exercícios, 9 séries de trabalho."
+          },
+          {
+            "split_key": "corpo_inteiro_c",
+            "name": "Ficha C: Corpo inteiro C",
+            "items": [
+              {
+                "exercise_id": "elevacao-pelvica",
+                "sets": 3,
+                "target_min": 8,
+                "target_max": 12,
+                "rest_sec": 120,
+                "warmup_sets": 1,
+                "reason": "Abre o treino com aquecimento: 1 série de 10, com 40% da carga de trabalho."
+              },
+              {
+                "exercise_id": "cadeira-abdutora",
+                "sets": 2,
+                "target_min": 12,
+                "target_max": 15,
+                "rest_sec": 90,
+                "warmup_sets": 0,
+                "reason": null
+              },
+              {
+                "exercise_id": "dead-bug",
+                "sets": 3,
+                "target_min": 12,
+                "target_max": 15,
+                "rest_sec": 90,
+                "warmup_sets": 0,
+                "reason": null
+              }
+            ],
+            "reason": "3 exercícios, 8 séries de trabalho."
           }
         ],
         "reasons": [
           "Foco em pernas e glúteos: todo treino abre com dois exercícios de perna e tem glúteo.",
-          "Corpo inteiro em 2 fichas: A corpo inteiro a e B corpo inteiro b. Cada grupo treina em todo treino.",
-          "Com 3 dias e 2 fichas, elas giram: A, B, A. Na semana seguinte continua de onde parou: B, A, B.",
+          "Corpo inteiro em 3 fichas: A corpo inteiro A, B corpo inteiro B e C corpo inteiro C. Cada grupo treina em todo treino.",
+          "Uma ficha por dia de academia: A, B, C.",
           "Faltou um dia? O app sugere a próxima ficha, sem pular nenhuma.",
           "Se a ficha de perna cair na véspera de corrida forte (intervalado, longão ou importante no CRUNNING), o app sugere a ficha seguinte e perna fica para o próximo treino. Antes de corrida leve, a perna fica.",
           "1 corrida: leve no domingo.",
@@ -2875,10 +2937,10 @@
         ],
         "suggested_gym_days": null,
         "volume": {
-          "posteriores": 13.5,
-          "triceps": 4.5,
-          "biceps": 4.5,
-          "core": 4.5
+          "posteriores": 14,
+          "triceps": 3,
+          "biceps": 3,
+          "core": 6
         },
         "volume_cap": 10
       }
@@ -3120,7 +3182,7 @@
           }
         ],
         "reasons": [
-          "Corpo inteiro em 2 fichas: A corpo inteiro a e B corpo inteiro b. Cada grupo treina em todo treino.",
+          "Corpo inteiro em 2 fichas: A corpo inteiro A e B corpo inteiro B. Cada grupo treina em todo treino.",
           "Com 3 dias e 2 fichas, elas giram: A, B, A. Na semana seguinte continua de onde parou: B, A, B.",
           "Faltou um dia? O app sugere a próxima ficha, sem pular nenhuma.",
           "Se a ficha de perna cair na véspera de corrida forte (intervalado, longão ou importante no CRUNNING), o app sugere a ficha seguinte e perna fica para o próximo treino. Antes de corrida leve, a perna fica.",
@@ -3742,7 +3804,7 @@
           }
         ],
         "reasons": [
-          "Corpo inteiro em 2 fichas: A corpo inteiro a e B corpo inteiro b. Cada grupo treina em todo treino.",
+          "Corpo inteiro em 2 fichas: A corpo inteiro A e B corpo inteiro B. Cada grupo treina em todo treino.",
           "Com 3 dias e 2 fichas, elas giram: A, B, A. Na semana seguinte continua de onde parou: B, A, B.",
           "Faltou um dia? O app sugere a próxima ficha, sem pular nenhuma.",
           "Se a ficha de perna cair na véspera de corrida forte (intervalado, longão ou importante no CRUNNING), o app sugere a ficha seguinte e perna fica para o próximo treino. Antes de corrida leve, a perna fica.",
@@ -3884,7 +3946,7 @@
               "fichas": 2
             },
             "reasons": [
-              "Corpo inteiro em 2 fichas: A corpo inteiro a e B corpo inteiro b. Cada grupo treina em todo treino.",
+              "Corpo inteiro em 2 fichas: A corpo inteiro A e B corpo inteiro B. Cada grupo treina em todo treino.",
               "Com 3 dias e 2 fichas, elas giram: A, B, A. Na semana seguinte continua de onde parou: B, A, B.",
               "Faltou um dia? O app sugere a próxima ficha, sem pular nenhuma.",
               "Se a ficha de perna cair na véspera de corrida forte (intervalado, longão ou importante no CRUNNING), o app sugere a ficha seguinte e perna fica para o próximo treino. Antes de corrida leve, a perna fica.",
@@ -4309,7 +4371,7 @@
           }
         ],
         "reasons": [
-          "Corpo inteiro em 2 fichas: A corpo inteiro a e B corpo inteiro b. Cada grupo treina em todo treino.",
+          "Corpo inteiro em 2 fichas: A corpo inteiro A e B corpo inteiro B. Cada grupo treina em todo treino.",
           "Com 1 dia e 2 fichas, a semana faz A e a seguinte começa da próxima ficha.",
           "Faltou um dia? O app sugere a próxima ficha, sem pular nenhuma.",
           "30 min cabem 3 exercícios de 3 séries, um grupo por vez e o composto antes do isolado.",
@@ -4441,7 +4503,7 @@
               "fichas": 2
             },
             "reasons": [
-              "Corpo inteiro em 2 fichas: A corpo inteiro a e B corpo inteiro b. Cada grupo treina em todo treino.",
+              "Corpo inteiro em 2 fichas: A corpo inteiro A e B corpo inteiro B. Cada grupo treina em todo treino.",
               "Com 1 dia e 2 fichas, a semana faz A e a seguinte começa da próxima ficha.",
               "Faltou um dia? O app sugere a próxima ficha, sem pular nenhuma.",
               "30 min cabem 3 exercícios de 3 séries, um grupo por vez e o composto antes do isolado.",
@@ -4823,7 +4885,7 @@
         ],
         "reasons": [
           "Foco em abdômen: os exercícios desses grupos têm 4 séries, entram primeiro quando o tempo é curto e o teto da semana sobe 4 séries. Os outros grupos seguem no plano.",
-          "Corpo inteiro em 2 fichas: A corpo inteiro a e B corpo inteiro b. Cada grupo treina em todo treino.",
+          "Corpo inteiro em 2 fichas: A corpo inteiro A e B corpo inteiro B. Cada grupo treina em todo treino.",
           "Uma ficha por dia de academia: A, B.",
           "Faltou um dia? O app sugere a próxima ficha, sem pular nenhuma.",
           "Se a ficha de perna cair na véspera de corrida forte (intervalado, longão ou importante no CRUNNING), o app sugere a ficha seguinte e perna fica para o próximo treino. Antes de corrida leve, a perna fica.",
@@ -4967,7 +5029,7 @@
             },
             "reasons": [
               "Foco em abdômen: os exercícios desses grupos têm 4 séries, entram primeiro quando o tempo é curto e o teto da semana sobe 4 séries. Os outros grupos seguem no plano.",
-              "Corpo inteiro em 2 fichas: A corpo inteiro a e B corpo inteiro b. Cada grupo treina em todo treino.",
+              "Corpo inteiro em 2 fichas: A corpo inteiro A e B corpo inteiro B. Cada grupo treina em todo treino.",
               "Uma ficha por dia de academia: A, B.",
               "Faltou um dia? O app sugere a próxima ficha, sem pular nenhuma.",
               "Se a ficha de perna cair na véspera de corrida forte (intervalado, longão ou importante no CRUNNING), o app sugere a ficha seguinte e perna fica para o próximo treino. Antes de corrida leve, a perna fica.",
@@ -5356,7 +5418,7 @@
               },
               {
                 "exercise_id": "leg-press-45",
-                "sets": 3,
+                "sets": 2,
                 "target_min": 8,
                 "target_max": 12,
                 "rest_sec": 120,
@@ -5374,7 +5436,7 @@
               },
               {
                 "exercise_id": "cadeira-extensora",
-                "sets": 3,
+                "sets": 2,
                 "target_min": 12,
                 "target_max": 15,
                 "rest_sec": 90,
@@ -5391,7 +5453,7 @@
                 "reason": null
               }
             ],
-            "reason": "5 exercícios, 14 séries de trabalho."
+            "reason": "5 exercícios, 12 séries de trabalho."
           },
           {
             "split_key": "superiores",
@@ -5407,7 +5469,7 @@
                 "reason": "Abre o treino com aquecimento: 1 série de 10, com 40% da carga de trabalho."
               },
               {
-                "exercise_id": "remada-curvada",
+                "exercise_id": "puxada-frente",
                 "sets": 3,
                 "target_min": 8,
                 "target_max": 12,
@@ -5416,11 +5478,11 @@
                 "reason": null
               },
               {
-                "exercise_id": "desenvolvimento-halteres-sentado",
+                "exercise_id": "elevacao-lateral",
                 "sets": 3,
-                "target_min": 8,
-                "target_max": 12,
-                "rest_sec": 120,
+                "target_min": 12,
+                "target_max": 15,
+                "rest_sec": 90,
                 "warmup_sets": 0,
                 "reason": null
               },
@@ -5451,7 +5513,7 @@
             "items": [
               {
                 "exercise_id": "stiff",
-                "sets": 3,
+                "sets": 2,
                 "target_min": 8,
                 "target_max": 12,
                 "rest_sec": 120,
@@ -5460,7 +5522,16 @@
               },
               {
                 "exercise_id": "cadeira-flexora",
-                "sets": 3,
+                "sets": 2,
+                "target_min": 12,
+                "target_max": 15,
+                "rest_sec": 90,
+                "warmup_sets": 0,
+                "reason": null
+              },
+              {
+                "exercise_id": "mesa-flexora",
+                "sets": 2,
                 "target_min": 12,
                 "target_max": 15,
                 "rest_sec": 90,
@@ -5475,9 +5546,18 @@
                 "rest_sec": 120,
                 "warmup_sets": 0,
                 "reason": null
+              },
+              {
+                "exercise_id": "agachamento-bulgaro",
+                "sets": 2,
+                "target_min": 8,
+                "target_max": 12,
+                "rest_sec": 120,
+                "warmup_sets": 0,
+                "reason": null
               }
             ],
-            "reason": "3 exercícios, 8 séries de trabalho."
+            "reason": "5 exercícios, 10 séries de trabalho."
           },
           {
             "split_key": "gluteos",
@@ -5485,7 +5565,7 @@
             "items": [
               {
                 "exercise_id": "elevacao-pelvica",
-                "sets": 3,
+                "sets": 2,
                 "target_min": 8,
                 "target_max": 12,
                 "rest_sec": 120,
@@ -5494,10 +5574,19 @@
               },
               {
                 "exercise_id": "cadeira-abdutora",
-                "sets": 3,
+                "sets": 2,
                 "target_min": 12,
                 "target_max": 15,
                 "rest_sec": 90,
+                "warmup_sets": 0,
+                "reason": null
+              },
+              {
+                "exercise_id": "stiff-halteres",
+                "sets": 2,
+                "target_min": 8,
+                "target_max": 12,
+                "rest_sec": 120,
                 "warmup_sets": 0,
                 "reason": null
               },
@@ -5511,7 +5600,7 @@
                 "reason": null
               }
             ],
-            "reason": "3 exercícios, 9 séries de trabalho."
+            "reason": "4 exercícios, 9 séries de trabalho."
           }
         ],
         "reasons": [
@@ -5533,8 +5622,8 @@
           "core": 3,
           "peito": 3,
           "costas": 3,
-          "ombros": 3,
           "biceps": 3,
+          "ombros": 3,
           "triceps": 3,
           "posteriores": 14
         },
@@ -5689,7 +5778,7 @@
             "name": "Ficha A: Anterior de coxa",
             "split_key": "anterior",
             "position": 0,
-            "reason": "5 exercícios, 14 séries de trabalho.",
+            "reason": "5 exercícios, 12 séries de trabalho.",
             "archived": false,
             "origin": "plano"
           }
@@ -5720,7 +5809,7 @@
             "position": 1,
             "note": null,
             "exercise_id": "leg-press-45",
-            "sets": 3,
+            "sets": 2,
             "target_min": 8,
             "target_max": 12,
             "rest_sec": 120,
@@ -5754,7 +5843,7 @@
             "position": 3,
             "note": null,
             "exercise_id": "cadeira-extensora",
-            "sets": 3,
+            "sets": 2,
             "target_min": 12,
             "target_max": 15,
             "rest_sec": 90,
@@ -5817,7 +5906,7 @@
             "routine_id": "new-7",
             "position": 1,
             "note": null,
-            "exercise_id": "remada-curvada",
+            "exercise_id": "puxada-frente",
             "sets": 3,
             "target_min": 8,
             "target_max": 12,
@@ -5834,11 +5923,11 @@
             "routine_id": "new-7",
             "position": 2,
             "note": null,
-            "exercise_id": "desenvolvimento-halteres-sentado",
+            "exercise_id": "elevacao-lateral",
             "sets": 3,
-            "target_min": 8,
-            "target_max": 12,
-            "rest_sec": 120,
+            "target_min": 12,
+            "target_max": 15,
+            "rest_sec": 90,
             "warmup_sets": 0,
             "reason": null
           }
@@ -5885,7 +5974,7 @@
             "name": "Ficha C: Posterior de coxa",
             "split_key": "posterior",
             "position": 2,
-            "reason": "3 exercícios, 8 séries de trabalho.",
+            "reason": "5 exercícios, 10 séries de trabalho.",
             "archived": false,
             "origin": "plano"
           }
@@ -5899,7 +5988,7 @@
             "position": 0,
             "note": null,
             "exercise_id": "stiff",
-            "sets": 3,
+            "sets": 2,
             "target_min": 8,
             "target_max": 12,
             "rest_sec": 120,
@@ -5916,7 +6005,7 @@
             "position": 1,
             "note": null,
             "exercise_id": "cadeira-flexora",
-            "sets": 3,
+            "sets": 2,
             "target_min": 12,
             "target_max": 15,
             "rest_sec": 90,
@@ -5932,7 +6021,41 @@
             "routine_id": "new-13",
             "position": 2,
             "note": null,
+            "exercise_id": "mesa-flexora",
+            "sets": 2,
+            "target_min": 12,
+            "target_max": 15,
+            "rest_sec": 90,
+            "warmup_sets": 0,
+            "reason": null
+          }
+        },
+        {
+          "table": "routine_items",
+          "row": {
+            "id": "new-17",
+            "deleted": false,
+            "routine_id": "new-13",
+            "position": 3,
+            "note": null,
             "exercise_id": "elevacao-pelvica",
+            "sets": 2,
+            "target_min": 8,
+            "target_max": 12,
+            "rest_sec": 120,
+            "warmup_sets": 0,
+            "reason": null
+          }
+        },
+        {
+          "table": "routine_items",
+          "row": {
+            "id": "new-18",
+            "deleted": false,
+            "routine_id": "new-13",
+            "position": 4,
+            "note": null,
+            "exercise_id": "agachamento-bulgaro",
             "sets": 2,
             "target_min": 8,
             "target_max": 12,
@@ -5944,12 +6067,12 @@
         {
           "table": "routines",
           "row": {
-            "id": "new-17",
+            "id": "new-19",
             "deleted": false,
             "name": "Ficha D: Glúteos",
             "split_key": "gluteos",
             "position": 3,
-            "reason": "3 exercícios, 9 séries de trabalho.",
+            "reason": "4 exercícios, 9 séries de trabalho.",
             "archived": false,
             "origin": "plano"
           }
@@ -5957,13 +6080,13 @@
         {
           "table": "routine_items",
           "row": {
-            "id": "new-18",
+            "id": "new-20",
             "deleted": false,
-            "routine_id": "new-17",
+            "routine_id": "new-19",
             "position": 0,
             "note": null,
             "exercise_id": "elevacao-pelvica",
-            "sets": 3,
+            "sets": 2,
             "target_min": 8,
             "target_max": 12,
             "rest_sec": 120,
@@ -5974,13 +6097,13 @@
         {
           "table": "routine_items",
           "row": {
-            "id": "new-19",
+            "id": "new-21",
             "deleted": false,
-            "routine_id": "new-17",
+            "routine_id": "new-19",
             "position": 1,
             "note": null,
             "exercise_id": "cadeira-abdutora",
-            "sets": 3,
+            "sets": 2,
             "target_min": 12,
             "target_max": 15,
             "rest_sec": 90,
@@ -5991,10 +6114,27 @@
         {
           "table": "routine_items",
           "row": {
-            "id": "new-20",
+            "id": "new-22",
             "deleted": false,
-            "routine_id": "new-17",
+            "routine_id": "new-19",
             "position": 2,
+            "note": null,
+            "exercise_id": "stiff-halteres",
+            "sets": 2,
+            "target_min": 8,
+            "target_max": 12,
+            "rest_sec": 120,
+            "warmup_sets": 0,
+            "reason": null
+          }
+        },
+        {
+          "table": "routine_items",
+          "row": {
+            "id": "new-23",
+            "deleted": false,
+            "routine_id": "new-19",
+            "position": 3,
             "note": null,
             "exercise_id": "agachamento-bulgaro",
             "sets": 3,
@@ -6230,7 +6370,7 @@
           },
           {
             "split_key": "superiores",
-            "name": "Ficha B: Parte de cima",
+            "name": "Ficha B: Parte de cima A",
             "items": [
               {
                 "exercise_id": "supino-reto-barra",
@@ -6388,7 +6528,7 @@
         "reasons": [
           "Foco em pernas e glúteos: anterior, posterior e glúteos têm fichas próprias, e a parte de cima tem a sua. O primeiro treino já é de perna.",
           "A parte de cima treina 2 vezes por semana: a perna lidera e o resto do corpo ainda cresce.",
-          "4 fichas: A anterior de coxa, B parte de cima, C posterior e glúteos e D parte de cima b.",
+          "4 fichas: A anterior de coxa, B parte de cima A, C posterior e glúteos e D parte de cima B.",
           "Uma ficha por dia de academia: A, B, C, D.",
           "Faltou um dia? O app sugere a próxima ficha, sem pular nenhuma.",
           "Se a ficha de perna cair na véspera de corrida forte (intervalado, longão ou importante no CRUNNING), o app sugere a ficha seguinte e perna fica para o próximo treino. Antes de corrida leve, a perna fica.",
@@ -6540,7 +6680,7 @@
             "reasons": [
               "Foco em pernas e glúteos: anterior, posterior e glúteos têm fichas próprias, e a parte de cima tem a sua. O primeiro treino já é de perna.",
               "A parte de cima treina 2 vezes por semana: a perna lidera e o resto do corpo ainda cresce.",
-              "4 fichas: A anterior de coxa, B parte de cima, C posterior e glúteos e D parte de cima b.",
+              "4 fichas: A anterior de coxa, B parte de cima A, C posterior e glúteos e D parte de cima B.",
               "Uma ficha por dia de academia: A, B, C, D.",
               "Faltou um dia? O app sugere a próxima ficha, sem pular nenhuma.",
               "Se a ficha de perna cair na véspera de corrida forte (intervalado, longão ou importante no CRUNNING), o app sugere a ficha seguinte e perna fica para o próximo treino. Antes de corrida leve, a perna fica.",
@@ -6655,7 +6795,7 @@
           "row": {
             "id": "new-7",
             "deleted": false,
-            "name": "Ficha B: Parte de cima",
+            "name": "Ficha B: Parte de cima A",
             "split_key": "superiores",
             "position": 1,
             "reason": "5 exercícios, 15 séries de trabalho.",
@@ -7412,7 +7552,7 @@
           }
         ],
         "reasons": [
-          "Superior e inferior em 4 fichas: A superior a, B inferior a, C superior b e D inferior b.",
+          "Superior e inferior em 4 fichas: A superior A, B inferior A, C superior B e D inferior B.",
           "Com 5 dias e 4 fichas, elas giram: A, B, C, D, A. Na semana seguinte continua de onde parou: B, C, D, A, B.",
           "Faltou um dia? O app sugere a próxima ficha, sem pular nenhuma.",
           "90 min cabem 9 exercícios de 3 séries, um grupo por vez e o composto antes do isolado.",
@@ -7558,7 +7698,7 @@
               "fichas": 4
             },
             "reasons": [
-              "Superior e inferior em 4 fichas: A superior a, B inferior a, C superior b e D inferior b.",
+              "Superior e inferior em 4 fichas: A superior A, B inferior A, C superior B e D inferior B.",
               "Com 5 dias e 4 fichas, elas giram: A, B, C, D, A. Na semana seguinte continua de onde parou: B, C, D, A, B.",
               "Faltou um dia? O app sugere a próxima ficha, sem pular nenhuma.",
               "90 min cabem 9 exercícios de 3 séries, um grupo por vez e o composto antes do isolado.",
@@ -9809,7 +9949,7 @@
           }
         ],
         "reasons": [
-          "Corpo inteiro em 2 fichas: A corpo inteiro a e B corpo inteiro b. Cada grupo treina em todo treino.",
+          "Corpo inteiro em 2 fichas: A corpo inteiro A e B corpo inteiro B. Cada grupo treina em todo treino.",
           "Uma ficha por dia de academia: A, B.",
           "Faltou um dia? O app sugere a próxima ficha, sem pular nenhuma.",
           "Academia na segunda e na sexta, nos dias que você escolheu.",
@@ -9968,7 +10108,7 @@
               "fichas": 2
             },
             "reasons": [
-              "Corpo inteiro em 2 fichas: A corpo inteiro a e B corpo inteiro b. Cada grupo treina em todo treino.",
+              "Corpo inteiro em 2 fichas: A corpo inteiro A e B corpo inteiro B. Cada grupo treina em todo treino.",
               "Uma ficha por dia de academia: A, B.",
               "Faltou um dia? O app sugere a próxima ficha, sem pular nenhuma.",
               "Academia na segunda e na sexta, nos dias que você escolheu.",
@@ -10331,7 +10471,7 @@
           {
             "weekday": 4,
             "kind": "gym",
-            "split_key": "corpo_inteiro_a",
+            "split_key": "corpo_inteiro_c",
             "run_type": null,
             "time": "18:30"
           },
@@ -10354,7 +10494,8 @@
           "no_legs_before_run": true,
           "rotation": [
             "corpo_inteiro_a",
-            "corpo_inteiro_b"
+            "corpo_inteiro_b",
+            "corpo_inteiro_c"
           ]
         },
         "routines": [
@@ -10425,12 +10566,46 @@
               }
             ],
             "reason": "3 exercícios, 9 séries de trabalho."
+          },
+          {
+            "split_key": "corpo_inteiro_c",
+            "name": "Ficha C: Corpo inteiro C",
+            "items": [
+              {
+                "exercise_id": "elevacao-pelvica",
+                "sets": 3,
+                "target_min": 8,
+                "target_max": 12,
+                "rest_sec": 120,
+                "warmup_sets": 1,
+                "reason": "Abre o treino com aquecimento: 1 série de 10, com 40% da carga de trabalho."
+              },
+              {
+                "exercise_id": "cadeira-abdutora",
+                "sets": 2,
+                "target_min": 12,
+                "target_max": 15,
+                "rest_sec": 90,
+                "warmup_sets": 0,
+                "reason": null
+              },
+              {
+                "exercise_id": "dead-bug",
+                "sets": 3,
+                "target_min": 12,
+                "target_max": 15,
+                "rest_sec": 90,
+                "warmup_sets": 0,
+                "reason": null
+              }
+            ],
+            "reason": "3 exercícios, 8 séries de trabalho."
           }
         ],
         "reasons": [
           "Foco em pernas e glúteos: todo treino abre com dois exercícios de perna e tem glúteo.",
-          "Corpo inteiro em 2 fichas: A corpo inteiro a e B corpo inteiro b. Cada grupo treina em todo treino.",
-          "Com 3 dias e 2 fichas, elas giram: A, B, A. Na semana seguinte continua de onde parou: B, A, B.",
+          "Corpo inteiro em 3 fichas: A corpo inteiro A, B corpo inteiro B e C corpo inteiro C. Cada grupo treina em todo treino.",
+          "Uma ficha por dia de academia: A, B, C.",
           "Faltou um dia? O app sugere a próxima ficha, sem pular nenhuma.",
           "Se a ficha de perna cair na véspera de corrida forte (intervalado, longão ou importante no CRUNNING), o app sugere a ficha seguinte e perna fica para o próximo treino. Antes de corrida leve, a perna fica.",
           "1 corrida: leve no domingo.",
@@ -10442,10 +10617,10 @@
         ],
         "suggested_gym_days": null,
         "volume": {
-          "posteriores": 13.5,
-          "triceps": 4.5,
-          "biceps": 4.5,
-          "core": 4.5
+          "posteriores": 14,
+          "triceps": 3,
+          "biceps": 3,
+          "core": 6
         },
         "volume_cap": 10
       },
@@ -10543,7 +10718,8 @@
               "no_legs_before_run": true,
               "rotation": [
                 "corpo_inteiro_a",
-                "corpo_inteiro_b"
+                "corpo_inteiro_b",
+                "corpo_inteiro_c"
               ]
             },
             "params": {
@@ -10575,8 +10751,8 @@
             },
             "reasons": [
               "Foco em pernas e glúteos: todo treino abre com dois exercícios de perna e tem glúteo.",
-              "Corpo inteiro em 2 fichas: A corpo inteiro a e B corpo inteiro b. Cada grupo treina em todo treino.",
-              "Com 3 dias e 2 fichas, elas giram: A, B, A. Na semana seguinte continua de onde parou: B, A, B.",
+              "Corpo inteiro em 3 fichas: A corpo inteiro A, B corpo inteiro B e C corpo inteiro C. Cada grupo treina em todo treino.",
+              "Uma ficha por dia de academia: A, B, C.",
               "Faltou um dia? O app sugere a próxima ficha, sem pular nenhuma.",
               "Se a ficha de perna cair na véspera de corrida forte (intervalado, longão ou importante no CRUNNING), o app sugere a ficha seguinte e perna fica para o próximo treino. Antes de corrida leve, a perna fica.",
               "1 corrida: leve no domingo.",
@@ -10705,6 +10881,70 @@
             "id": "new-8",
             "deleted": false,
             "routine_id": "new-5",
+            "position": 2,
+            "note": null,
+            "exercise_id": "dead-bug",
+            "sets": 3,
+            "target_min": 12,
+            "target_max": 15,
+            "rest_sec": 90,
+            "warmup_sets": 0,
+            "reason": null
+          }
+        },
+        {
+          "table": "routines",
+          "row": {
+            "id": "new-9",
+            "deleted": false,
+            "name": "Ficha C: Corpo inteiro C",
+            "split_key": "corpo_inteiro_c",
+            "position": 2,
+            "reason": "3 exercícios, 8 séries de trabalho.",
+            "archived": false,
+            "origin": "plano"
+          }
+        },
+        {
+          "table": "routine_items",
+          "row": {
+            "id": "new-10",
+            "deleted": false,
+            "routine_id": "new-9",
+            "position": 0,
+            "note": null,
+            "exercise_id": "elevacao-pelvica",
+            "sets": 3,
+            "target_min": 8,
+            "target_max": 12,
+            "rest_sec": 120,
+            "warmup_sets": 1,
+            "reason": "Abre o treino com aquecimento: 1 série de 10, com 40% da carga de trabalho."
+          }
+        },
+        {
+          "table": "routine_items",
+          "row": {
+            "id": "new-11",
+            "deleted": false,
+            "routine_id": "new-9",
+            "position": 1,
+            "note": null,
+            "exercise_id": "cadeira-abdutora",
+            "sets": 2,
+            "target_min": 12,
+            "target_max": 15,
+            "rest_sec": 90,
+            "warmup_sets": 0,
+            "reason": null
+          }
+        },
+        {
+          "table": "routine_items",
+          "row": {
+            "id": "new-12",
+            "deleted": false,
+            "routine_id": "new-9",
             "position": 2,
             "note": null,
             "exercise_id": "dead-bug",
@@ -11006,7 +11246,7 @@
           }
         ],
         "reasons": [
-          "Corpo inteiro em 2 fichas: A corpo inteiro a e B corpo inteiro b. Cada grupo treina em todo treino.",
+          "Corpo inteiro em 2 fichas: A corpo inteiro A e B corpo inteiro B. Cada grupo treina em todo treino.",
           "Com 3 dias e 2 fichas, elas giram: A, B, A. Na semana seguinte continua de onde parou: B, A, B.",
           "Faltou um dia? O app sugere a próxima ficha, sem pular nenhuma.",
           "Se a ficha de perna cair na véspera de corrida forte (intervalado, longão ou importante no CRUNNING), o app sugere a ficha seguinte e perna fica para o próximo treino. Antes de corrida leve, a perna fica.",
@@ -11152,7 +11392,7 @@
               "fichas": 2
             },
             "reasons": [
-              "Corpo inteiro em 2 fichas: A corpo inteiro a e B corpo inteiro b. Cada grupo treina em todo treino.",
+              "Corpo inteiro em 2 fichas: A corpo inteiro A e B corpo inteiro B. Cada grupo treina em todo treino.",
               "Com 3 dias e 2 fichas, elas giram: A, B, A. Na semana seguinte continua de onde parou: B, A, B.",
               "Faltou um dia? O app sugere a próxima ficha, sem pular nenhuma.",
               "Se a ficha de perna cair na véspera de corrida forte (intervalado, longão ou importante no CRUNNING), o app sugere a ficha seguinte e perna fica para o próximo treino. Antes de corrida leve, a perna fica.",

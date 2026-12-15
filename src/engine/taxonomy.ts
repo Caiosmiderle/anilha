@@ -196,6 +196,13 @@ export const SPLITS: Record<SplitKey, SplitInfo> = {
     muscles: ['posterior_coxa', 'gluteos', 'costas', 'peito', 'ombro_lateral'],
     pastel: 'neutral',
   },
+  corpo_inteiro_c: {
+    key: 'corpo_inteiro_c',
+    label: 'Corpo inteiro C',
+    groups: ['pernas', 'peito', 'costas', 'ombros'],
+    muscles: ['quadriceps', 'gluteos', 'peito', 'costas', 'ombro_posterior'],
+    pastel: 'neutral',
+  },
   superior_a: {
     key: 'superior_a',
     label: 'Superior A',
@@ -314,6 +321,18 @@ export function splitLabel(key: SplitKey | null | undefined): string {
   return key ? SPLITS[key].label : 'Treino livre';
 }
 
+/**
+ * The label inside a rotation: the legs-focus upper body is "Parte de cima A" when a B
+ * comes in the same rotation, so the two read as a pair.
+ */
+export function splitLabelIn(
+  rotation: SplitKey[] | null | undefined,
+  key: SplitKey | null | undefined,
+): string {
+  if (key === 'superiores' && rotation?.includes('superiores_b')) return 'Parte de cima A';
+  return splitLabel(key);
+}
+
 export function splitHasLegs(key: SplitKey | null | undefined): boolean {
   return key ? SPLITS[key].groups.includes('pernas') : false;
 }
@@ -352,5 +371,7 @@ export function fichaName(
   split: SplitKey | null | undefined,
 ): string {
   const letter = fichaLetter(rotation, split);
-  return letter ? `Ficha ${letter}: ${splitLabel(split)}` : splitLabel(split);
+  return letter
+    ? `Ficha ${letter}: ${splitLabelIn(rotation, split)}`
+    : splitLabelIn(rotation, split);
 }

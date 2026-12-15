@@ -87,6 +87,7 @@ export type SplitKey =
   | 'ombro_abdomen'
   | 'corpo_inteiro_a'
   | 'corpo_inteiro_b'
+  | 'corpo_inteiro_c'
   | 'superior_a'
   | 'superior_b'
   | 'inferior_a'

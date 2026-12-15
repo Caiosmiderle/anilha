@@ -8,7 +8,12 @@
 - `suggestedSplit` devolve 4 fichas para superior e inferior. Waltér: `fichas` aceita 2; sem `divisao`, 2 é superior e inferior e 3 a 5 seguem sendo grupos. Contagem fora das opções da divisão é recusada.
 - iPhone: `PlanoNovoView` ganhou o seletor para superior e inferior, e `AgentChat.swift` usa 4 no contexto. Só chega com IPA novo. O gerador do iPhone é o `plan-engine.js` regenerado.
 - Testes: 1045 unitários, e2e `fichas`, `foco`, `perfil-treino` e `prova`, tsc, check-text, `generate-ios --check`.
-- Falta: publicar o site e a função `agente` (descrição e enum de `fichas` mudaram) com o OK do Caio.
+- Auditoria da divisão, todos os itens com o OK do Caio:
+  - Corpo inteiro C (`corpo_inteiro_c`, slots próprios e com foco em pernas). Tocar em "Corpo inteiro" com 3 dias ou mais abre um pop-up oferecendo a C. A sugestão automática segue A e B, e a pergunta de fichas já diz "Sugerido: A a C". Migração `20261215000027` dá o nome no lembrete.
+  - Ficha única de cima ou de baixo (`aloneInRotation`, `UPPER_ALONE`, `LOWER_ALONE`): puxada, remada, elevação lateral e cadeira extensora entram.
+  - Teto da semana: todos os exercícios do grupo descem a 2 séries antes de algum sair. O volume é o mesmo e a sessão mantém a variedade (pergunta do Caio sobre recuperação).
+  - Por grupos: a sugestão é uma ficha por dia (4 dias, A a D; 5 ou mais, A a E). Escolher A a C com mais dias segue possível.
+  - "Parte de cima A" quando existe a B (`splitLabelIn`). As razões deixam "superior A" com A maiúsculo.
 
 ## Cardio no iPhone e relógio do treino sem redesenhar a tela, Claude, 07/12/2026
 

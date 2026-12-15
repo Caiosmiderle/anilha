@@ -12,6 +12,7 @@ import {
   RUN_TYPE_LABEL,
   SPLITS,
   splitHasLegs,
+  splitLabelIn,
   VOLUME_GROUP_LABEL,
 } from './taxonomy';
 import type {
@@ -81,6 +82,47 @@ const UPPER_B: string[][] = [
   ['face-pull', 'crucifixo-inverso'],
 ];
 
+/**
+ * The only upper ficha of the week (upper and lower in 2, or the legs focus with one upper
+ * day): every movement fits, and the lateral raise comes before the overhead press, since
+ * the bench already works the front of the shoulder.
+ */
+const UPPER_ALONE: string[][] = [
+  ['supino-reto-barra', 'supino-reto-halteres', 'supino-maquina', 'flexao-bracos'],
+  ['puxada-frente', 'barra-fixa', 'puxada-supinada'],
+  ['remada-curvada', 'remada-unilateral', 'remada-maquina', 'remada-invertida'],
+  ['elevacao-lateral', 'elevacao-lateral-polia'],
+  ['triceps-polia', 'triceps-corda', 'mergulho-banco'],
+  ['rosca-direta', 'rosca-alternada'],
+  ['desenvolvimento-halteres-sentado', 'desenvolvimento-maquina'],
+  ['crucifixo-inverso', 'face-pull'],
+];
+
+/** The only lower ficha of the week: squat, hinge, knee extension and curl before the rest. */
+const LOWER_ALONE: string[][] = [
+  ['agachamento-livre', 'leg-press-45', 'agachamento-smith', 'agachamento-goblet'],
+  ['stiff', 'stiff-halteres', 'elevacao-pelvica'],
+  ['cadeira-extensora', 'passada'],
+  ['cadeira-flexora', 'mesa-flexora'],
+  ['panturrilha-em-pe', 'panturrilha-halter'],
+  ['prancha', 'dead-bug'],
+  ['leg-press-45', 'hack-squat', 'agachamento-bulgaro'],
+];
+
+const UPPER_SPLITS = new Set<SplitKey>(['superior_a', 'superiores']);
+
+/**
+ * Upper A, the legs-focus upper body or lower A with no B in the rotation: the week's only
+ * ficha of that kind takes the slots that cover every movement.
+ */
+function aloneInRotation(split: SplitKey, rotation: SplitKey[] | null): boolean {
+  if (!rotation) return false;
+  if (split === 'superior_a') return !rotation.includes('superior_b');
+  if (split === 'superiores') return !rotation.includes('superiores_b');
+  if (split === 'inferior_a') return !rotation.includes('inferior_b');
+  return false;
+}
+
 /** Candidate exercises per slot, best first. */
 const SLOTS: Record<SplitKey, string[][]> = {
   costas_biceps: [
@@ -143,6 +185,17 @@ const SLOTS: Record<SplitKey, string[][]> = {
     ['rosca-martelo', 'rosca-polia'],
     ['triceps-frances', 'triceps-corda'],
     ['elevacao-pernas-cadeira', 'dead-bug'],
+  ],
+  // A third full-body ficha: another squat, press, row and hinge, rear delt for the shoulders.
+  corpo_inteiro_c: [
+    ['agachamento-bulgaro', 'hack-squat', 'agachamento-smith', 'agachamento-goblet'],
+    ['supino-reto-halteres', 'supino-maquina', 'flexao-bracos'],
+    ['remada-baixa', 'remada-maquina', 'remada-unilateral', 'remada-invertida'],
+    ['elevacao-pelvica', 'swing-kettlebell', 'stiff-halteres'],
+    ['face-pull', 'crucifixo-inverso'],
+    ['dead-bug', 'prancha'],
+    ['rosca-alternada', 'rosca-direta'],
+    ['triceps-corda', 'mergulho-banco', 'triceps-polia'],
   ],
   superior_a: UPPER_A,
   superior_b: UPPER_B,
@@ -263,6 +316,16 @@ const LEAD_MUSCLES: Partial<Record<SplitKey, Muscle[]>> = {
 
 /** Full body with the legs focus: two lower-body exercises up front, glutes every time. */
 const FULL_BODY_LEGS: Partial<Record<SplitKey, string[][]>> = {
+  corpo_inteiro_c: [
+    ['hack-squat', 'agachamento-smith', 'agachamento-goblet', 'leg-press-45'],
+    ['elevacao-pelvica', 'swing-kettlebell'],
+    ['remada-baixa', 'remada-maquina', 'remada-unilateral', 'remada-invertida'],
+    ['supino-reto-halteres', 'supino-maquina', 'flexao-bracos'],
+    ['cadeira-extensora', 'passada'],
+    ['mesa-flexora', 'cadeira-flexora'],
+    ['cadeira-abdutora'],
+    ['dead-bug', 'prancha'],
+  ],
   corpo_inteiro_a: [
     ['agachamento-livre', 'leg-press-45', 'agachamento-goblet'],
     ['elevacao-pelvica', 'stiff-halteres'],
@@ -315,7 +378,9 @@ export function fichasFor(
   }
   switch (style) {
     case 'corpo_inteiro':
-      return ['corpo_inteiro_a', 'corpo_inteiro_b'];
+      return fichas === 3
+        ? ['corpo_inteiro_a', 'corpo_inteiro_b', 'corpo_inteiro_c']
+        : ['corpo_inteiro_a', 'corpo_inteiro_b'];
     case 'superior_inferior':
       return upperLowerCount(fichas, gymDays) === 4
         ? ['superior_a', 'inferior_a', 'superior_b', 'inferior_b']
@@ -346,7 +411,12 @@ export function fichaChoices(
   gymDays: number,
   focus: TrainingFocus = 'equilibrado',
 ): { options: number[]; suggested: number } {
-  if (style === 'grupos') return { options: [3, 4, 5], suggested: focus === 'pernas' ? 4 : 3 };
+  // By group: one ficha per gym day, so none comes back in the week (4 with the legs focus).
+  if (style === 'grupos')
+    return {
+      options: [3, 4, 5],
+      suggested: focus === 'pernas' ? 4 : Math.min(5, Math.max(3, gymDays)),
+    };
   if (style === 'superior_inferior') {
     if (focus === 'pernas')
       return gymDays <= 3
@@ -354,7 +424,8 @@ export function fichaChoices(
         : { options: [], suggested: gymDays >= 5 ? 5 : 4 };
     return { options: [2, 4], suggested: upperLowerCount(0, gymDays) };
   }
-  return { options: [], suggested: 2 };
+  // Full body: A and B by default; from 3 days a C keeps the same ficha from coming back.
+  return { options: [2, 3], suggested: gymDays >= 3 ? 3 : 2 };
 }
 
 export type FocusGroup = Exclude<TrainingFocus, 'equilibrado'>;
@@ -477,12 +548,18 @@ function rotationReasons(
 ): string[] {
   const f = rotation.length;
   const letters = FICHA_LETTERS.slice(0, f).split('');
-  const list = joinPt(rotation.map((s, i) => `${letters[i]} ${SPLITS[s].label.toLowerCase()}`));
+  const list = joinPt(
+    // Lowercase only the first letter: "superior A", not "superior a".
+    rotation.map((s, i) => {
+      const label = splitLabelIn(rotation, s);
+      return `${letters[i]} ${label.charAt(0).toLowerCase()}${label.slice(1)}`;
+    }),
+  );
   const out: string[] = [];
   if (focus === 'pernas' && style !== 'corpo_inteiro') out.push(`${f} fichas: ${list}.`);
   else if (style === 'grupos') out.push(`${f} fichas, uma por grupo muscular: ${list}.`);
   else if (style === 'superior_inferior') out.push(`Superior e inferior em ${f} fichas: ${list}.`);
-  else out.push(`Corpo inteiro em 2 fichas: ${list}. Cada grupo treina em todo treino.`);
+  else out.push(`Corpo inteiro em ${f} fichas: ${list}. Cada grupo treina em todo treino.`);
   const week = projectRotation(rotation, gymDays)
     .map((s) => letters[rotation.indexOf(s)])
     .join(', ');
@@ -634,11 +711,16 @@ function pickRoutine(
   p: OnboardingParams,
   count: number,
   focusGroups: Set<VolumeGroup> = new Set(),
+  alone = false,
 ): Picked[] {
   const used = new Set<string>();
   const out: Picked[] = [];
   const opts = { available: p.equipment, spareJoints: p.spare_joints };
-  let slots = (focusesOf(p).includes('pernas') ? FULL_BODY_LEGS[split] : undefined) ?? SLOTS[split];
+  let slots =
+    (alone && UPPER_SPLITS.has(split) ? UPPER_ALONE : undefined) ??
+    (alone && split === 'inferior_a' ? LOWER_ALONE : undefined) ??
+    (focusesOf(p).includes('pernas') ? FULL_BODY_LEGS[split] : undefined) ??
+    SLOTS[split];
   if (focusGroups.has('core') && slots.length && !slots.some((c) => slotGroup(c) === 'core'))
     slots = [...slots, CORE_SLOT];
   if (focusGroups.size && slots.length > 1) {
@@ -953,19 +1035,30 @@ export function generatePlan(p: OnboardingParams): GeneratedPlan {
   if (rotation) for (const s of rotation) occurrences.set(s, gymDays / rotation.length);
   else for (const s of splits) occurrences.set(s, (occurrences.get(s) ?? 0) + 1);
   const picked = new Map<SplitKey, Picked[]>();
-  for (const s of uniqueSplits) picked.set(s, pickRoutine(s, p, count, boosted));
+  for (const s of uniqueSplits)
+    picked.set(s, pickRoutine(s, p, count, boosted, aloneInRotation(s, rotation)));
   if (focusGroups.size) {
     // The week without the focus: the legs focus has fichas of its own, so compare with the
     // fichas the same split would have without it.
     const even = { ...p, focus: ['equilibrado' as const] };
-    const evenSplits = rotation && style ? fichasFor(style, fichaCount, gymDays) : uniqueSplits;
+    const evenRotation = rotation && style ? fichasFor(style, fichaCount, gymDays) : null;
+    const evenSplits = evenRotation ?? uniqueSplits;
     const required = new Set(
-      evenSplits.flatMap((s) => pickRoutine(s, even, count)).map((x) => volumeGroupOf(x.e)),
+      evenSplits
+        .flatMap((s) => pickRoutine(s, even, count, undefined, aloneInRotation(s, evenRotation)))
+        .map((x) => volumeGroupOf(x.e)),
     );
     const candidates = new Map(
-      uniqueSplits.map(
-        (s) => [s, [...pickRoutine(s, even, count), ...pickRoutine(s, p, 99)]] as const,
-      ),
+      uniqueSplits.map((s) => {
+        const alone = aloneInRotation(s, rotation);
+        return [
+          s,
+          [
+            ...pickRoutine(s, even, count, undefined, alone),
+            ...pickRoutine(s, p, 99, undefined, alone),
+          ],
+        ] as const;
+      }),
     );
     keepEveryGroup(picked, required, candidates, focusGroups);
   }
@@ -987,11 +1080,15 @@ export function generatePlan(p: OnboardingParams): GeneratedPlan {
     const over = [...v.entries()].find(([g, n]) => n > capFor(g));
     if (!over) break;
     const [group] = over;
-    // Lowest priority item of that group across routines.
+    // Sets before exercises: every item of the group goes down to 2 sets, lowest priority
+    // first, before one leaves. The week keeps the same volume, and each session its variety.
+    const trimmable = [...picked.values()].some((list) =>
+      list.some((it) => volumeGroupOf(it.e) === group && it.sets > 2),
+    );
     let target: { split: SplitKey; index: number; slot: number } | null = null;
     for (const [split, list] of picked) {
       list.forEach((it, index) => {
-        if (volumeGroupOf(it.e) !== group) return;
+        if (volumeGroupOf(it.e) !== group || (trimmable && it.sets <= 2)) return;
         if (
           !target ||
           it.slot > target.slot ||

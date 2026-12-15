@@ -2,7 +2,13 @@ import type { LucideIcon } from 'lucide-react';
 import { Check, Dumbbell, Footprints, Moon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { WEEKDAY_NAMES, WEEKDAY_SHORT } from '../../engine/dates';
-import { fichaLetter, FICHA_LETTERS, JOINT_LABEL, SPLITS } from '../../engine/taxonomy';
+import {
+  fichaLetter,
+  FICHA_LETTERS,
+  JOINT_LABEL,
+  SPLITS,
+  splitLabelIn,
+} from '../../engine/taxonomy';
 import type { Joint, PlanDay, SplitKey } from '../../engine/types';
 import { Icon } from '../../ui/primitives';
 
@@ -65,7 +71,7 @@ export function FichaPills({ rotation }: { rotation: SplitKey[] }) {
       {rotation.map((s, i) => (
         <li key={s} className={`fichapill p-${SPLITS[s].pastel}`}>
           <b>{FICHA_LETTERS[i]}</b>
-          {SPLITS[s].label}
+          {splitLabelIn(rotation, s)}
         </li>
       ))}
     </ul>

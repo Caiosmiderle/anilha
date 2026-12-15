@@ -5228,6 +5228,169 @@
     ]
   },
   {
+    "name": "legs corpo_inteiro_c",
+    "input": {
+      "today": "2026-11-14",
+      "plan": {
+        "days": [
+          {
+            "weekday": 0,
+            "kind": "gym",
+            "split_key": "perna",
+            "run_type": null,
+            "time": "18:00"
+          },
+          {
+            "weekday": 1,
+            "kind": "gym",
+            "split_key": "costas_biceps",
+            "run_type": null,
+            "time": "18:00"
+          },
+          {
+            "weekday": 2,
+            "kind": "rest",
+            "split_key": "costas_biceps",
+            "run_type": null,
+            "time": "18:00"
+          },
+          {
+            "weekday": 3,
+            "kind": "gym",
+            "split_key": "costas_biceps",
+            "run_type": null,
+            "time": "18:00"
+          },
+          {
+            "weekday": 4,
+            "kind": "gym",
+            "split_key": "costas_biceps",
+            "run_type": null,
+            "time": "18:00"
+          },
+          {
+            "weekday": 5,
+            "kind": "gym",
+            "split_key": "costas_biceps",
+            "run_type": null,
+            "time": "18:00"
+          },
+          {
+            "weekday": 6,
+            "kind": "run",
+            "split_key": "costas_biceps",
+            "run_type": null,
+            "time": "18:00"
+          }
+        ],
+        "rules": {
+          "no_legs_before_run": true,
+          "rotation": [
+            "corpo_inteiro_c",
+            "costas_biceps"
+          ]
+        }
+      },
+      "sessions": [],
+      "runs": [],
+      "overrides": []
+    },
+    "from": "2026-11-14",
+    "count": 10,
+    "expected": [
+      {
+        "date": "2026-11-14",
+        "weekday": 5,
+        "time": "18:00",
+        "kind": "gym",
+        "split_key": "costas_biceps",
+        "run_type": null,
+        "state": "hoje"
+      },
+      {
+        "date": "2026-11-15",
+        "weekday": 6,
+        "time": "18:00",
+        "kind": "run",
+        "split_key": null,
+        "run_type": "leve",
+        "state": "por_vir"
+      },
+      {
+        "date": "2026-11-16",
+        "weekday": 0,
+        "time": "18:00",
+        "kind": "gym",
+        "split_key": "corpo_inteiro_c",
+        "run_type": null,
+        "state": "por_vir"
+      },
+      {
+        "date": "2026-11-17",
+        "weekday": 1,
+        "time": "18:00",
+        "kind": "gym",
+        "split_key": "costas_biceps",
+        "run_type": null,
+        "state": "por_vir"
+      },
+      {
+        "date": "2026-11-18",
+        "weekday": 2,
+        "time": "18:00",
+        "kind": "rest",
+        "split_key": null,
+        "run_type": null,
+        "state": "por_vir"
+      },
+      {
+        "date": "2026-11-19",
+        "weekday": 3,
+        "time": "18:00",
+        "kind": "gym",
+        "split_key": "corpo_inteiro_c",
+        "run_type": null,
+        "state": "por_vir"
+      },
+      {
+        "date": "2026-11-20",
+        "weekday": 4,
+        "time": "18:00",
+        "kind": "gym",
+        "split_key": "costas_biceps",
+        "run_type": null,
+        "state": "por_vir"
+      },
+      {
+        "date": "2026-11-21",
+        "weekday": 5,
+        "time": "18:00",
+        "kind": "gym",
+        "split_key": "costas_biceps",
+        "run_type": null,
+        "state": "por_vir"
+      },
+      {
+        "date": "2026-11-22",
+        "weekday": 6,
+        "time": "18:00",
+        "kind": "run",
+        "split_key": null,
+        "run_type": "leve",
+        "state": "por_vir"
+      },
+      {
+        "date": "2026-11-23",
+        "weekday": 0,
+        "time": "18:00",
+        "kind": "gym",
+        "split_key": "corpo_inteiro_c",
+        "run_type": null,
+        "state": "por_vir"
+      }
+    ]
+  },
+  {
     "name": "legs superior_a",
     "input": {
       "today": "2026-11-14",
