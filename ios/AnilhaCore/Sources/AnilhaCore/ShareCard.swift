@@ -44,7 +44,7 @@ public struct ShareCard: Equatable, Sendable {
                                  best: setText(best, ex, lb: lb)))
         }
         let duration = session.number("ended_at").flatMap { end in
-            session.number("started_at").map { duration(((end - $0) / 1000).rounded()) }
+            session.number("started_at").map { Self.duration(((end - $0) / 1000).rounded()) }
         }
         let volume = volumeKg > 0 ? "\(thousands(Int((volumeKg * (lb ? Progression.lbPerKg : 1)).rounded()))) \(lb ? "lb" : "kg")" : nil
         let records = (data.tables["records"] ?? []).filter { !$0.deleted && $0.string("session_id") == sessionID }.map { r in
