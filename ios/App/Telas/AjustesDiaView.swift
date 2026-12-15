@@ -11,6 +11,16 @@ struct CartaoHoje: View {
         let resultado = Result { try DayAdjustments.evaluate(conta.dados, catalog: conta.catalogo, today: today, health: conta.saudePermitida) }
         VStack(alignment: .leading, spacing: Tema.Espaco.e3) {
             Label("Seu dia no Anilha", systemImage: "calendar").font(.subheadline.weight(.semibold)).foregroundStyle(Tema.marcaForte)
+            if conta.dados.active("profiles").isEmpty && conta.atualizadoEm != nil {
+                // Conta nova: o cadastro (perfil, permissões e primeiro plano) ainda é só no site.
+                Text("Falta terminar o cadastro").font(.title2.bold())
+                Text("Responda as perguntas de treino no site do Anilha, com esta mesma conta. Depois, o plano aparece aqui.")
+                    .foregroundStyle(Tema.tintaSuave)
+                Link(destination: Site.url("/")) {
+                    Label("Terminar no site", systemImage: "arrow.up.right.square").frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.principalAnilha)
+            } else {
             switch resultado {
             case .success(let retrato):
                 recomendacao(retrato)
@@ -19,6 +29,7 @@ struct CartaoHoje: View {
                 }
             case .failure(let erro):
                 Text(erro.localizedDescription).foregroundStyle(Tema.tintaSuave)
+            }
             }
             if conta.ativa == nil {
                 Button { abrir("fichas") } label: { Label("Treinar outra ficha", systemImage: "rectangle.stack") }

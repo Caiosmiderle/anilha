@@ -15,6 +15,16 @@
   - Por grupos: a sugestão é uma ficha por dia (4 dias, A a D; 5 ou mais, A a E). Escolher A a C com mais dias segue possível.
   - "Parte de cima A" quando existe a B (`splitLabelIn`). As razões deixam "superior A" com A maiúsculo.
 
+## Compartilhar treino, conversas do Waltér guardadas, apagar conta e Hoje sem relógio de um minuto, Claude, 15/12/2026
+
+- Branch `claude/iphone-polimento`, a partir da `main` 4816a35. Pedidos do Caio: o Super App ainda fecha "do nada" no Anilha; no iPhone não dá para compartilhar o treino com a imagem que o CRUNNING e o PWA têm; o Waltér não mostra conversas antigas; deixar o Anilha pronto para a App Store, igual dentro e fora do C.A.I.
+- `AnilhaCore/ShareCard.swift`: `shareCardData` de `src/lib/shareCard.ts` (melhor série, volume só das séries com peso, recordes da sessão, no máximo 6 exercícios). Testes em `ShareCardTests.swift` com os casos do `shareCard.test.ts`.
+- `App/Telas/CompartilharTreino.swift`: a imagem de `shareCardImage.ts` em SwiftUI (1080 x 1920, `ImageRenderer` com scale 1), prévia e `ShareLink`. Botão "Compartilhar treino" no treino concluído (`TreinoView`), só com séries feitas.
+- Waltér: nem o site nem o iPhone guardavam a conversa (só memória; a migração 19 diz "a conversa fica no telefone"). Agora o iPhone guarda em `Application Support/walter/<conta>.json` (`ConversasWalter.swift`): só no aparelho, fora do backup do iCloud, até 30 conversas. "Nova conversa" deixa a atual em Conversas anteriores (botão de relógio no topo e lista na tela vazia); dá para reabrir e continuar. Saem com Apagar, Sair da conta e quando a permissão de saúde é tirada (`limparChat`). Propostas de uma abertura anterior do app aparecem como indisponíveis (o cache das propostas é limpo ao abrir), com a decisão já tomada guardada na conversa. **O site continua sem guardar**: decidir com o Caio se vale fazer o mesmo no PWA (IndexedDB).
+- `ContaRaiz`: Hoje e Plano estavam dentro de `TimelineView(.periodic(by: 60))`, o que redesenhava as duas abas inteiras (menu e navegação dentro) a cada minuto; é o mesmo padrão do relógio do treino que já derrubou o app em 07/12. Agora `hoje` é um `@State` que muda ao voltar ao app e com `significantTimeChangeNotification` (meia-noite, fuso). É candidato ao fechamento, não prova: falta o relatório `.ips` do aparelho.
+- Você: "Apagar conta e dados" no iPhone (`apagarConta` chama o RPC `delete_account`, como `DeleteAccountSheet`, depois `sair`). A App Store exige apagar a conta dentro do app (diretriz 5.1.1(v)).
+- Validação: Swift só no CI. Não testado no aparelho. Revisão pelo Codex: **PENDENTE**.
+
 ## Cardio no iPhone e relógio do treino sem redesenhar a tela, Claude, 07/12/2026
 
 - Branch `claude/cardio-iphone`, levada à `main` com a autorização do Caio para o C.A.I. Pedidos dele: registrar cardio feito fora pelo iPhone, como o site faz, e o treino estava "bugado" (vídeo: o menu "…" pulava aberto e o app fechou sozinho ao abrir o menu).
