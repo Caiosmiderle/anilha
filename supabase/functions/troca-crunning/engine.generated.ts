@@ -1735,6 +1735,24 @@ const SPLITS = {
 		],
 		pastel: "neutral"
 	},
+	corpo_inteiro_c: {
+		key: "corpo_inteiro_c",
+		label: "Corpo inteiro C",
+		groups: [
+			"pernas",
+			"peito",
+			"costas",
+			"ombros"
+		],
+		muscles: [
+			"quadriceps",
+			"gluteos",
+			"peito",
+			"costas",
+			"ombro_posterior"
+		],
+		pastel: "neutral"
+	},
 	superior_a: {
 		key: "superior_a",
 		label: "Superior A",
