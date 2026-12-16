@@ -177,50 +177,82 @@ struct PlanoNovoView: View {
             }
         }
     }
+    // Dividido em partes: inteiro, o Section passava do tempo do verificador de tipos no Mac Intel.
     private var divisao: some View {
         Section("Divisão") {
-            Picker("Divisão dos treinos", selection: Binding(get: { splitPicked ? params.string("split_style") ?? "auto" : "auto" }, set: { value in
-                splitPicked = value != "auto"
-                if splitPicked {
-                    let anterior = params.string("split_style")
-                    params.fields["split_style"] = .string(value)
-                    // A new split starts at its own suggestion; the other split's count means nothing here.
-                    if value == "grupos" { params.fields["fichas"] = .number(anterior == "grupos" ? min(5, max(focos.contains("pernas") ? 4 : 3, params.number("fichas") ?? 3)) : (focos.contains("pernas") ? 4 : min(5, max(3, Int(params.number("gym_days") ?? 3))))) }
-                    if value == "corpo_inteiro" { params.fields["fichas"] = .number(2) }
-                    if value == "superior_inferior", let sugerido = fichasSuperiorInferior?.sugerido { params.fields["fichas"] = .number(Double(sugerido)) }
-                } else { params.fields.removeValue(forKey: "split_style") }
-            })) {
-                Text("Sugerida pelo motor").tag("auto")
-                Text(focos.contains("pernas") ? "Pernas por partes" : "Por grupo muscular").tag("grupos")
-                Text(focos.contains("pernas") ? "Superior e inferior com mais perna" : "Superior e inferior").tag("superior_inferior")
-                Text(focos.contains("pernas") ? "Corpo inteiro com mais perna" : "Corpo inteiro").tag("corpo_inteiro")
-            }
-            if params.string("split_style") == "grupos" {
-                Picker("Quantas fichas", selection: inteiro("fichas", fallback: 3)) {
-                    Text("A a C").tag(3); Text("A a D").tag(4); Text("A a E").tag(5)
-                }
-            }
-            if params.string("split_style") == "corpo_inteiro" {
-                Picker("Quantas fichas", selection: Binding(get: { Int(params.number("fichas") ?? 2) == 3 ? 3 : 2 }, set: { params.fields["fichas"] = .number(Double($0)) })) {
-                    Text("A e B").tag(2); Text("A a C").tag(3)
-                }
-                if (params.number("gym_days") ?? 0) >= 3 {
-                    Text("Sugerido: A a C. Com 2 fichas, a ficha A volta na mesma semana; com a C, cada treino traz outra variação e o volume da semana é o mesmo.").font(.footnote).foregroundStyle(Tema.tintaSuave)
-                }
-            }
-            if params.string("split_style") == "superior_inferior", let escolha = fichasSuperiorInferior {
-                Picker("Quantas fichas", selection: Binding(get: {
-                    let atual = Int(params.number("fichas") ?? 0)
-                    return escolha.opcoes.contains(atual) ? atual : escolha.sugerido
-                }, set: { params.fields["fichas"] = .number(Double($0)) })) {
-                    ForEach(escolha.opcoes, id: \.self) { n in
-                        Text(n == 2 ? "A e B" : n == 3 ? "A a C" : "A a D").tag(n)
-                    }
-                }
-                Text("Sugerido: \(escolha.sugerido) fichas. Com 4, a parte de cima e a de baixo alternam entre A e B.").font(.footnote).foregroundStyle(Tema.tintaSuave)
-            }
+            seletorDivisao
+            fichasGrupos
+            fichasCorpoInteiro
+            fichasSuperiorInferiorView
             Text("A prévia mostra as fichas, a rotação e os motivos da divisão.").font(.footnote).foregroundStyle(Tema.tintaSuave)
         }
+    }
+    private var divisaoEscolhida: Binding<String> {
+        Binding(get: { splitPicked ? params.string("split_style") ?? "auto" : "auto" }, set: { escolherDivisao($0) })
+    }
+    private func escolherDivisao(_ value: String) {
+        splitPicked = value != "auto"
+        guard splitPicked else { params.fields.removeValue(forKey: "split_style"); return }
+        let anterior = params.string("split_style")
+        let pernas = focos.contains("pernas")
+        params.fields["split_style"] = .string(value)
+        // A new split starts at its own suggestion; the other split's count means nothing here.
+        if value == "grupos" {
+            let fichas: Int
+            if anterior == "grupos" {
+                fichas = min(5, max(pernas ? 4 : 3, Int(params.number("fichas") ?? 3)))
+            } else {
+                fichas = pernas ? 4 : min(5, max(3, Int(params.number("gym_days") ?? 3)))
+            }
+            params.fields["fichas"] = .number(Double(fichas))
+        }
+        if value == "corpo_inteiro" { params.fields["fichas"] = .number(2) }
+        if value == "superior_inferior", let sugerido = fichasSuperiorInferior?.sugerido { params.fields["fichas"] = .number(Double(sugerido)) }
+    }
+    private var seletorDivisao: some View {
+        let pernas = focos.contains("pernas")
+        return Picker("Divisão dos treinos", selection: divisaoEscolhida) {
+            Text("Sugerida pelo motor").tag("auto")
+            Text(pernas ? "Pernas por partes" : "Por grupo muscular").tag("grupos")
+            Text(pernas ? "Superior e inferior com mais perna" : "Superior e inferior").tag("superior_inferior")
+            Text(pernas ? "Corpo inteiro com mais perna" : "Corpo inteiro").tag("corpo_inteiro")
+        }
+    }
+    @ViewBuilder private var fichasGrupos: some View {
+        if params.string("split_style") == "grupos" {
+            Picker("Quantas fichas", selection: inteiro("fichas", fallback: 3)) {
+                Text("A a C").tag(3); Text("A a D").tag(4); Text("A a E").tag(5)
+            }
+        }
+    }
+    private var fichasCorpo: Binding<Int> {
+        Binding(get: { Int(params.number("fichas") ?? 2) == 3 ? 3 : 2 }, set: { params.fields["fichas"] = .number(Double($0)) })
+    }
+    @ViewBuilder private var fichasCorpoInteiro: some View {
+        if params.string("split_style") == "corpo_inteiro" {
+            Picker("Quantas fichas", selection: fichasCorpo) {
+                Text("A e B").tag(2); Text("A a C").tag(3)
+            }
+            if (params.number("gym_days") ?? 0) >= 3 {
+                Text("Sugerido: A a C. Com 2 fichas, a ficha A volta na mesma semana; com a C, cada treino traz outra variação e o volume da semana é o mesmo.").font(.footnote).foregroundStyle(Tema.tintaSuave)
+            }
+        }
+    }
+    @ViewBuilder private var fichasSuperiorInferiorView: some View {
+        if params.string("split_style") == "superior_inferior", let escolha = fichasSuperiorInferior {
+            Picker("Quantas fichas", selection: fichasSuperior(escolha)) {
+                ForEach(escolha.opcoes, id: \.self) { n in
+                    Text(n == 2 ? "A e B" : n == 3 ? "A a C" : "A a D").tag(n)
+                }
+            }
+            Text("Sugerido: \(escolha.sugerido) fichas. Com 4, a parte de cima e a de baixo alternam entre A e B.").font(.footnote).foregroundStyle(Tema.tintaSuave)
+        }
+    }
+    private func fichasSuperior(_ escolha: (opcoes: [Int], sugerido: Int)) -> Binding<Int> {
+        Binding(get: {
+            let atual = Int(params.number("fichas") ?? 0)
+            return escolha.opcoes.contains(atual) ? atual : escolha.sugerido
+        }, set: { params.fields["fichas"] = .number(Double($0)) })
     }
     private var prova: some View {
         Section("Prova alvo") {
