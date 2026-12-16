@@ -144,7 +144,7 @@ enum Aparencia: String, CaseIterable, Identifiable {
 }
 
 /// Apagar conta e dados, como no site: só com "APAGAR" digitado e com internet.
-private struct ApagarConta: View {
+struct ApagarConta: View {
     let conta: ContaStore
     @Environment(\.dismiss) private var dismiss
     @State private var texto = ""

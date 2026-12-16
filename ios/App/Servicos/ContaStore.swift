@@ -381,6 +381,53 @@ final class ContaStore {
         erro = nil
         Task { await atualizar() }
     }
+    /// TERMS_VERSION em src/sync/consent.ts (um teste do site confere que as duas são iguais).
+    static let versaoTermos = "2026-10-19"
+    /// Termos desta versão ainda não aceitos. Sem a resposta do servidor (offline, primeira
+    /// abertura) não trava ninguém, como no site.
+    var termosPendentes: Bool {
+        guard let consentimento, consentimento.fields["termos"] != nil else { return false }
+        let termos = consentimento.object("termos")
+        return termos.string("version") != Self.versaoTermos || termos.bool("granted") != true
+    }
+    /// Conta sem perfil de treino nem plano depois da primeira sincronização: falta o cadastro.
+    var precisaCadastro: Bool {
+        guard atualizadoEm != nil else { return false }
+        let perfil = dados.active("profiles").first
+        let respondeu = perfil?.fields["onboarding"].map { $0 != .null } ?? false
+        return !respondeu && dados.active("plans").isEmpty
+    }
+    /// defaultProfile de src/data/ops.ts: a linha do perfil que o site cria no primeiro acesso.
+    func criarPerfilSeFaltar() {
+        guard let dono, dados.active("profiles").isEmpty else { return }
+        let perfil = ReadRow(fields: ["id": .string(dono), "deleted": .bool(false), "display_name": .string(""), "unit": .string("kg"),
+            "rest_sec": .number(90), "timezone": .string(TimeZone.current.identifier), "share_adherence": .bool(true),
+            "share_workouts": .bool(true), "share_records": .bool(true), "share_details": .bool(false), "return_mode": .string("auto"),
+            "return_started_on": .null, "return_notice_seen": .null,
+            "reminders": .object(["enabled": .bool(false), "gym_time": .string("05:30"), "run_eve_time": .string("21:00")]), "onboarding": .null])
+        _ = gravar([PushChange("profiles", perfil)])
+    }
+    func aceitarTermos() async -> Bool {
+        guard !ocupado, let dono, let cliente, let cache, !limpezaPendente else { return false }
+        let epoch = geracao
+        ocupado = true
+        defer { ocupado = false }
+        do {
+            let session = try await cliente.auth.session
+            try conferir(dono, epoch)
+            guard session.user.id.uuidString.lowercased() == dono else { throw ReadSync.Failure.accountChanged }
+            let params = ReadRow(fields: ["p_kind": .string("termos"), "p_version": .string(Self.versaoTermos), "p_granted": .bool(true)])
+            let consent: ReadRow = try await rpc("record_consent", body: JSONEncoder().encode(params), token: session.accessToken)
+            try conferir(dono, epoch)
+            try cache.guardarConsentimento(consent, dono: dono)
+            try recarregar(); erro = nil
+            return true
+        } catch {
+            guard geracao == epoch else { return false }
+            erro = online ? "Não deu para salvar agora. Tente de novo." : "Sem conexão. Conecte uma vez para continuar."
+            return false
+        }
+    }
     func permitirSaude() async {
         guard !ocupado, let dono, let cliente, let cache, !limpezaPendente else { return }
         let epoch = geracao

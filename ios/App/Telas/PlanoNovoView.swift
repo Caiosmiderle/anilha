@@ -7,6 +7,8 @@ struct PlanoNovoView: View {
     var demonstracao = false
     /// Opened from Perfil de treino: saving the answers keeps the plan (saveTrainingProfile).
     var soRespostas = false
+    /// Primeiro acesso (CadastroView): nome no topo, sem plano anterior para trocar.
+    var cadastro = false
     @Environment(\.dismiss) private var dismiss
     @State private var params: ReadRow
     @State private var splitPicked: Bool
@@ -24,8 +26,8 @@ struct PlanoNovoView: View {
     private static let places: [String: [String]] = ["completa": equipment.map { $0.0 }, "pequena": ["halteres", "polia", "peso_corporal", "barra_fixa"], "casa": ["halteres", "peso_corporal"]]
     private static let weekdays = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"]
 
-    init(conta: ContaStore, today: String, demonstracao: Bool = false, soRespostas: Bool = false) {
-        self.conta = conta; self.today = today; self.demonstracao = demonstracao; self.soRespostas = soRespostas
+    init(conta: ContaStore, today: String, demonstracao: Bool = false, soRespostas: Bool = false, cadastro: Bool = false) {
+        self.conta = conta; self.today = today; self.demonstracao = demonstracao; self.soRespostas = soRespostas; self.cadastro = cadastro
         let initial = conta.dados.active("profiles").first?.object("onboarding") ?? ReadRow(fields: [:])
         let defaults: [String: JSONValue] = ["first_name": .string(""), "goal": .string("hipertrofia"), "level": .string("intermediario"),
             "gym_days": .number(3), "run_days": .number(1), "minutes": .number(45), "time": .string("18:30"), "returning": .bool(false),
@@ -47,7 +49,7 @@ struct PlanoNovoView: View {
             if let erro { Section { Text(erro).foregroundStyle(Tema.perigo).accessibilityIdentifier("plano-novo-erro") } }
         }
         .scrollContentBackground(.hidden).background { FundoAnilha() }
-        .navigationTitle(soRespostas && preview == nil && !salvo ? "Suas respostas" : "Plano novo").navigationBarTitleDisplayMode(.inline).semTituloNaBarra()
+        .navigationTitle(cadastro ? "Seu plano" : soRespostas && preview == nil && !salvo ? "Suas respostas" : "Plano novo").navigationBarTitleDisplayMode(.inline).semTituloNaBarra()
         .disabled(salvando)
         // Save stays in view while the preview scrolls (it used to sit after every ficha and reason).
         .safeAreaInset(edge: .bottom) {
@@ -68,7 +70,7 @@ struct PlanoNovoView: View {
             Button("Salvar plano novo") { salvar() }
             Button("Cancelar", role: .cancel) { }
         } message: {
-            Text("Só as fichas de origem plano serão trocadas. Suas outras fichas e os treinos já feitos ficam no histórico. O plano novo começa hoje.")
+            Text(cadastro ? "O plano começa hoje. Dá para refazer quando quiser, em Você > Perfil de treino." : "Só as fichas de origem plano serão trocadas. Suas outras fichas e os treinos já feitos ficam no histórico. O plano novo começa hoje.")
         }
         .onChange(of: params) { _, _ in if !salvo { preview = nil; erro = nil; respostasSalvas = nil } }
         .onChange(of: conta.saudePermitida) { _, allowed in
@@ -80,7 +82,12 @@ struct PlanoNovoView: View {
     }
     @ViewBuilder private var perguntas: some View {
         Section {
-            Text("Confira suas respostas. Você verá o plano antes de trocar.").foregroundStyle(Tema.tintaSuave)
+            Text(cadastro ? "Algumas perguntas para montar sua semana. Você vê o plano antes de salvar." : "Confira suas respostas. Você verá o plano antes de trocar.").foregroundStyle(Tema.tintaSuave)
+            if cadastro {
+                // Nome e sobrenome são obrigatórios desde outubro, como no site.
+                TextField("Nome", text: texto("first_name")).textContentType(.givenName).accessibilityIdentifier("cadastro-nome")
+                TextField("Sobrenome", text: texto("last_name")).textContentType(.familyName).accessibilityIdentifier("cadastro-sobrenome")
+            }
             escolha("Objetivo", "goal", [("hipertrofia", "Ganhar massa"), ("emagrecimento", "Emagrecer"), ("condicionamento", "Condicionamento"), ("saude", "Saúde geral"), ("forca", "Ficar mais forte"), ("corrida", "Correr provas")])
         }
         if params.string("goal") == "corrida" || params.fields["race"] != nil && params.fields["race"] != .null { prova }
@@ -145,8 +152,11 @@ struct PlanoNovoView: View {
             } else {
                 Button("Ver prévia do plano") { revisar() }.buttonStyle(.principalAnilha).frame(minHeight: 44)
                     .disabled(conta.dados.active("profiles").isEmpty)
-                Button("Salvar só as respostas, sem trocar o plano") { salvarRespostas() }.frame(minHeight: 44)
-                    .disabled(conta.dados.active("profiles").isEmpty)
+                // No cadastro não há plano para manter: só a prévia leva adiante.
+                if !cadastro {
+                    Button("Salvar só as respostas, sem trocar o plano") { salvarRespostas() }.frame(minHeight: 44)
+                        .disabled(conta.dados.active("profiles").isEmpty)
+                }
             }
         } footer: {
             if let respostasSalvas { Text(respostasSalvas) }
@@ -308,6 +318,9 @@ struct PlanoNovoView: View {
         } footer: { Text("Com as mesmas respostas, o plano pode ser igual ao anterior. Ele segue suas preferências, sem sorteio.") }
     }
     /// After saving: the plan's new fichas, each one with the Waltér review (FichaView, admin).
+    private func nomeVazio(_ chave: String) -> Bool {
+        (params.string(chave) ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
     @ViewBuilder private var depoisDeSalvar: some View {
         let novas = conta.dados.routines.filter { $0.string("origin") == "plano" }
         Section {
@@ -336,6 +349,9 @@ struct PlanoNovoView: View {
         }
     }
     private func revisar() {
+        if cadastro && (nomeVazio("first_name") || nomeVazio("last_name")) {
+            preview = nil; erro = "Escreva seu nome e sobrenome."; return
+        }
         do {
             let effective = try PlanEngine.parameters(params, picked: splitPicked, health: conta.saudePermitida)
             try PlanEngine.validate(effective, today: today)

@@ -19,7 +19,7 @@ struct EntrarView: View {
                 VStack(alignment: .leading, spacing: Tema.Espaco.e4) {
                     Text(codigoEnviado ? "Confira seu e-mail" : "Entre na sua conta").font(.title.bold())
                     Text(codigoEnviado ? "Digite o código de 6 dígitos enviado para \(emailLimpo)." :
-                            "Receba um código por e-mail para consultar seu plano, suas fichas e seu histórico.")
+                            "Receba um código por e-mail para entrar. Primeira vez no Anilha? O mesmo código cria a sua conta.")
                         .foregroundStyle(Tema.tintaSuave)
                     if codigoEnviado {
                         TextField("Código de 6 dígitos", text: $codigo)

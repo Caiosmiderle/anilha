@@ -34,6 +34,13 @@ struct ContaRaiz: View {
                 }.padding()
             } else if conta.dono == nil {
                 NavigationStack { EntrarView(conta: conta) }
+            } else if conta.termosPendentes {
+                // Como o ConsentGate do site: os termos desta versão antes de qualquer tela.
+                NavigationStack { ConsentimentoView(conta: conta, pedirSaida: { confirmarSaida = true }) }
+            } else if conta.precisaCadastro {
+                // Conta nova: as perguntas de treino e o primeiro plano, como o /comecar do site.
+                NavigationStack { CadastroView(conta: conta, today: hoje, pedirSaida: { confirmarSaida = true }) }
+                    .id(conta.dono)
             } else {
                 // Quatro abas, decisão do Caio (app híbrido): Hoje, Plano, Histórico e Você.
                 TabView {

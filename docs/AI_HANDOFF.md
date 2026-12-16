@@ -1,5 +1,15 @@
 # Registro entre Codex e Claude
 
+## Cadastro de pessoa nova pelo iPhone (0.26.0), Claude, 16/12/2026
+
+- Pedido do Caio, repassado pela sessão do C.A.I.: o pai e o irmão dele devem conseguir usar o app do iPhone do zero.
+- `EntrarView`: o texto avisa que, na primeira vez, o mesmo código cria a conta. O erro e o reenvio do código já existiam.
+- `ConsentimentoView` (nova, em `CadastroView.swift`): o aceite dos termos do site com o mesmo resumo, links para /privacidade/ e /termos/, Sair e Apagar conta (reaproveita `ApagarConta` de `VoceView`, que deixou de ser private). Grava pelo `record_consent` com `kind` "termos". `ContaStore.versaoTermos` precisa acompanhar `TERMS_VERSION`, e o teste `src/sync/__tests__/consentIos.test.ts` confere isso e o texto. Nenhum texto jurídico novo.
+- `CadastroView`: sem perfil de treino nem plano depois da primeira sincronização (`precisaCadastro`), cria o perfil padrão (`criarPerfilSeFaltar`, igual ao `defaultProfile` do site) e abre o `PlanoNovoView` com `cadastro: true`. Nesse modo pede nome e sobrenome, esconde "Salvar só as respostas" e troca os textos. Ao salvar o plano, o app abre nas abas.
+- `AnilhaApp`: a ordem de telas passou a ser entrar, termos, cadastro e abas. Sem resposta do servidor sobre os termos (offline), nada trava, como no site.
+- Saúde continua fora do cadastro: o pedido segue em Você > Privacidade.
+- Versão 0.26.0. Não foi compilado no Windows; a confirmação vem do CI.
+
 ## Superior e inferior com 4 fichas a partir de 3 dias, Claude, 15/12/2026
 
 - Pedido do Caio: com 3 dias, superior e inferior virava A, B, A, com a mesma ficha de superior duas vezes na semana.
